@@ -22,7 +22,9 @@
 //     --dataset restore-drill --create
 //
 //   Options:
-//     --file      the .enc artifact from the sanity-backup workflow (required)
+//     --file      the .enc artifact from the sanity-backup workflow (required).
+//                 For an R2 copy stored as <file>.part-000, -001, ... download
+//                 every part into one folder and pass <file> without the suffix.
 //     --project   Sanity project id (default: SANITY_STUDIO_PROJECT_ID or
 //                 PUBLIC_SANITY_PROJECT_ID, from the environment or .env)
 //     --dataset   target dataset (default: restore-drill)
@@ -104,7 +106,19 @@ const dataset = opt('--dataset', 'restore-drill');
 const passphrase = env.BACKUP_PASSPHRASE;
 
 if (!file) die('--file is required (the .enc artifact from the backup workflow).');
-if (!existsSync(file)) die(`${file} does not exist.`);
+// A full backup over 250 MiB reaches R2 as numbered parts (`<file>.part-000`,
+// `.part-001`, ...) because wrangler refuses uploads over 300 MiB. Pass the
+// name without the suffix and the parts are joined here, in order.
+const partFiles = (() => {
+  if (existsSync(file)) return null;
+  const parts = [];
+  for (let i = 0; existsSync(`${file}.part-${String(i).padStart(3, '0')}`); i++) {
+    parts.push(`${file}.part-${String(i).padStart(3, '0')}`);
+  }
+  return parts.length ? parts : null;
+})();
+if (!existsSync(file) && !partFiles)
+  die(`${file} does not exist (and no ${file}.part-000 beside it).`);
 if (!project) die('--project is required, or set SANITY_STUDIO_PROJECT_ID in .env.');
 if (!passphrase)
   die(
@@ -181,7 +195,8 @@ const run = (cmd, args, opts = {}) => {
 // Verified against openssl's own output on a real 27.5 MB backup: both produce
 // byte-identical 28,792,515-byte tarballs.
 const decrypt = () => {
-  const buf = readFileSync(file);
+  const buf = partFiles ? Buffer.concat(partFiles.map((p) => readFileSync(p))) : readFileSync(file);
+  if (partFiles) console.log(`restore: joined ${partFiles.length} parts of ${file}`);
   if (buf.subarray(0, 8).toString() !== 'Salted__') {
     throw new Error(`${file} is not an openssl salted file; is it the right artifact?`);
   }
