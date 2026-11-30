@@ -134,3 +134,11 @@ npx wrangler r2 object get "<bucket>/sanity/<site>/sanity-backup-<date>-full.tar
 ```
 
 then continue from step 2.
+
+A backup over 250 MiB (FBCM's full export is about 1 GB) is stored as numbered
+parts instead, because wrangler refuses uploads over 300 MiB:
+`<file>.part-000`, `<file>.part-001`, and so on. See how many there are in the
+R2 dashboard, fetch every part into one
+folder with the same `get` command, and pass the name without the suffix:
+`--file sanity-backup-<date>-full.tar.gz.enc`. The restore script joins the
+parts in order before decrypting.

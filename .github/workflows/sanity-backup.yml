@@ -247,6 +247,21 @@ jobs:
             # so a bad dataset restored last week has not overwritten the good
             # copy from the week before.
             KEY="sanity/${GITHUB_REPOSITORY##*/}/$f"
-            echo "uploading $f -> $BUCKET/$KEY"
-            npx wrangler r2 object put "$BUCKET/$KEY" --file "$f" --remote
+            # wrangler refuses uploads over 300 MiB, and a full export with
+            # assets can be far bigger (FBCM: 1 GB on 2026-11-30). Anything
+            # over 250 MiB goes up as numbered parts, <key>.part-000, -001, ...;
+            # scripts/restore-dataset.mjs joins them when given <file>. A
+            # single upload is kept for small backups so their keys do not change.
+            # PORTS.md card 230.
+            if [ "$(stat -c %s "$f")" -le $((250 * 1024 * 1024)) ]; then
+              echo "uploading $f -> $BUCKET/$KEY"
+              npx wrangler r2 object put "$BUCKET/$KEY" --file "$f" --remote
+            else
+              split -b 250M -d -a 3 "$f" "$f.part-"
+              for p in "$f".part-*; do
+                echo "uploading $p -> $BUCKET/sanity/${GITHUB_REPOSITORY##*/}/$p"
+                npx wrangler r2 object put "$BUCKET/sanity/${GITHUB_REPOSITORY##*/}/$p" --file "$p" --remote
+              done
+              rm "$f".part-*
+            fi
           done
