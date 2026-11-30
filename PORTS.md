@@ -360,7 +360,7 @@ has no column" or "fbcm is not a column" describe the matrix as it was when they
 | 227  | Header row uses the section gutter (`px-m`), so the wordmark lines up with headings       | fork        | yes      | fork             | fork          | fork                | no             | no         | yes     |
 | 228  | Rich-text body keeps a reading measure (`max-w-[40em]`) at full content width             | fork        | yes      | yes              | n/a           | n/a                 | no             | no         | yes     |
 | 229  | Contrast spec measures only painted text (clip-path inset); decorative flag on ancestor   | n/a         | yes      | n/a              | n/a           | n/a                 | fork           | yes        | fork    |
-| 230  | Full backups over 250 MiB go to R2 in parts; restore joins them                           | staged      | yes      | staged           | staged        | n/a                 | staged         | staged     | staged  |
+| 230  | Full backups over 250 MiB go to R2 in parts; restore joins them                           | yes         | yes      | yes              | yes           | n/a                 | yes            | yes        | yes     |
 
 Rows 106 to 135 (2026-10-19) are recorded from the five-site rollout report. fbcm is not a column, so its rollout is on the card status lines only. A cell becomes `yes` only where the report names that card for that site. A broad round or a sync alone leaves the cell as it was, and the card says "synced, not individually verified". Rows 132 and 133 were missing from the matrix and are added here. PRs: fbcm #74 to #81, presacademy #107 to #116, reid-design-site #157 to #165, mas-monograms #117 to #126, stonesteps-50k #131 to #140 (#136 is its design-language PR).
 
@@ -13515,3 +13515,5 @@ Two changes survived measurement against the last five successful runs per workf
 - Parts are not encrypted separately; each is a slice of the already encrypted file and is useless alone.
 
 **Adapt per site:** copy the two canonical files byte for byte, apply the R2-step hunk to the site's own `sanity-backup.yml` (its header comments are site-specific, so it is not a marked file), then `node scripts/sync-check.mjs`. Sites whose backups stay under 250 MiB see no change in R2.
+
+**Applied (card 230, 2026-11-30):** fbcm #166 (origin; manual full run put a 1 GB backup in R2 as four parts), presacademy #187, mas-monograms #186, reid-design-site #237 (canonical files only; it already sends big files through the S3 API), stonesteps-50k #223, fbc-auburn #311, erin-schmerr-photography #64 (no column). nixoncreativestudio has no Sanity backup (`n/a`); 2ndpreschicago is archived.
