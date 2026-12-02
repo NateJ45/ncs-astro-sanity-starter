@@ -361,6 +361,7 @@ has no column" or "fbcm is not a column" describe the matrix as it was when they
 | 228  | Rich-text body keeps a reading measure (`max-w-[40em]`) at full content width             | fork        | yes      | yes              | n/a           | n/a                 | no             | no         | yes     |
 | 229  | Contrast spec measures only painted text (clip-path inset); decorative flag on ancestor   | n/a         | yes      | n/a              | n/a           | n/a                 | fork           | yes        | fork    |
 | 230  | Full backups over 250 MiB go to R2 in parts; restore joins them                           | yes         | yes      | yes              | yes           | n/a                 | yes            | yes        | yes     |
+| 232  | Lockfile repair pushes with a Dependabot-secret PAT so PR CI runs without approval        | no          | yes      | no               | no            | no                  | no             | no         | no      |
 
 Rows 106 to 135 (2026-10-19) are recorded from the five-site rollout report. fbcm is not a column, so its rollout is on the card status lines only. A cell becomes `yes` only where the report names that card for that site. A broad round or a sync alone leaves the cell as it was, and the card says "synced, not individually verified". Rows 132 and 133 were missing from the matrix and are added here. PRs: fbcm #74 to #81, presacademy #107 to #116, reid-design-site #157 to #165, mas-monograms #117 to #126, stonesteps-50k #131 to #140 (#136 is its design-language PR).
 
@@ -13453,7 +13454,9 @@ Two changes survived measurement against the last five successful runs per workf
 - Card 225's `proxy-agent` line stays: it stops the break for that package, and this workflow catches the rest.
 - If the rebuilt lock still fails the dry run, the job goes red and commits nothing. Then repair by hand as in card 225.
 
-**Adapt per site:** copy the file byte for byte (it is PORTABLE). It needs `ci.yml` to keep its `workflow_dispatch` trigger and the repo to have an `.nvmrc`. Nothing else is per site.
+**Adapt per site:** copy the file byte for byte (it is PORTABLE). It needs the repo to have an `.nvmrc`. Nothing else is per site.
+
+**Superseded in part by card 232 (2026-12-02):** the `workflow_dispatch` of `ci.yml` never satisfied the ruleset (dispatched check suites are not tied to the PR), and since GitHub's 2026 change the `GITHUB_TOKEN` push does fire `pull_request` but waits for approval. The push now uses a Dependabot-secret PAT and the dispatch is gone.
 
 ## Card 227: The header row uses the section gutter, so the wordmark lines up with every heading (2026-11-18)
 
@@ -13535,3 +13538,24 @@ Two changes survived measurement against the last five successful runs per workf
 **Adapt per site:** copy the three canonical files byte for byte, then `node scripts/sync-check.mjs`. No site-specific part.
 
 **Applied (card 231, 2026-12-02):** fbc-auburn (origin, with its Auburn classic Home PR).
+
+## Card 232: The lockfile repair pushes with a PAT, so the PR's own CI runs without approval (2026-12-02)
+
+**Status:** starter, 2026-12-02. **Canonical:** `.github/workflows/dependabot-lockfile.yml` (PORTABLE). Amends card 226.
+
+**Origin:** studio-status's Merge button, 2026-12-02. fbcm#167, stonesteps-50k#224 and mas-monograms#187 were all refused with 405 "2 of 2 required status checks are expected". Card 226's repair had pushed the fixed lock with `GITHUB_TOKEN`. Since GitHub's 2026 change ("Bot-created pull requests can run workflows if approved"), that push fires `pull_request` as github-actions[bot], and every run on it (CI, Lighthouse, visual) sits at `action_required` until a person clicks Approve. The `workflow_dispatch` of `ci.yml` that card 226 added did run green on the same head SHA, but a dispatched check suite is not tied to the PR, so the ruleset never counted it.
+
+**What changed:** checkout (and so the push) uses `secrets.LOCKFILE_REPAIR_TOKEN`, falling back to `github.token`. With the token the push counts as its owner, `pull_request` fires normally and the required `build` and `test` report with no approval. The `gh workflow run ci.yml` call and `actions: write` are gone. Without the secret the job still repairs and pushes, then leaves a warning and a job summary saying the runs need approving by hand.
+
+**The secret:** one fine-grained PAT owned by Nathan, repository access limited to the family repos, permission Contents: read and write (nothing else). It must be a **Dependabot** secret, not an Actions one: a run Dependabot triggers sees only Dependabot secrets. Per repo: `gh secret set LOCKFILE_REPAIR_TOKEN --app dependabot -R NateJ45/<repo>` (paste at the prompt; never in chat or a file). Note its expiry in the vault; when it lapses the job falls back to the approval path, it does not break.
+
+**Traps:**
+
+- The token's push re-fires this workflow as its owner, so `github.actor == 'dependabot[bot]'` skips it: no loop. Keep that `if`.
+- Do not "fix" this by having a workflow approve its own runs, or by loosening the repo's fork-PR approval policy: both weaken the approval gate.
+- `ci.yml` keeps its `workflow_dispatch` trigger for manual runs; this workflow no longer needs it.
+- Dependabot still stops rebasing a PR once the repair commits; `@dependabot recreate` starts it over.
+
+**Adapt per site:** copy the file byte for byte, run `node scripts/sync-check.mjs` (SAME), and set the Dependabot secret. Nothing else is per site.
+
+**Applied:** starter.
