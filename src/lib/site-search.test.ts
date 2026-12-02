@@ -15,6 +15,7 @@ import {
   mergeResults,
   editDistance,
   suggestCorrection,
+  weakHit,
   correctedStatusText,
 } from './site-search.ts';
 
@@ -180,4 +181,15 @@ test('correctedStatusText says what was searched instead', () => {
     correctedStatusText(3, 'baptism', 'baptsim'),
     'Nothing found for "baptsim". Showing 3 results for "baptism".',
   );
+});
+
+test('weakHit: a lone letter is not a match for a typo (card 231)', () => {
+  const content = 'Many people remember it as A, B, C. Step 1. Admit.';
+  const at = content.split(/\s+/).indexOf('C.');
+  assert.equal(weakHit('cnotact', content, [at]), true);
+  assert.equal(weakHit('cnotact', content, []), true);
+  const real = 'Get in touch: contact the church office.';
+  assert.equal(weakHit('contact', real, [real.split(/\s+/).indexOf('contact')]), false);
+  // A short search still matches a short word.
+  assert.equal(weakHit('A', content, [content.split(/\s+/).indexOf('A,')]), false);
 });

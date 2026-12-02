@@ -223,6 +223,8 @@ export interface PagefindResultData {
   filters?: Record<string, string[] | undefined>;
   /** Word positions that matched. Empty when Pagefind matched loosely, not on a real word. */
   locations?: number[];
+  /** The page's indexed text; `locations` index its whitespace-separated words (card 231). */
+  content?: string;
 }
 
 /** Maps one Pagefind result to what the panel draws. */
@@ -532,4 +534,18 @@ export function suggestCorrection(
 export function correctedStatusText(count: number, corrected: string, original: string): string {
   const n = `${count} ${count === 1 ? 'result' : 'results'}`;
   return `Nothing found for "${original.trim()}". Showing ${n} for "${corrected.trim()}".`;
+}
+
+/**
+ * True when a Pagefind hit matched no real word of the search (card 231). Pagefind 1.5 can report a
+ * typo ("cnotact") as found on a page whose only marked word is a lone letter ("A, B, C."), so the
+ * corrected spelling was never tried. A hit counts only when some marked word is at least half as
+ * long as the longest word searched. `content` and `locations` are a result's data().
+ */
+export function weakHit(term: string, content: string, locations: number[]): boolean {
+  const longest = Math.max(0, ...term.split(/\s+/).map((w) => w.length));
+  if (!locations.length) return true;
+  const need = Math.ceil(longest / 2);
+  const words = content.split(/\s+/);
+  return locations.every((i) => (words[i] ?? '').replace(/[^\p{L}\p{N}]/gu, '').length < need);
 }

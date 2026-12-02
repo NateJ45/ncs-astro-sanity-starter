@@ -13517,3 +13517,21 @@ Two changes survived measurement against the last five successful runs per workf
 **Adapt per site:** copy the two canonical files byte for byte, apply the R2-step hunk to the site's own `sanity-backup.yml` (its header comments are site-specific, so it is not a marked file), then `node scripts/sync-check.mjs`. Sites whose backups stay under 250 MiB see no change in R2.
 
 **Applied (card 230, 2026-11-30):** fbcm #166 (origin; manual full run put a 1 GB backup in R2 as four parts), presacademy #187, mas-monograms #186, reid-design-site #237 (canonical files only; it already sends big files through the S3 API), stonesteps-50k #223, fbc-auburn #311, erin-schmerr-photography #64 (no column). nixoncreativestudio has no Sanity backup (`n/a`); 2ndpreschicago is archived.
+
+## Card 231: A typo that only "matches" a lone letter still gets the corrected spelling (2026-12-02)
+
+**Origin:** fbc-auburn, 2026-12-02. Refreshing the CI snapshot brought in What we believe's "How to begin" ("A, B, C."), and the search spec's misspelt word ("cnotact") stopped being corrected: Pagefind 1.5 returned What we believe with one marked word, `C.`, so `missed()` saw a real match and never tried the site's own spelling. **Canonical:** `src/lib/site-search.ts` (`weakHit`, `PagefindResultData.content`), `src/lib/site-search-client.ts` (`missed(list, term)`), `src/lib/site-search.test.ts`.
+
+**What changed:**
+
+- `weakHit(term, content, locations)`: a hit counts only when some marked word is at least half as long as the longest word searched; no locations is still a miss. Unit-tested with the A, B, C case, a real match and a one-letter search.
+- `missed()` takes the term it searched and uses `weakHit` on the top result, for the typed search and the corrected one.
+
+**Traps:**
+
+- The failure is content-shaped: any page with a lone letter or initial ("C.", "J. Smith") can swallow a typo that starts with it. Nothing breaks until that page exists.
+- Git Bash heredocs drop the backslashes in `/\s+/` and `\p{L}`; write these with the editor.
+
+**Adapt per site:** copy the three canonical files byte for byte, then `node scripts/sync-check.mjs`. No site-specific part.
+
+**Applied (card 231, 2026-12-02):** fbc-auburn (origin, with its Auburn classic Home PR).
