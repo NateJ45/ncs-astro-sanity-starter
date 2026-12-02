@@ -361,7 +361,7 @@ has no column" or "fbcm is not a column" describe the matrix as it was when they
 | 228  | Rich-text body keeps a reading measure (`max-w-[40em]`) at full content width             | fork        | yes      | yes              | n/a           | n/a                 | no             | no         | yes     |
 | 229  | Contrast spec measures only painted text (clip-path inset); decorative flag on ancestor   | n/a         | yes      | n/a              | n/a           | n/a                 | fork           | yes        | fork    |
 | 230  | Full backups over 250 MiB go to R2 in parts; restore joins them                           | yes         | yes      | yes              | yes           | n/a                 | yes            | yes        | yes     |
-| 232  | Lockfile repair pushes with a Dependabot-secret PAT so PR CI runs without approval        | no          | yes      | no               | no            | no                  | no             | no         | no      |
+| 232  | Lockfile repair pushes with a Dependabot-secret PAT so PR CI runs without approval        | yes         | yes      | yes              | yes           | yes                 | yes            | yes        | yes     |
 
 Rows 106 to 135 (2026-10-19) are recorded from the five-site rollout report. fbcm is not a column, so its rollout is on the card status lines only. A cell becomes `yes` only where the report names that card for that site. A broad round or a sync alone leaves the cell as it was, and the card says "synced, not individually verified". Rows 132 and 133 were missing from the matrix and are added here. PRs: fbcm #74 to #81, presacademy #107 to #116, reid-design-site #157 to #165, mas-monograms #117 to #126, stonesteps-50k #131 to #140 (#136 is its design-language PR).
 
@@ -13541,7 +13541,7 @@ Two changes survived measurement against the last five successful runs per workf
 
 ## Card 232: The lockfile repair pushes with a PAT, so the PR's own CI runs without approval (2026-12-02)
 
-**Status:** starter, 2026-12-02. **Canonical:** `.github/workflows/dependabot-lockfile.yml` (PORTABLE). Amends card 226.
+**Status:** starter #316, 2026-12-02. **Canonical:** `.github/workflows/dependabot-lockfile.yml` (PORTABLE). Amends card 226. Not yet seen on a live Dependabot PR with the secret set.
 
 **Origin:** studio-status's Merge button, 2026-12-02. fbcm#167, stonesteps-50k#224 and mas-monograms#187 were all refused with 405 "2 of 2 required status checks are expected". Card 226's repair had pushed the fixed lock with `GITHUB_TOKEN`. Since GitHub's 2026 change ("Bot-created pull requests can run workflows if approved"), that push fires `pull_request` as github-actions[bot], and every run on it (CI, Lighthouse, visual) sits at `action_required` until a person clicks Approve. The `workflow_dispatch` of `ci.yml` that card 226 added did run green on the same head SHA, but a dispatched check suite is not tied to the PR, so the ruleset never counted it.
 
@@ -13558,4 +13558,4 @@ Two changes survived measurement against the last five successful runs per workf
 
 **Adapt per site:** copy the file byte for byte, run `node scripts/sync-check.mjs` (SAME), and set the Dependabot secret. Nothing else is per site.
 
-**Applied:** starter.
+**Applied (2026-12-02, byte for byte):** fbcm #168, fbc-auburn #316, stonesteps-50k #225, presacademy #189, mas-monograms #188, reid-design-site #239, nixoncreativestudio #434. The `LOCKFILE_REPAIR_TOKEN` Dependabot secret is not set on any repo yet, so each still falls back to the approval path until it is.
