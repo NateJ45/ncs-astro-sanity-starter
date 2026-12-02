@@ -13525,7 +13525,7 @@ Two changes survived measurement against the last five successful runs per workf
 **What changed:**
 
 - `weakHit(term, content, locations)`: a hit counts only when some marked word is at least half as long as the longest word searched; no locations is still a miss. Unit-tested with the A, B, C case, a real match and a one-letter search.
-- `missed()` takes the term it searched and uses `weakHit` on the top result, for the typed search and the corrected one.
+- `missed()` takes the term it searched and uses `weakHit` on the top result, for the typed search and the corrected one; `matchedOnly()` (the "Search for ... instead" path) drops weak hits the same way.
 
 **Traps:**
 

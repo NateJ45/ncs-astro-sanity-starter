@@ -342,7 +342,7 @@ export function mountSearchPanel(
     // "cnotact" instead"), so Pagefind's loose pages, which matched no word on
     // them, are dropped. Shown, they read as a match ("1 result for "cnotact"").
     if (exact) {
-      const kept = await matchedOnly(found.results);
+      const kept = await matchedOnly(found.results, primary);
       if (mine !== ticket) return;
       if (kept.length !== found.results.length)
         found = { results: kept, counts: kept.length ? found.counts : undefined };
@@ -408,12 +408,14 @@ export function mountSearchPanel(
   }
 
   /** The results that matched at least one word on their page (card 166). */
-  async function matchedOnly(list: PagefindResult[]): Promise<PagefindResult[]> {
+  async function matchedOnly(list: PagefindResult[], term: string): Promise<PagefindResult[]> {
     const kept: PagefindResult[] = [];
     for (const r of list) {
       try {
         const d = await r.data();
-        if (!Array.isArray(d.locations) || d.locations.length > 0) kept.push(r);
+        // Card 231: a page whose only marked words are a lone letter is dropped too.
+        if (!Array.isArray(d.locations) || !weakHit(term, d.content ?? '', d.locations))
+          kept.push(r);
       } catch {
         kept.push(r);
       }
