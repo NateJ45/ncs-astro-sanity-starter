@@ -32,6 +32,7 @@ import {
   toResultView,
   typeFilters,
   typePlural,
+  weakHit,
   type PagefindResultData,
   type SynonymGroups,
 } from './site-search';
@@ -341,7 +342,7 @@ export function mountSearchPanel(
     // "cnotact" instead"), so Pagefind's loose pages, which matched no word on
     // them, are dropped. Shown, they read as a match ("1 result for "cnotact"").
     if (exact) {
-      const kept = await matchedOnly(found.results);
+      const kept = await matchedOnly(found.results, primary);
       if (mine !== ticket) return;
       if (kept.length !== found.results.length)
         found = { results: kept, counts: kept.length ? found.counts : undefined };
@@ -350,14 +351,14 @@ export function mountSearchPanel(
     // Pagefind 1.5 sometimes returns a page for a typo without matching any
     // word on it ("baptsim"). Treat that like nothing found and try the
     // corrected spelling, keeping the loose results if it finds no better.
-    if (!exact && (await missed(found.results))) {
+    if (!exact && (await missed(found.results, primary))) {
       if (mine !== ticket) return;
       const fix = suggestCorrection(term, await loadWords());
       if (mine !== ticket) return;
       if (fix) {
         const fixed = await widen(pf, fix, await pf.search(fix, filterOpt), filterOpt, mine);
         if (!fixed) return;
-        if (fixed.results.length && !(await missed(fixed.results))) {
+        if (fixed.results.length && !(await missed(fixed.results, fix))) {
           found = fixed;
           corrected = fix;
         }
@@ -407,12 +408,14 @@ export function mountSearchPanel(
   }
 
   /** The results that matched at least one word on their page (card 166). */
-  async function matchedOnly(list: PagefindResult[]): Promise<PagefindResult[]> {
+  async function matchedOnly(list: PagefindResult[], term: string): Promise<PagefindResult[]> {
     const kept: PagefindResult[] = [];
     for (const r of list) {
       try {
         const d = await r.data();
-        if (!Array.isArray(d.locations) || d.locations.length > 0) kept.push(r);
+        // Card 231: a page whose only marked words are a lone letter is dropped too.
+        if (!Array.isArray(d.locations) || !weakHit(term, d.content ?? '', d.locations))
+          kept.push(r);
       } catch {
         kept.push(r);
       }
@@ -421,11 +424,12 @@ export function mountSearchPanel(
   }
 
   /** True when nothing was found, or the best result matched no actual word. */
-  async function missed(list: PagefindResult[]): Promise<boolean> {
+  async function missed(list: PagefindResult[], term: string): Promise<boolean> {
     if (list.length === 0) return true;
     try {
       const top = await list[0].data();
-      return Array.isArray(top.locations) && top.locations.length === 0;
+      // Card 231: a hit whose only marked words are a lone letter ("C.") is a miss too.
+      return Array.isArray(top.locations) && weakHit(term, top.content ?? '', top.locations);
     } catch {
       return false;
     }
