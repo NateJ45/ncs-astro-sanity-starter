@@ -1,35 +1,26 @@
 # PORTABLE: canonical copy - ncs-astro-sanity-starter is the library of record for this file
 name: Dependabot lockfile repair
 
-# PORTS.md cards 226 and 232. Dependabot regenerates package-lock.json with its
-# own npm, which does not agree with CI's npm (the one Node in .nvmrc ships)
-# about optional peers. It drops nested entries such as ajv@8 under
+# PORTS.md card 226. Dependabot regenerates package-lock.json with its own npm,
+# which does not agree with CI's npm (the one Node in .nvmrc ships) about
+# optional peers. It drops nested entries such as ajv@8 under
 # sanity-plugin-media (2026-11-16) or proxy-agent@8 under @lhci/cli (card 225),
 # and every check then dies in `npm ci` with "Missing: <pkg> from lock file".
 #
 # This job runs only on Dependabot's PRs. It asks CI's own npm whether the lock
 # is good (`npm ci --dry-run`). If not, it rebuilds the lock with that npm
-# (`npm install --package-lock-only`), proves the dry run passes and commits
-# the lock back to the PR branch. That works for any package, not just the
-# ones we have met.
+# (`npm install --package-lock-only`), proves the dry run passes, commits the
+# lock back to the PR branch and re-dispatches ci.yml on the new
+# commit. That works for any package, not just the ones we have met.
 #
-# Why a token (card 232): since GitHub's 2026 change, a push made with
-# GITHUB_TOKEN does fire `pull_request`, but as github-actions[bot], and those
-# runs sit at "action_required" until a person approves them. Until then the
-# required `build` and `test` checks never report and the ruleset refuses the
-# merge. Card 226's `workflow_dispatch` of ci.yml did not help: dispatched
-# check suites are not tied to the PR, so they never count as its checks.
-# So the push uses LOCKFILE_REPAIR_TOKEN, a fine-grained PAT (Contents: read
-# and write on this repo) saved as a DEPENDABOT secret (a run Dependabot
-# starts sees only Dependabot secrets). The push then counts as the token's
-# owner, the PR's own CI runs at once and needs no approval. Without the
-# secret the job still repairs and pushes with GITHUB_TOKEN and says that the
-# runs need approving by hand.
+# Why the re-dispatch: a push made with GITHUB_TOKEN does not fire
+# `pull_request`, so CI would never run on the repaired commit and the
+# required `build` and `test` checks would never report. `workflow_dispatch`
+# is the one event GITHUB_TOKEN may trigger; its check runs land on the same
+# head SHA, which is what the ruleset reads. No PAT or extra secret needed.
 #
 # After this pushes, Dependabot stops rebasing that PR on its own (it sees a
 # commit that is not its own). Comment `@dependabot recreate` to start over.
-# The token's own push re-fires this workflow, but as the token's owner, so
-# the `if` below skips it: no loop.
 
 on:
   pull_request:
@@ -46,11 +37,11 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: write
+      actions: write
     steps:
       - uses: actions/checkout@v7
         with:
           ref: ${{ github.head_ref }}
-          token: ${{ secrets.LOCKFILE_REPAIR_TOKEN || github.token }}
 
       - uses: actions/setup-node@v7
         with:
@@ -75,19 +66,18 @@ jobs:
           npm ci --dry-run --no-audit --no-fund > /dev/null
           git diff --stat -- package-lock.json
 
-      - name: Commit the repaired lock
+      - name: Commit and re-run the PR workflows
         if: steps.check.outputs.broken == 'true'
         env:
+          GH_TOKEN: ${{ github.token }}
           BRANCH: ${{ github.head_ref }}
-          HAS_TOKEN: ${{ secrets.LOCKFILE_REPAIR_TOKEN != '' }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add package-lock.json
           git commit -m "Repair package-lock.json for npm $(npm --version) (PORTS.md card 226)"
           git push origin "HEAD:$BRANCH"
-          if [ "$HAS_TOKEN" != "true" ]; then
-            msg="No LOCKFILE_REPAIR_TOKEN Dependabot secret: pushed with GITHUB_TOKEN, so this PR's runs wait for approval (Actions tab, Approve and run). PORTS.md card 232."
-            echo "::warning::$msg"
-            echo "$msg" >> "$GITHUB_STEP_SUMMARY"
-          fi
+          # Only ci.yml: it carries the required build and test checks.
+          # Lighthouse and visual are not required, and a dispatched
+          # Lighthouse runs the full non-PR mode (card 221), so skip them.
+          gh workflow run ci.yml --ref "$BRANCH"
