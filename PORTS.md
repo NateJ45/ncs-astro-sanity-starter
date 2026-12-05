@@ -362,6 +362,7 @@ has no column" or "fbcm is not a column" describe the matrix as it was when they
 | 229  | Contrast spec measures only painted text (clip-path inset); decorative flag on ancestor   | n/a         | yes      | n/a              | n/a           | n/a                 | fork           | yes        | fork    |
 | 230  | Full backups over 250 MiB go to R2 in parts; restore joins them                           | yes         | yes      | yes              | yes           | n/a                 | yes            | yes        | yes     |
 | 232  | Lockfile repair pushes with a Dependabot-secret PAT so PR CI runs without approval        | yes         | yes      | yes              | yes           | yes                 | yes            | yes        | yes     |
+| 233  | Write secrets in a main-only production environment                                       | no          | yes      | no               | no            | no                  | no             | no         | yes     |
 
 Rows 106 to 135 (2026-10-19) are recorded from the five-site rollout report. fbcm is not a column, so its rollout is on the card status lines only. A cell becomes `yes` only where the report names that card for that site. A broad round or a sync alone leaves the cell as it was, and the card says "synced, not individually verified". Rows 132 and 133 were missing from the matrix and are added here. PRs: fbcm #74 to #81, presacademy #107 to #116, reid-design-site #157 to #165, mas-monograms #117 to #126, stonesteps-50k #131 to #140 (#136 is its design-language PR).
 
@@ -13559,3 +13560,22 @@ Two changes survived measurement against the last five successful runs per workf
 **Adapt per site:** copy the file byte for byte, run `node scripts/sync-check.mjs` (SAME), and set the Dependabot secret. Nothing else is per site.
 
 **Applied (2026-12-02, byte for byte):** fbcm #168, fbc-auburn #316, stonesteps-50k #225, presacademy #189, mas-monograms #188, reid-design-site #239, nixoncreativestudio #434. The `LOCKFILE_REPAIR_TOKEN` Dependabot secret is not set on any repo yet, so each still falls back to the approval path until it is.
+
+## Card 233: Write secrets live in a `production` environment limited to `main` (2026-12-05)
+
+**Status:** starter PR, 2026-12-05. **Canonical:** `.github/workflows/restore-doc.yml` (PORTABLE). The same one-line change goes into each site's own `deploy.yml`, `publish-due.yml` and `sanity-backup.yml`, which are not marked files.
+
+**Origin:** fbcm, 2026-12-05, while preparing the repo for a church-side collaborator working with their own Claude Code. Anyone with write access can push a branch whose workflow reads a repo secret and sends it anywhere, and the family's `CLOUDFLARE_API_TOKEN` is account-wide (Cloudflare cannot scope a token to one Worker). A ruleset on `main` does not help: the branch never has to merge.
+
+**What changed:** every job that reads a write secret (`gate` and `deploy` in `deploy.yml`, `gate` and `publish` in `publish-due.yml`, `gate` and `export` in `sanity-backup.yml`, and `restore-doc`) now declares `environment: production`. On fbcm that environment has a deployment branch policy of `main` only and holds `CLOUDFLARE_API_TOKEN`, `SANITY_API_WRITE_TOKEN` and `BACKUP_PASSPHRASE`; the repo-level copies are deleted. A run on any other branch cannot enter the environment, so it never sees those values. Read-only and low-risk secrets (`CLOUDFLARE_ACCOUNT_ID`, the viewer `SANITY_AUTH_TOKEN`, `YOUTUBE_API_KEY`) stay at repo level.
+
+**Traps:**
+
+- The `gate` jobs read the secrets to decide whether to run, so they need the environment too. Without it the gate sees an empty value, warns "not set" and skips the real job with the run still green.
+- Every job with `environment:` records a GitHub deployment. That is expected noise in the Deployments list.
+- Do not delete the repo-level copy before a `main` run has passed with the environment copy; an environment secret overrides a repo secret of the same name, so both can sit side by side while you check.
+- Copy values from 1Password with `op read ... | gh secret set NAME --env production -R NateJ45/<repo>`, so a value never lands in chat or a file. Test a passphrase before moving it: decrypt the latest backup artifact and `gzip -t` it.
+
+**Adapt per site:** copy `restore-doc.yml` byte for byte and run `node scripts/sync-check.mjs`. Add `environment: production` under `runs-on:` in the six jobs above. Doing only that changes nothing: GitHub creates an unprotected `production` environment on first run and repo secrets still apply. The protection comes from giving the environment a `main`-only branch policy, moving the write secrets into it, then deleting the repo-level copies. That step matters most on any repo where someone other than Nathan has write access.
+
+**Applied (card 233, 2026-12-05):** fbcm (origin, full: environment, secrets moved, repo copies deleted).
