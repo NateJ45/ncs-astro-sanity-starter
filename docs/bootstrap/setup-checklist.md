@@ -32,7 +32,14 @@ is right and this one needs fixing.
 
 ## GitHub Actions
 
-- [ ] Repository **secrets** set: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`
+- [ ] `production` environment created, deployment branches `main` only, holding
+      the write secrets: `CLOUDFLARE_API_TOKEN` (scoped to this account),
+      `SANITY_API_WRITE_TOKEN`, `BACKUP_PASSPHRASE`, each piped from 1Password
+      with `op read ... | gh secret set NAME --env production`
+- [ ] Repository **secrets** set: `CLOUDFLARE_ACCOUNT_ID` (and the viewer
+      `SANITY_AUTH_TOKEN` for backups). No write secret at repo level
+- [ ] Ruleset on `main`: PR plus `build` and `test`, code-owner review, admin
+      bypass for pull requests. `.github/CODEOWNERS` owner is correct
 - [ ] Repository **variables** set: `PUBLIC_SANITY_PROJECT_ID`,
       `PUBLIC_SANITY_DATASET`. These are variables, not secrets: they are public
       and appear in every GROQ request URL

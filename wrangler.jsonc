@@ -8,6 +8,12 @@
   // request time. global_fetch_strictly_public predates it.
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "name": "ncs-astro-sanity-starter",
+  // account_id: leave unset while the Worker lives in the studio account; CI
+  // reads CLOUDFLARE_ACCOUNT_ID. Set it when the site gets its own Cloudflare
+  // account (client-owned, or ahead of a handover), so a local deploy from a
+  // login that sees several accounts cannot land in the wrong one. An account
+  // ID is not a secret. NEW-PROJECT.md, Step 0.
+  // "account_id": "<32-hex account id>",
 
   // ── The contact endpoint's bindings (src/pages/api/contact.ts) ────────────
   // COMMENTED OUT ON PURPOSE, and they stay that way in the template. A fresh

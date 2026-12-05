@@ -13563,7 +13563,7 @@ Two changes survived measurement against the last five successful runs per workf
 
 ## Card 233: Write secrets live in a `production` environment limited to `main` (2026-12-05)
 
-**Status:** starter PR, 2026-12-05. **Canonical:** `.github/workflows/restore-doc.yml` (PORTABLE). The same one-line change goes into each site's own `deploy.yml`, `publish-due.yml` and `sanity-backup.yml`, which are not marked files.
+**Status:** starter, 2026-12-05 (restore-doc, then the six site jobs and the collaborator defaults below). **Canonical:** `.github/workflows/restore-doc.yml` (PORTABLE). The same one-line change goes into each site's own `deploy.yml`, `publish-due.yml` and `sanity-backup.yml`, which are not marked files.
 
 **Origin:** fbcm, 2026-12-05, while preparing the repo for a church-side collaborator working with their own Claude Code. Anyone with write access can push a branch whose workflow reads a repo secret and sends it anywhere, and the family's `CLOUDFLARE_API_TOKEN` is account-wide (Cloudflare cannot scope a token to one Worker). A ruleset on `main` does not help: the branch never has to merge.
 
@@ -13578,4 +13578,6 @@ Two changes survived measurement against the last five successful runs per workf
 
 **Adapt per site:** copy `restore-doc.yml` byte for byte and run `node scripts/sync-check.mjs`. Add `environment: production` under `runs-on:` in the six jobs above. Doing only that changes nothing: GitHub creates an unprotected `production` environment on first run and repo secrets still apply. The protection comes from giving the environment a `main`-only branch policy, moving the write secrets into it, then deleting the repo-level copies. That step matters most on any repo where someone other than Nathan has write access.
 
-**Applied (card 233, 2026-12-05):** fbcm (origin, full: environment, secrets moved, repo copies deleted).
+**Collaborator defaults (new sites, from the starter):** `.github/CODEOWNERS` keeps workflows, scripts, package files and deploy config with the owner; the ruleset on `main` adds code-owner review and an admin bypass, so a client-side collaborator merges ordinary PRs on green CI while Nathan's flow is unchanged. `CLAUDE.md` gains a "Working as a collaborator (not Nathan)" section. A per-site Cloudflare account is optional, used when the client will own it (`account_id` in `wrangler.jsonc`). For an existing site, port these only when someone else is getting write access. Code-owner enforcement with 0 approvals is not yet proven on a non-owner PR (fbcm PENDING 0d).
+
+**Applied (card 233, 2026-12-05):** fbcm (origin, full: environment, secrets moved, repo copies deleted, CODEOWNERS, collaborator section). starter (six site jobs, CODEOWNERS, collaborator section, bootstrap steps; the starter holds no write secrets).
