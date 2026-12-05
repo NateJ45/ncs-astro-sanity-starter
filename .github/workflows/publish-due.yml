@@ -51,6 +51,7 @@ on:
 jobs:
   gate:
     runs-on: ubuntu-latest
+    environment: production
     outputs:
       ready: ${{ steps.check.outputs.ready }}
     steps:
@@ -70,6 +71,7 @@ jobs:
     needs: gate
     if: needs.gate.outputs.ready == 'true'
     runs-on: ubuntu-latest
+    environment: production
     permissions:
       contents: read
       actions: write # to start deploy.yml after a publish

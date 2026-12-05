@@ -1,0 +1,17 @@
+# Paths that run with write secrets, deploy the site, or decide which tools
+# those runs execute. With the `main` ruleset set to require code-owner review,
+# a PR touching any of them waits for the owner; everything else (src/, docs,
+# styles, Studio schema) merges on green CI alone. Change the owner below if
+# the site is handed over. docs/bootstrap/NEW-PROJECT.md, Step 8g.
+# Workflows, Dependabot config and this file.
+/.github/ @NateJ45
+# Scripts run inside the workflows with the Sanity write token, the backup
+# passphrase and the Cloudflare token.
+/scripts/ @NateJ45
+# The toolchain those runs execute (wrangler, sanity) comes from here.
+/package.json @NateJ45
+/package-lock.json @NateJ45
+# Read by `wrangler deploy` and `sanity dataset export` in the secret steps.
+/wrangler.jsonc @NateJ45
+/astro.config.mjs @NateJ45
+/sanity.cli.ts @NateJ45

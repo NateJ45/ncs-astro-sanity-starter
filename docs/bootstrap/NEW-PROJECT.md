@@ -52,7 +52,10 @@ have to invent.
 - **Node 22.23.4+** (`node --version`; the exact version is in `.nvmrc`).
 - **A GitHub repository** for the new project, created before you clone.
 - **A Cloudflare account** at [dash.cloudflare.com](https://dash.cloudflare.com).
-  The Workers free tier covers most projects.
+  The Workers free tier covers most projects. By default a new site lives in the
+  studio account. Give it its own account only when the client will own it or a
+  handover is planned: Workers Paid is billed per account, so that account is the
+  client's to pay for. Set `account_id` in `wrangler.jsonc` when you do.
 - **A Worker name** you have chosen. The `name` field in `wrangler.jsonc` has to
   be globally unique across all Cloudflare accounts, and it becomes your
   `<name>.<account>.workers.dev` subdomain.
@@ -315,7 +318,16 @@ The starter ships the workflows. What a fork supplies is credentials.
 **a) Repository secrets and variables.** In GitHub, under Settings ->
 Secrets and variables -> Actions:
 
-- Secrets: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`.
+- Environment: create `production` under Settings -> Environments, with
+  deployment branches set to `main` only. Write secrets go there, not at repo
+  level, so a workflow on any other branch cannot read them (PORTS.md card 233):
+  `CLOUDFLARE_API_TOKEN`, and later `SANITY_API_WRITE_TOKEN` and
+  `BACKUP_PASSPHRASE`. Pipe each from 1Password so the value never lands in a
+  terminal or chat: `op read "op://Business/<item>/<field>" | gh secret set NAME --env production -R <owner>/<repo>`.
+  Scope the Cloudflare token to this site's account with only Workers Scripts
+  Edit, Workers R2 Storage Edit and Account Settings Read.
+- Secrets (repo level, read-only): `CLOUDFLARE_ACCOUNT_ID`, and the viewer
+  `SANITY_AUTH_TOKEN` if the backup runs.
 - Variables: `PUBLIC_SANITY_PROJECT_ID`, `PUBLIC_SANITY_DATASET`. These belong
   in variables, not secrets, because they are public: they appear in every GROQ
   request URL.
@@ -378,6 +390,16 @@ on CI: run the workflow by hand from the Actions tab with its `update` input
 set, and it commits them. The suite skips itself on win32 with a printed reason
 rather than failing locally. Refresh the baselines only when a visual change is
 intended, and in the same change that causes it.
+
+**g) Protect `main` and get ready for a collaborator.** Add a ruleset on `main`:
+require a pull request and the `build` and `test` checks, 0 approvals, require
+code-owner review, and the repository admin role as a bypass actor (pull
+requests only), so your own flow does not change. `.github/CODEOWNERS` ships with
+the starter and keeps workflows, scripts, package files and deploy config with
+the owner; a collaborator's PR elsewhere merges on green CI alone. Rulesets need
+a public repo (or a paid plan) on GitHub. When a client-side person gets write
+access, they use their own Claude Code and tokens and follow the "Working as a
+collaborator" section of `CLAUDE.md`.
 
 ---
 
