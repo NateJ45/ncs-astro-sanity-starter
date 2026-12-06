@@ -36,11 +36,6 @@ name: Restore one document from a backup
 #   vars.SANITY_PROJECT_ID           this site's Sanity project
 # Missing any of them, the job fails at "Check the settings" and the Studio says
 # it did not work; nothing is read or written.
-#
-# ENVIRONMENT (card 233): the job runs in the `production` environment. A repo
-# that keeps its write secrets there, limited to `main`, stops a workflow on any
-# other branch from reading them. A repo with no such environment is unchanged:
-# GitHub creates an unprotected one on first run and repo secrets still apply.
 
 run-name: restore-doc ${{ inputs.mode }} ${{ inputs.request }}
 
@@ -86,7 +81,6 @@ concurrency:
 jobs:
   restore-doc:
     runs-on: ubuntu-latest
-    environment: production
     timeout-minutes: 20
     env:
       MODE: ${{ inputs.mode }}
