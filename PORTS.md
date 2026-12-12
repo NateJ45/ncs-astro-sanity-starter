@@ -13600,3 +13600,5 @@ Two changes survived measurement against the last five successful runs per workf
 **Adapt per site:** copy the marked files, add an empty `mail-skin.ts`, run `npm run sync-check`. To brand a site, write the renderers in a module of its own and wire them in `mail-skin.ts`; fbc-auburn's `src/lib/auburn-mail.ts` is the worked example (table layout, inline styles, text twin, preheader).
 
 **Applied (card 234, 2026-12-12):** starter and fbc-auburn (the branded one). presacademy, stonesteps-50k, nixoncreativestudio and erin-schmerr-photography take the files with an empty skin.
+
+**Added 2026-12-12:** a `mailSkin.when` hook, because fbc-auburn writes "3:00 pm" and the shared `whenWords` (`mail-rsvp.ts`) wrote "PM". Only a repo with `mail-rsvp.ts` needs it: copy `mail-rsvp.ts` and its test, and add the `when?` line to that repo's `MailSkin` (starter, erin-schmerr-photography, fbc-auburn).
