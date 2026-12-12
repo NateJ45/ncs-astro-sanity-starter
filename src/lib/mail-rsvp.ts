@@ -26,6 +26,7 @@
 import { normalizeCustomFields, type CustomFormField } from './custom-form-fields.ts';
 import { nowIso, type D1Database } from './mail-db.ts';
 import { normalizeEmail } from './mail-send.ts';
+import { mailSkin } from './mail-skin.ts';
 import { renderEmail, type MailBrand } from './mail-template.ts';
 
 export const MAX_PARTY_DEFAULT = 10;
@@ -311,7 +312,7 @@ export function rsvpCsv(rows: RsvpRow[]): string {
 export function whenWords(iso: string | null, timeZone: string): string {
   if (!iso) return '';
   try {
-    return new Intl.DateTimeFormat('en-US', {
+    const words = new Intl.DateTimeFormat('en-US', {
       weekday: 'long',
       month: 'long',
       day: 'numeric',
@@ -319,6 +320,8 @@ export function whenWords(iso: string | null, timeZone: string): string {
       minute: '2-digit',
       timeZone,
     }).format(new Date(iso));
+    // A site with its own way of writing times ("3:00 pm") says so in mail-skin.
+    return mailSkin.when ? mailSkin.when(words) : words;
   } catch {
     return '';
   }

@@ -9,6 +9,7 @@
 //   document          every block email (newsletter, "please confirm", RSVP)
 //   contact           the contact form's notification to the site owner
 //   recipientConfirm  "confirm this address" for where form messages go
+//   when              how an event's date and time read (page and RSVP email)
 //
 // A skin's renderer must escape everything a visitor typed, and return a plain
 // text twin. Keep imports relative with .ts endings and no '@/' aliases, so
@@ -25,6 +26,8 @@ export interface MailSkin {
     text: string;
     html: string;
   };
+  /** The "when" line of an event, as Intl wrote it, restyled. Page and RSVP email both. */
+  when?: (words: string) => string;
 }
 
 export const mailSkin: MailSkin = {};

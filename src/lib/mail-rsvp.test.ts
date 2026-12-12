@@ -19,7 +19,9 @@ import {
   seatsLeft,
   validateRsvp,
   type RsvpEvent,
+  whenWords,
 } from './mail-rsvp.ts';
+import { mailSkin } from './mail-skin.ts';
 import { brandFromConfig } from './mail-template.ts';
 import { handleNewsletterStudio, handleRsvpStudio, type StudioGate } from './mail-studio.ts';
 import type { Mailer } from './mail-send.ts';
@@ -162,6 +164,18 @@ describe('the organiser download and the confirmation', () => {
       /^2026-06-01T12:00:00Z,"'=HYPERLINK\(""x""\)",a@b.org,2,Waiting list,"Nuts, eggs"$/,
     );
   });
+  it('a site can write the time its own way, on the page and in the email', () => {
+    const mine = mailSkin.when;
+    try {
+      mailSkin.when = undefined;
+      assert.match(whenWords('2026-06-15T19:00:00Z', 'America/New_York'), /3:00\sPM$/);
+      mailSkin.when = (words) => words.replace('PM', 'pm');
+      assert.match(whenWords('2026-06-15T19:00:00Z', 'America/New_York'), /3:00\spm$/);
+    } finally {
+      mailSkin.when = mine;
+    }
+  });
+
   it('the email says going or waiting, with the details and the note', () => {
     const e = ev({ confirmationNote: 'Bring a towel.', where: 'Fellowship Hall' });
     const v = validateRsvp(e, reply(3)).value!;
