@@ -7,7 +7,7 @@ import {
   validateSubmission,
   looksAutomated,
   looksLikeEmail,
-  buildNotification,
+  defaultNotification,
   SUBMISSIONS_DDL,
 } from './contact-submission.ts';
 
@@ -111,7 +111,7 @@ describe('looksAutomated', () => {
   });
 });
 
-describe('buildNotification', () => {
+describe('defaultNotification', () => {
   const clean = {
     name: 'Ada',
     email: 'ada@example.com',
@@ -121,13 +121,13 @@ describe('buildNotification', () => {
   };
 
   it('puts the address in the subject so a reply is possible without Reply-To', () => {
-    const n = buildNotification(clean, 'Stone Steps 50K');
+    const n = defaultNotification(clean, 'Stone Steps 50K');
     assert.match(n.subject, /ada@example\.com/);
     assert.match(n.subject, /Entry question/);
   });
 
   it('keeps the message readable in both parts', () => {
-    const n = buildNotification(clean, 'Site');
+    const n = defaultNotification(clean, 'Site');
     assert.match(n.text, /Two lines\nof text/);
     assert.match(n.html, /Two lines\nof text/);
   });
@@ -136,7 +136,7 @@ describe('buildNotification', () => {
   // HTML. Escaping it is the difference between a contact form and a delivery
   // mechanism for whatever someone pastes into it.
   it('escapes HTML in every field a visitor controls', () => {
-    const n = buildNotification(
+    const n = defaultNotification(
       { ...clean, name: '<script>alert(1)</script>', message: '<img src=x onerror=y>' },
       'Site',
     );

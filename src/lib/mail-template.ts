@@ -26,6 +26,9 @@
 // brand/brand.config.json), never from an editor: rule 9 holds for email too.
 // =============================================================================
 
+// A site's own look goes in src/lib/mail-skin.ts (per site, card 234), never in here.
+import { mailSkin } from './mail-skin.ts';
+
 export interface MailBrand {
   siteName: string;
   /** https://... with no trailing slash. */
@@ -286,8 +289,14 @@ export function renderEmailText(doc: MailDocument): string {
     .trim();
 }
 
-export function renderEmail(doc: MailDocument): { html: string; text: string } {
+/** The starter's own look: what a site with no skin sends, and what the shared tests check. */
+export function renderEmailDefault(doc: MailDocument): { html: string; text: string } {
   return { html: renderEmailHtml(doc), text: renderEmailText(doc) };
+}
+
+/** Every block email goes through here, so a site's skin restyles them all at once. */
+export function renderEmail(doc: MailDocument): { html: string; text: string } {
+  return mailSkin.document?.(doc) ?? renderEmailDefault(doc);
 }
 
 // -----------------------------------------------------------------------------

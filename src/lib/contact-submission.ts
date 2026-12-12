@@ -16,6 +16,9 @@
 //
 // See PORTS.md card 45.
 
+// A site's own look for the notification goes in mail-skin.ts (per site, card 234).
+import { mailSkin } from './mail-skin.ts';
+
 /** A submission as it arrives from the browser, before any trust is extended. */
 export interface RawSubmission {
   name?: unknown;
@@ -141,6 +144,11 @@ export interface Notification {
  * still works when it does not, and survives being forwarded.
  */
 export function buildNotification(s: CleanSubmission, siteName: string): Notification {
+  return mailSkin.contact?.(s, siteName) ?? defaultNotification(s, siteName);
+}
+
+/** The starter's own look: what a site with no skin sends, and what the shared tests check. */
+export function defaultNotification(s: CleanSubmission, siteName: string): Notification {
   const lines = [
     `From: ${s.name} <${s.email}>`,
     `Subject: ${s.subject}`,
