@@ -138,7 +138,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
     const r = await mailer.send({
       to: value.email,
       subject:
-        placed.status === 'going' ? `You are booked in: ${ev.name}` : `Waiting list: ${ev.name}`,
+        placed.status === 'going' ? `You are signed up: ${ev.name}` : `Waiting list: ${ev.name}`,
       replyTo: e.MAIL_REPLY_TO || e.CONTACT_TO || undefined,
       ...mail,
     });

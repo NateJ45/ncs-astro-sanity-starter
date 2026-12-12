@@ -32,6 +32,8 @@
 import type { D1Database } from './mail-db.ts';
 import type { Mailer } from './mail-send.ts';
 import { looksLikeEmail } from './contact-submission.ts';
+// A site's own look for the confirmation email (per site, card 234).
+import { mailSkin } from './mail-skin.ts';
 
 /** The D1 table; migrations/*_form_recipients.sql is checked against it by the test. */
 export const FORM_RECIPIENTS_DDL = `
@@ -282,8 +284,23 @@ const json = (body: unknown, status = 200) =>
 export const isAdministrator = (u: RecipientUser) =>
   u.roles.some((r) => r.toLowerCase() === 'administrator');
 
-/** The confirmation email. */
+/** The confirmation email. A site's skin (mail-skin.ts, card 234) may draw it. */
 export function confirmationEmail(opts: { siteName: string; keyName: string; link: string }): {
+  subject: string;
+  text: string;
+  html: string;
+} {
+  return (
+    mailSkin.recipientConfirm?.({ ...opts, days: CONFIRM_DAYS }) ?? defaultConfirmationEmail(opts)
+  );
+}
+
+/** The starter's own look. */
+export function defaultConfirmationEmail(opts: {
+  siteName: string;
+  keyName: string;
+  link: string;
+}): {
   subject: string;
   text: string;
   html: string;

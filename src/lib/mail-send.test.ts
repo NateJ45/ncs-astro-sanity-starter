@@ -6,7 +6,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { cloudflareMailer, normalizeEmail, pickMailer, resendMailer } from './mail-send.ts';
 import { confirmToken, signToken, unsubscribeToken, verifyToken } from './mail-token.ts';
-import { brandFromConfig, emailFontStack, renderEmail } from './mail-template.ts';
+import { brandFromConfig, emailFontStack, renderEmailDefault } from './mail-template.ts';
 
 const SECRET = 'x'.repeat(40);
 
@@ -216,7 +216,7 @@ describe('the email template', () => {
     },
   };
   it('escapes words, drops unsafe links, and is table-based with a dark scheme', () => {
-    const { html } = renderEmail(doc);
+    const { html } = renderEmailDefault(doc);
     assert.match(html, /This &lt;week&gt;/);
     assert.match(html, /One &amp; two/);
     assert.doesNotMatch(html, /javascript:/);
@@ -226,7 +226,7 @@ describe('the email template', () => {
     assert.match(html, /name="color-scheme" content="light dark"/);
   });
   it('carries the postal address and the unsubscribe link in both versions', () => {
-    const { html, text } = renderEmail(doc);
+    const { html, text } = renderEmailDefault(doc);
     assert.match(html, /1 Main St<br>Town, OH/);
     assert.match(html, /href="https:\/\/example.org\/u\?t=abc"[^>]*>Unsubscribe/);
     assert.match(text, /First Church, 1 Main St, Town, OH/);

@@ -363,6 +363,7 @@ has no column" or "fbcm is not a column" describe the matrix as it was when they
 | 230  | Full backups over 250 MiB go to R2 in parts; restore joins them                           | yes         | yes      | yes              | yes           | n/a                 | yes            | yes        | yes     |
 | 232  | Lockfile repair pushes with a Dependabot-secret PAT so PR CI runs without approval        | yes         | yes      | yes              | yes           | yes                 | yes            | yes        | yes     |
 | 233  | Write secrets in a main-only production environment                                       | no          | yes      | no               | no            | no                  | no             | no         | yes     |
+| 234  | A per-site skin for email (src/lib/mail-skin.ts)                                          | yes         | yes      | n/a              | n/a           | yes                 | yes            | yes        | n/a     |
 
 Rows 106 to 135 (2026-10-19) are recorded from the five-site rollout report. fbcm is not a column, so its rollout is on the card status lines only. A cell becomes `yes` only where the report names that card for that site. A broad round or a sync alone leaves the cell as it was, and the card says "synced, not individually verified". Rows 132 and 133 were missing from the matrix and are added here. PRs: fbcm #74 to #81, presacademy #107 to #116, reid-design-site #157 to #165, mas-monograms #117 to #126, stonesteps-50k #131 to #140 (#136 is its design-language PR).
 
@@ -13581,3 +13582,21 @@ Two changes survived measurement against the last five successful runs per workf
 **Collaborator defaults (new sites, from the starter):** `.github/CODEOWNERS` keeps workflows, scripts, package files and deploy config with the owner; the ruleset on `main` adds code-owner review and an admin bypass, so a client-side collaborator merges ordinary PRs on green CI while Nathan's flow is unchanged. `CLAUDE.md` gains a "Working as a collaborator (not Nathan)" section. A per-site Cloudflare account is optional, used when the client will own it (`account_id` in `wrangler.jsonc`). For an existing site, port these only when someone else is getting write access. Code-owner enforcement with 0 approvals is proven: fbcm Dependabot #177 (package files) got an automatic review request and stayed BLOCKED with every check green (2026-12-05).
 
 **Applied (card 233, 2026-12-05):** fbcm (origin, full: environment, secrets moved, repo copies deleted, CODEOWNERS, collaborator section). starter (six site jobs, CODEOWNERS, collaborator section, bootstrap steps; the starter holds no write secrets).
+
+## Card 234: A site can restyle its email without editing a shared file (2026-12-12)
+
+**Status:** starter, 2026-12-12. **Canonical:** the hooks in `src/lib/mail-template.ts`, `src/lib/contact-submission.ts` and `src/lib/form-recipients.ts` (PORTABLE). The skin itself, `src/lib/mail-skin.ts`, is per site and not marked. Amends cards 45, 127 and 174.
+
+**Origin:** fbc-auburn wanted branded email. Block emails took their colours from the brand config, but the contact notification and the "confirm this address" email built their own plain HTML, and there was no way to change the frame around the block emails without forking a shared file.
+
+**What changed:** each of the three files asks `mailSkin` first and falls back to its own look: `renderEmail` (`mailSkin.document`), `buildNotification` (`mailSkin.contact`) and `confirmationEmail` (`mailSkin.recipientConfirm`). The fallbacks are exported as `renderEmailDefault`, `defaultNotification` and `defaultConfirmationEmail`; the shared tests check those, so a site's skin cannot turn them red. With the empty skin the sent email is byte for byte what it was. Also in this card: the RSVP subject and preview line say "You are signed up" instead of the British "You are booked in" (`mail-rsvp.ts`, `api/rsvp.ts`).
+
+**Traps:**
+
+- A repo that gets one of the three files needs a `mail-skin.ts`, or the import fails. Declare only the hooks for the files the repo has, and import only those types.
+- `mail-skin.ts` and what it imports are loaded by `node --test`: relative paths with `.ts`, no `@/` aliases, and JSON imports need `with { type: 'json' }`.
+- A skin replaces the renderer, so escaping visitor input is now the skin's job. Test it in the site.
+
+**Adapt per site:** copy the marked files, add an empty `mail-skin.ts`, run `npm run sync-check`. To brand a site, write the renderers in a module of its own and wire them in `mail-skin.ts`; fbc-auburn's `src/lib/auburn-mail.ts` is the worked example (table layout, inline styles, text twin, preheader).
+
+**Applied (card 234, 2026-12-12):** starter and fbc-auburn (the branded one). presacademy, stonesteps-50k, nixoncreativestudio and erin-schmerr-photography take the files with an empty skin.
