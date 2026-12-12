@@ -13589,7 +13589,7 @@ Two changes survived measurement against the last five successful runs per workf
 
 **Origin:** fbc-auburn wanted branded email. Block emails took their colours from the brand config, but the contact notification and the "confirm this address" email built their own plain HTML, and there was no way to change the frame around the block emails without forking a shared file.
 
-**What changed:** each of the three files asks `mailSkin` first and falls back to its own look: `renderEmail` (`mailSkin.document`), `buildNotification` (`mailSkin.contact`) and `confirmationEmail` (`mailSkin.recipientConfirm`). The fallbacks are exported as `renderEmailDefault`, `defaultNotification` and `defaultConfirmationEmail`; the shared tests check those, so a site's skin cannot turn them red. With the empty skin the sent email is byte for byte what it was.
+**What changed:** each of the three files asks `mailSkin` first and falls back to its own look: `renderEmail` (`mailSkin.document`), `buildNotification` (`mailSkin.contact`) and `confirmationEmail` (`mailSkin.recipientConfirm`). The fallbacks are exported as `renderEmailDefault`, `defaultNotification` and `defaultConfirmationEmail`; the shared tests check those, so a site's skin cannot turn them red. With the empty skin the sent email is byte for byte what it was. Also in this card: the RSVP subject and preview line say "You are signed up" instead of the British "You are booked in" (`mail-rsvp.ts`, `api/rsvp.ts`).
 
 **Traps:**
 

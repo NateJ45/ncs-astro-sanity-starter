@@ -339,7 +339,7 @@ export function rsvpConfirmationEmail(
     brand: opts.brand,
     preheader:
       status === 'going'
-        ? `You are booked in for ${ev.name}.`
+        ? `You are signed up for ${ev.name}.`
         : `You are on the waiting list for ${ev.name}.`,
     title: status === 'going' ? `See you at ${ev.name}` : `You are on the waiting list`,
     blocks: [
