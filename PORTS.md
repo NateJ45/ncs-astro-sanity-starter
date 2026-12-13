@@ -366,6 +366,7 @@ has no column" or "fbcm is not a column" describe the matrix as it was when they
 | 234  | A per-site skin for email (src/lib/mail-skin.ts)                                          | yes         | yes      | n/a              | n/a           | yes                 | yes            | yes        | n/a     |
 | 235  | Contrast photo pass retakes a failing reading, follows layout shifts                      | n/a         | yes      | n/a              | n/a           | n/a                 | n/a            | yes        | n/a     |
 | 236  | A tall Studio Home rail no longer opens gaps under the banner and tiles                   | yes         | yes      | yes              | yes           | n/a                 | yes            | yes        | yes     |
+| 237  | Contrast photo pass validates its capture: videos paused, images decoded, 1:1 retaken     | n/a         | yes      | n/a              | n/a           | n/a                 | n/a            | yes        | n/a     |
 
 Rows 106 to 135 (2026-10-19) are recorded from the five-site rollout report. fbcm is not a column, so its rollout is on the card status lines only. A cell becomes `yes` only where the report names that card for that site. A broad round or a sync alone leaves the cell as it was, and the card says "synced, not individually verified". Rows 132 and 133 were missing from the matrix and are added here. PRs: fbcm #74 to #81, presacademy #107 to #116, reid-design-site #157 to #165, mas-monograms #117 to #126, stonesteps-50k #131 to #140 (#136 is its design-language PR).
 
@@ -13633,3 +13634,21 @@ Two changes survived measurement against the last five successful runs per workf
 **Adapt per site:** copy the file, run `npm run sync-check`. fbc-auburn also drops the temporary override it had at the end of `src/sanity/shell/shell.css.ts`.
 
 **Applied (card 236, 2026-12-12):** starter, fbc-auburn, presacademy, reid-design-site, mas-monograms, stonesteps-50k, fbcm, erin-schmerr-photography.
+
+## Card 237: The contrast spec checks its photo capture is valid before it trusts a 1:1 (2026-12-12)
+
+**Status:** starter, 2026-12-12. **Canonical:** `tests/contrast.spec.ts` (PORTABLE), `measureOverImages()`. Amends cards 9 and 235.
+
+**Origin:** fbc-auburn's `e2e (shard 1/3)` still failed a few times a day, passing on rerun, after card 235: "Contrast beyond axe (dark mode) › / has no unevaluated contrast failures", the home hero headline at 1:1 "on photograph or gradient, measured". The hero is white text over a playing background video with a dark scrim, on a solid dark hero background, so a visitor never sees white on white. A 1:1 means the screenshot returned the wrong pixels. It never reproduced locally (224 of 224 passes), only on loaded runners.
+
+**What changed:** inside the measured-background `attempt()`: (1) every video is paused and the images and video posters around the element are decoded, then one animation frame is awaited, before any screenshot; (2) a box already inside the viewport is photographed as a plain viewport capture, and `fullPage` is kept only for boxes below the fold; (3) a reading of exactly 1:1 on painted (non-transparent) text is treated as a failed capture and retaken up to three more times, 500ms apart, before it is reported.
+
+**Traps:**
+
+- This is a capture-validity check, not a weaker assertion. The threshold is unchanged, a genuine ratio above 1:1 fails on the first reading as before, and the headline is not excluded. If every retake is still 1:1 it is reported as a failure.
+- Videos stay paused for the rest of that page's measuring pass. The spec measures each route on its own page, so nothing else sees it.
+- No test-level retries were added; the retaking happens inside one reading.
+
+**Adapt per site:** copy the file, run `npm run sync-check`. Sites with forked, unmarked copies (stonesteps-50k, fbcm) can take the same three steps inside their own `measureOverImages()`.
+
+**Applied (card 237, 2026-12-12):** starter, fbc-auburn, erin-schmerr-photography (byte-identical copies). presacademy, reid-design-site, mas-monograms, nixoncreativestudio and crestview-church do not carry the file.

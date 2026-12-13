@@ -411,6 +411,52 @@ async function measureOverImages(
       // 1.05:1 against what was really the letter next to it. Only leaf elements
       // are hidden, so this never takes out a section and the real background
       // (including a card's own photograph) is left exactly as it paints.
+      // CAPTURE VALIDITY (2026-12-12, card 237). A loaded CI runner can hand back
+      // a frame where a playing background <video> or a not-yet-decoded image has
+      // not painted, so white text reads 1:1 against "white". Before sampling:
+      // freeze every video (a moving frame is also a moving background), decode
+      // the images and video posters around the element, then wait one frame.
+      await page.evaluate(async (sel) => {
+        const el = document.querySelector(sel);
+        document.querySelectorAll('video').forEach((v) => v.pause());
+        const pending: Promise<unknown>[] = [];
+        const seen = new Set<Element>();
+        for (let a = el?.parentElement; a && a !== document.body; a = a.parentElement) {
+          for (const m of a.querySelectorAll('img, video')) seen.add(m);
+        }
+        for (const m of seen) {
+          if (m instanceof HTMLImageElement) {
+            if (!m.complete || m.naturalWidth === 0) {
+              pending.push(
+                new Promise(
+                  (r) => (
+                    m.addEventListener('load', r, { once: true }),
+                    m.addEventListener('error', r, { once: true })
+                  ),
+                ),
+              );
+            }
+            if (m.decode) pending.push(m.decode().catch(() => undefined));
+          } else if (m instanceof HTMLVideoElement) {
+            if (m.poster) {
+              const p = new Image();
+              p.src = m.poster;
+              pending.push(p.decode().catch(() => undefined));
+            }
+            if (m.readyState < 2) {
+              pending.push(
+                new Promise(
+                  (r) => (m.addEventListener('loadeddata', r, { once: true }), setTimeout(r, 1500)),
+                ),
+              );
+            }
+          }
+        }
+        // Bounded: a broken image must not hang the gate.
+        await Promise.race([Promise.all(pending), new Promise((r) => setTimeout(r, 3000))]);
+        await new Promise((r) => requestAnimationFrame(() => r(null)));
+      }, row.selector);
+
       const shift = await page.evaluate(
         ([sel, anchor]: [string, { x: number; y: number } | null]) => {
           const el = document.querySelector(sel) as HTMLElement | null;
@@ -448,7 +494,23 @@ async function measureOverImages(
         // would clip the same numbers against the viewport origin, so anything
         // below the fold came back as the wrong region entirely: the first run
         // reported dark ink at 1.05:1 against a slice of a different section.
-        const buf = await page.screenshot({ clip: box, fullPage: true });
+        // fullPage only when the box is below the fold; a box already in view is
+        // photographed as a plain viewport shot (viewport coordinates), which does
+        // not go through the capture path that returns wrong pixels on CI.
+        const view = await page.evaluate(() => ({
+          sx: window.scrollX,
+          sy: window.scrollY,
+          w: window.innerWidth,
+          h: window.innerHeight,
+        }));
+        const inView =
+          box.x - view.sx >= 0 &&
+          box.y - view.sy >= 0 &&
+          box.x - view.sx + box.width <= view.w &&
+          box.y - view.sy + box.height <= view.h;
+        const buf = inView
+          ? await page.screenshot({ clip: { ...box, x: box.x - view.sx, y: box.y - view.sy } })
+          : await page.screenshot({ clip: box, fullPage: true });
         shot = buf.toString('base64');
       } catch {
         // A box that is off-screen or zero-area cannot be photographed. Leave the
@@ -534,6 +596,17 @@ async function measureOverImages(
       const got = await attempt();
       if (got !== null && (result === null || got > result)) result = got;
       if (result === null || result >= row.required) break;
+    }
+    // A reading of exactly 1:1 on text that is actually painted (not transparent)
+    // is a failed capture, not a measurement: white on white, or ink on its own
+    // colour, means the pixels behind the text were never the real page. Take it
+    // up to three more times, waiting between. A genuine low ratio above 1:1
+    // still fails at once, and if every retake is still 1:1 it is reported.
+    const painted = !/^\s*(transparent|rgba?\([^)]*[,/]\s*0(\.0+)?\s*\))\s*$/i.test(row.fg);
+    for (let again = 0; painted && result !== null && result <= 1 && again < 3; again += 1) {
+      await page.waitForTimeout(500);
+      const got = await attempt();
+      if (got !== null) result = got;
     }
 
     if (result === null) {
