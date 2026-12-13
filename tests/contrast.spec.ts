@@ -59,6 +59,13 @@ interface Checked {
   undetermined: boolean;
   /** Present only for elements measured against a photograph or gradient. */
   box?: Box;
+  /**
+   * Where the element's own top-left corner sat (page coordinates) when `box`
+   * was taken. The photo pass compares it with where the element is when the
+   * picture is taken, and moves `box` by the difference, so a late layout shift
+   * cannot point the camera at the wrong part of the page.
+   */
+  anchor?: { x: number; y: number };
 }
 
 /**
@@ -301,6 +308,10 @@ async function measure(page: Parameters<typeof settle>[0], selectors: string[]) 
           ratio: 0,
           required,
           undetermined: true,
+          anchor: {
+            x: (el as HTMLElement).getBoundingClientRect().left + window.scrollX,
+            y: (el as HTMLElement).getBoundingClientRect().top + window.scrollY,
+          },
           box: {
             x: Math.max(0, Math.floor(r.left + window.scrollX)),
             y: Math.max(0, Math.floor(r.top + window.scrollY)),
@@ -390,34 +401,68 @@ async function measureOverImages(
     // 1.05:1 against what was really the letter next to it. Only leaf elements
     // are hidden, so this never takes out a section and the real background
     // (including a card's own photograph) is left exactly as it paints.
-    await page.evaluate((sel) => {
-      const el = document.querySelector(sel) as HTMLElement | null;
-      if (!el) return;
-      const r = el.getBoundingClientRect();
-      const also: HTMLElement[] = [];
-      for (const other of document.querySelectorAll<HTMLElement>('body *')) {
-        if (other === el || other.contains(el) || el.contains(other)) continue;
-        if (other.children.length > 0) continue;
-        if (!other.textContent || !other.textContent.trim()) continue;
-        const o = other.getBoundingClientRect();
-        if (o.right <= r.left || o.left >= r.right || o.bottom <= r.top || o.top >= r.bottom) {
-          continue;
+    //
+    // IN VIEW, NOT FULL PAGE (2026-12-12). The camera used to photograph the
+    // box straight from page coordinates with `fullPage: true`, which makes
+    // Chromium capture beyond the viewport. On a loaded CI runner that capture
+    // sometimes returned the wrong pixels: Home's gospel heading (white on the
+    // navy brick wall) and once the hero headline came back as white text at
+    // 1:1, and the trace's frames for that clip showed the top of the page and
+    // the word still drawn, not the band behind it. Main went red and green on
+    // the same code. So each element is now scrolled to the middle of the
+    // viewport and photographed there, the way a visitor sees it, and its box is
+    // moved by however far the element itself has shifted since it was measured
+    // (`anchor`), so a late layout change cannot aim the camera elsewhere.
+    const clip = await page.evaluate(
+      async ([sel, box, anchor]: [string, Box, { x: number; y: number } | null]) => {
+        const el = document.querySelector(sel) as HTMLElement | null;
+        if (!el) return null;
+        const frame = () => new Promise((done) => requestAnimationFrame(() => done(null)));
+        const before = el.getBoundingClientRect();
+        const centre = before.top + window.scrollY + before.height / 2;
+        window.scrollTo(0, Math.max(0, centre - window.innerHeight / 2));
+        await frame();
+        await frame();
+
+        const r = el.getBoundingClientRect();
+        const dx = anchor ? r.left + window.scrollX - anchor.x : 0;
+        const dy = anchor ? r.top + window.scrollY - anchor.y : 0;
+        const also: HTMLElement[] = [];
+        for (const other of document.querySelectorAll<HTMLElement>('body *')) {
+          if (other === el || other.contains(el) || el.contains(other)) continue;
+          if (other.children.length > 0) continue;
+          if (!other.textContent || !other.textContent.trim()) continue;
+          const o = other.getBoundingClientRect();
+          if (o.right <= r.left || o.left >= r.right || o.bottom <= r.top || o.top >= r.bottom) {
+            continue;
+          }
+          also.push(other);
         }
-        also.push(other);
-      }
-      el.style.visibility = 'hidden';
-      for (const a of also) a.style.visibility = 'hidden';
-      (window as unknown as { __contrastHidden?: HTMLElement[] }).__contrastHidden = also;
-    }, row.selector);
+        el.style.visibility = 'hidden';
+        for (const a of also) a.style.visibility = 'hidden';
+        (window as unknown as { __contrastHidden?: HTMLElement[] }).__contrastHidden = also;
+        await frame();
+
+        // The box in VIEWPORT coordinates, cut to what is on screen.
+        const left = Math.max(0, Math.floor(box.x + dx - window.scrollX));
+        const top = Math.max(0, Math.floor(box.y + dy - window.scrollY));
+        const right = Math.min(
+          window.innerWidth,
+          Math.ceil(box.x + dx - window.scrollX + box.width),
+        );
+        const bottom = Math.min(
+          window.innerHeight,
+          Math.ceil(box.y + dy - window.scrollY + box.height),
+        );
+        if (right - left < 1 || bottom - top < 1) return null;
+        return { x: left, y: top, width: right - left, height: bottom - top };
+      },
+      [row.selector, row.box, row.anchor ?? null] as [string, Box, { x: number; y: number } | null],
+    );
 
     let shot: string | null = null;
     try {
-      // fullPage, because row.box is in PAGE coordinates. A viewport screenshot
-      // would clip the same numbers against the viewport origin, so anything
-      // below the fold came back as the wrong region entirely: the first run
-      // reported dark ink at 1.05:1 against a slice of a different section.
-      const buf = await page.screenshot({ clip: row.box, fullPage: true });
-      shot = buf.toString('base64');
+      if (clip) shot = (await page.screenshot({ clip })).toString('base64');
     } catch {
       // A box that is off-screen or zero-area cannot be photographed. Leave the
       // row undetermined rather than inventing a number for it.
@@ -510,6 +555,7 @@ async function measureOverImages(
       undetermined: false,
     });
   }
+  await page.evaluate(() => window.scrollTo(0, 0));
   return out;
 }
 

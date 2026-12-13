@@ -364,6 +364,7 @@ has no column" or "fbcm is not a column" describe the matrix as it was when they
 | 232  | Lockfile repair pushes with a Dependabot-secret PAT so PR CI runs without approval        | yes         | yes      | yes              | yes           | yes                 | yes            | yes        | yes     |
 | 233  | Write secrets in a main-only production environment                                       | no          | yes      | no               | no            | no                  | no             | no         | yes     |
 | 234  | A per-site skin for email (src/lib/mail-skin.ts)                                          | yes         | yes      | n/a              | n/a           | yes                 | yes            | yes        | n/a     |
+| 235  | Contrast photo pass shoots in view, not full page                                         | n/a         | yes      | n/a              | n/a           | n/a                 | n/a            | yes        | n/a     |
 
 Rows 106 to 135 (2026-10-19) are recorded from the five-site rollout report. fbcm is not a column, so its rollout is on the card status lines only. A cell becomes `yes` only where the report names that card for that site. A broad round or a sync alone leaves the cell as it was, and the card says "synced, not individually verified". Rows 132 and 133 were missing from the matrix and are added here. PRs: fbcm #74 to #81, presacademy #107 to #116, reid-design-site #157 to #165, mas-monograms #117 to #126, stonesteps-50k #131 to #140 (#136 is its design-language PR).
 
@@ -13602,3 +13603,20 @@ Two changes survived measurement against the last five successful runs per workf
 **Applied (card 234, 2026-12-12):** starter and fbc-auburn (the branded one). presacademy, stonesteps-50k, nixoncreativestudio and erin-schmerr-photography take the files with an empty skin.
 
 **Added 2026-12-12:** a `mailSkin.when` hook, because fbc-auburn writes "3:00 pm" and the shared `whenWords` (`mail-rsvp.ts`) wrote "PM". Only a repo with `mail-rsvp.ts` needs it: copy `mail-rsvp.ts` and its test, and add the `when?` line to that repo's `MailSkin` (starter, erin-schmerr-photography, fbc-auburn).
+
+## Card 235: The contrast spec photographs text in view, not with a full-page capture (2026-12-12)
+
+**Status:** starter, 2026-12-12. **Canonical:** `tests/contrast.spec.ts` (PORTABLE), `measureOverImages()`. Amends card 9.
+
+**Origin:** fbc-auburn's `main` went red, then green, then red on the same code. The "Contrast beyond axe" check on `/` reported white headline words at 1:1 "on photograph or gradient": once the hero headline, once a heading on the navy brick band far down the page. Neither can be 1:1 (the band is solid navy under its tile). The Playwright trace's frames for the failing clip showed the top of the page and the word still drawn, not the background behind it. It passed eight times in a row locally; it failed on loaded CI runners.
+
+**What changed:** the photo pass used to screenshot each element's box from page coordinates with `fullPage: true`, which makes Chromium capture beyond the viewport, and that capture sometimes returned the wrong pixels. Now each element is scrolled to the middle of the viewport (two animation frames to settle), its neighbours are hidden as before, and the screenshot is a plain viewport clip. The measuring pass also records the element's own top-left (`anchor`), and the box is moved by however far the element has shifted since, so a late layout change cannot aim the camera at a different section. The page is scrolled back to the top after the pass. A deliberate navy-on-navy heading still fails at 1.04:1, and the "could not be measured" counts are unchanged.
+
+**Traps:**
+
+- A fixed or sticky header can cover a clip once the page is scrolled. Centring the element keeps it clear; an element near the top of the page scrolls to 0, where it sat before.
+- Scrolling fires IntersectionObserver reveals and scroll-linked JavaScript. `settle()` has already frozen transitions and animations, so they snap; the anchor shift covers any layout they move.
+
+**Adapt per site:** copy the file, run `npm run sync-check`. A site that forked the spec (stonesteps-50k, fbcm) can take the same `clip` block inside its own `measureOverImages()`.
+
+**Applied (card 235, 2026-12-12):** starter, fbc-auburn, erin-schmerr-photography (byte-identical copies). stonesteps-50k and fbcm carry forked, unmarked copies and are not changed.
