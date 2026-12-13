@@ -13671,4 +13671,4 @@ Two changes survived measurement against the last five successful runs per workf
 
 **Adapt per site:** copy the two files, run `npm run sync-check`.
 
-**Applied (card 238, 2026-12-13):** starter. Sites carrying the file follow: fbc-auburn, presacademy, reid-design-site, mas-monograms, stonesteps-50k, fbcm, erin-schmerr-photography.
+**Applied (card 238, 2026-12-13):** starter, fbc-auburn, presacademy, reid-design-site, mas-monograms, stonesteps-50k, fbcm, erin-schmerr-photography.
