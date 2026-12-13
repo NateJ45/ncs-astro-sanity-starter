@@ -135,6 +135,14 @@ describe('the service worker', () => {
     assert.match(source, /PRECACHE = \[OFFLINE_URL/);
   });
 
+  // Card 238: a new mark must not wait out the browser's day-long copy of the icon.
+  it('refreshes a kept icon by asking the server, not the browser cache', () => {
+    assert.match(
+      source,
+      /'static':[\s\S]*?caches\.match\(req\)[\s\S]*?fetch\(req, \{ cache: 'no-cache' \}\)/,
+    );
+  });
+
   // Card 132: the offline page is whole with no signal.
   it('falls back to a kept copy of the offline page files, and never stores new ones', () => {
     assert.equal(get(`${own}/studio-banner/stone-path.svg`), 'fallback');

@@ -367,6 +367,7 @@ has no column" or "fbcm is not a column" describe the matrix as it was when they
 | 235  | Contrast photo pass retakes a failing reading, follows layout shifts                      | n/a         | yes      | n/a              | n/a           | n/a                 | n/a            | yes        | n/a     |
 | 236  | A tall Studio Home rail no longer opens gaps under the banner and tiles                   | yes         | yes      | yes              | yes           | n/a                 | yes            | yes        | yes     |
 | 237  | Contrast photo pass validates its capture: videos paused, images decoded, 1:1 retaken     | n/a         | yes      | n/a              | n/a           | n/a                 | n/a            | yes        | n/a     |
+| 238  | Studio service worker re-checks kept icons with the server, so a new mark shows next load | yes         | yes      | yes              | yes           | n/a                 | yes            | yes        | yes     |
 
 Rows 106 to 135 (2026-10-19) are recorded from the five-site rollout report. fbcm is not a column, so its rollout is on the card status lines only. A cell becomes `yes` only where the report names that card for that site. A broad round or a sync alone leaves the cell as it was, and the card says "synced, not individually verified". Rows 132 and 133 were missing from the matrix and are added here. PRs: fbcm #74 to #81, presacademy #107 to #116, reid-design-site #157 to #165, mas-monograms #117 to #126, stonesteps-50k #131 to #140 (#136 is its design-language PR).
 
@@ -13653,3 +13654,21 @@ Two changes survived measurement against the last five successful runs per workf
 **Adapt per site:** copy the file, run `npm run sync-check`. Sites with forked, unmarked copies (stonesteps-50k, fbcm) can take the same three steps inside their own `measureOverImages()`.
 
 **Applied (card 237, 2026-12-12):** starter, fbc-auburn, erin-schmerr-photography (byte-identical copies). presacademy, reid-design-site, mas-monograms, nixoncreativestudio and crestview-church do not carry the file.
+
+## Card 238: The Studio's service worker re-checks its kept icons with the server (2026-12-13)
+
+**Status:** starter, 2026-12-13. **Canonical:** `public/studio/sw.js` (PORTABLE), test in `src/lib/studio-app.test.ts`. Amends cards 125 and 132.
+
+**Origin:** fbc-auburn shipped a new mark. The site served the new `/favicon.svg` straight away, but the Studio's top bar and loading screen (both draw that file) kept showing the old one on a phone.
+
+**What changed:** the `'static'` rule (icons, the manifest, the offline page) answers from the kept copy and fetches a fresh one behind it. That background fetch was a plain `fetch(req)`, which the browser answered from its own HTTP cache, and the icons are sent with `max-age=86400`. So the "fresh" copy was the old file for up to a day, and the Studio needed one more load after that. The fetch now passes `{ cache: 'no-cache' }`, which makes the browser revalidate with the server (a 304 when nothing changed), so a new mark is kept on the first Studio load after a deploy and drawn on the next.
+
+**Traps:**
+
+- The first load after a deploy still draws the kept copy; that is the point of the rule (a quick start, and it works offline). It is the second load that shows the new file.
+- `VERSION` is not bumped: nothing kept is wrong for longer than one load once this ships, and a bump would throw away every site's kept code files.
+- `no-cache` is not `no-store`: the browser may still use its copy after the server says 304.
+
+**Adapt per site:** copy the two files, run `npm run sync-check`.
+
+**Applied (card 238, 2026-12-13):** starter. Sites carrying the file follow: fbc-auburn, presacademy, reid-design-site, mas-monograms, stonesteps-50k, fbcm, erin-schmerr-photography.
