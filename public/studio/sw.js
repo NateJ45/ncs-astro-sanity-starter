@@ -263,9 +263,12 @@ if (typeof self !== 'undefined' && typeof caches !== 'undefined') {
     }
 
     // 'static': the kept copy straight away, a fresh one fetched behind it.
+    // The fresh one is checked with the server ('no-cache' revalidates, a 304
+    // when nothing changed), never read from the browser's own day-long copy:
+    // otherwise a new mark stays old here for a day after a deploy (card 238).
     event.respondWith(
       caches.match(req).then(function (hit) {
-        var fresh = fetch(req)
+        var fresh = fetch(req, { cache: 'no-cache' })
           .then(function (res) {
             keep(SHELL_CACHE, req, res);
             return res;

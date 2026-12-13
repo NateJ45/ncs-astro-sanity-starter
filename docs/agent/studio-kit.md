@@ -556,7 +556,7 @@ and in Sanity's "Review changes".
 - **Service worker**: `public/studio/sw.js`, registered by the boot page in a production build only, scope
   `/studio/`. `cacheRule()` is the whole policy: the boot page network-first with `/studio/offline/` as the
   fallback; `/_astro/*` cache-first (named by content); icons, the manifest and the offline page served from the
-  cache and refreshed behind. Never: another origin (all of Sanity), `/api/**`, `/preview/**`, non-GET, a request
+  cache and refreshed behind (the refresh asks the server, never the browser cache: card 238). Never: another origin (all of Sanity), `/api/**`, `/preview/**`, non-GET, a request
   with `Authorization`, a range request. Bump `VERSION` to drop everything kept.
 - **Post a photo**: `kitConfig.postPhoto` (`galleryTypes`, optional `gallery` field names, optional `post`
   builder, optional `note`). The galleries are found with the drafts perspective. A gallery photo is appended to the
