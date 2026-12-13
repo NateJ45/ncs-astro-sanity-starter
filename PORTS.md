@@ -13641,12 +13641,13 @@ Two changes survived measurement against the last five successful runs per workf
 
 **Origin:** fbc-auburn's `e2e (shard 1/3)` still failed a few times a day, passing on rerun, after card 235: "Contrast beyond axe (dark mode) › / has no unevaluated contrast failures", the home hero headline at 1:1 "on photograph or gradient, measured". The hero is white text over a playing background video with a dark scrim, on a solid dark hero background, so a visitor never sees white on white. A 1:1 means the screenshot returned the wrong pixels. It never reproduced locally (224 of 224 passes), only on loaded runners.
 
-**What changed:** inside the measured-background `attempt()`: (1) every video is paused and the images and video posters around the element are decoded, then one animation frame is awaited, before any screenshot; (2) a box already inside the viewport is photographed as a plain viewport capture, and `fullPage` is kept only for boxes below the fold; (3) a reading of exactly 1:1 on painted (non-transparent) text is treated as a failed capture and retaken up to three more times, 500ms apart, before it is reported.
+**What changed:** inside the measured-background `attempt()`: (1) every video is paused and the loaded images and video posters around the element are decoded (once per page, lazy unloaded images skipped, the whole wait capped at 0.8s), then one animation frame is awaited, before any screenshot; (2) a box already inside the viewport is photographed as a plain viewport capture, and `fullPage` is kept only for boxes below the fold; (3) a reading of exactly 1:1 on painted (non-transparent) text is treated as a failed capture and retaken up to three more times, 500ms apart, before it is reported.
 
 **Traps:**
 
 - This is a capture-validity check, not a weaker assertion. The threshold is unchanged, a genuine ratio above 1:1 fails on the first reading as before, and the headline is not excluded. If every retake is still 1:1 it is reported as a failure.
 - Videos stay paused for the rest of that page's measuring pass. The spec measures each route on its own page, so nothing else sees it.
+- The first version of this step waited on lazy off-screen images on every retake of every element and timed the contrast tests out on fbc-auburn (30s). Anything added to the per-element path must be bounded and done once.
 - No test-level retries were added; the retaking happens inside one reading.
 
 **Adapt per site:** copy the file, run `npm run sync-check`. Sites with forked, unmarked copies (stonesteps-50k, fbcm) can take the same three steps inside their own `measureOverImages()`.

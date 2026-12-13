@@ -419,42 +419,49 @@ async function measureOverImages(
       await page.evaluate(async (sel) => {
         const el = document.querySelector(sel);
         document.querySelectorAll('video').forEach((v) => v.pause());
+        // Each media element is prepared ONCE per page (a first version waited
+        // again on every retake of every element and timed the test out), and the
+        // whole wait is bounded: a broken image must never hang the gate.
+        const w = window as unknown as { __contrastReady?: WeakSet<Element> };
+        const ready = (w.__contrastReady ??= new WeakSet());
         const pending: Promise<unknown>[] = [];
-        const seen = new Set<Element>();
         for (let a = el?.parentElement; a && a !== document.body; a = a.parentElement) {
-          for (const m of a.querySelectorAll('img, video')) seen.add(m);
-        }
-        for (const m of seen) {
-          if (m instanceof HTMLImageElement) {
-            if (!m.complete || m.naturalWidth === 0) {
-              pending.push(
-                new Promise(
-                  (r) => (
-                    m.addEventListener('load', r, { once: true }),
-                    m.addEventListener('error', r, { once: true })
-                  ),
-                ),
-              );
-            }
-            if (m.decode) pending.push(m.decode().catch(() => undefined));
-          } else if (m instanceof HTMLVideoElement) {
-            if (m.poster) {
-              const p = new Image();
-              p.src = m.poster;
-              pending.push(p.decode().catch(() => undefined));
-            }
-            if (m.readyState < 2) {
-              pending.push(
-                new Promise(
-                  (r) => (m.addEventListener('loadeddata', r, { once: true }), setTimeout(r, 1500)),
-                ),
-              );
+          for (const m of a.querySelectorAll('img, video')) {
+            if (ready.has(m)) continue;
+            ready.add(m);
+            if (m instanceof HTMLImageElement) {
+              // A lazy image that has not started loading is off-screen and not
+              // behind this text; waiting for it would never end.
+              if (!m.complete && m.loading === 'lazy') continue;
+              if (!m.complete) {
+                pending.push(
+                  new Promise((r) => {
+                    m.addEventListener('load', r, { once: true });
+                    m.addEventListener('error', r, { once: true });
+                  }),
+                );
+              } else if (m.naturalWidth > 0 && m.decode) {
+                pending.push(m.decode().catch(() => undefined));
+              }
+            } else if (m instanceof HTMLVideoElement) {
+              if (m.poster) {
+                const p = new Image();
+                p.src = m.poster;
+                pending.push(p.decode().catch(() => undefined));
+              }
+              if (m.readyState < 2 && m.preload !== 'none') {
+                pending.push(
+                  new Promise((r) => m.addEventListener('loadeddata', r, { once: true })),
+                );
+              }
             }
           }
         }
-        // Bounded: a broken image must not hang the gate.
-        await Promise.race([Promise.all(pending), new Promise((r) => setTimeout(r, 3000))]);
-        await new Promise((r) => requestAnimationFrame(() => r(null)));
+        await Promise.race([Promise.all(pending), new Promise((r) => setTimeout(r, 800))]);
+        await Promise.race([
+          new Promise((r) => requestAnimationFrame(() => r(null))),
+          new Promise((r) => setTimeout(r, 200)),
+        ]);
       }, row.selector);
 
       const shift = await page.evaluate(
