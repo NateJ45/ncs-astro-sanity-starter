@@ -332,8 +332,10 @@ export const UI_CSS = `
 .ui-dash__main{grid-area:main;display:grid;gap:24px;grid-template-columns:minmax(0,1fr);min-width:0}
 .ui-dash__foot{grid-area:foot;min-width:0}
 .ui-dash__wide{grid-column:1 / -1;min-width:0}
+/* The rail spans the banner, tiles and main rows: the main row takes its extra height, so a tall
+   rail does not open gaps under the banner and tiles. */
 @container (min-width:960px){
-  .ui-dash{grid-template-columns:minmax(0,1fr) minmax(340px,400px);grid-template-areas:"banner rail" "tiles rail" "main rail" "foot foot"}
+  .ui-dash{grid-template-columns:minmax(0,1fr) minmax(340px,400px);grid-template-areas:"banner rail" "tiles rail" "main rail" "foot foot";grid-template-rows:auto auto 1fr auto}
   .ui-dash__rail{position:sticky;top:0;align-self:start}
 }
 @container (min-width:1500px){
