@@ -365,6 +365,7 @@ has no column" or "fbcm is not a column" describe the matrix as it was when they
 | 233  | Write secrets in a main-only production environment                                       | no          | yes      | no               | no            | no                  | no             | no         | yes     |
 | 234  | A per-site skin for email (src/lib/mail-skin.ts)                                          | yes         | yes      | n/a              | n/a           | yes                 | yes            | yes        | n/a     |
 | 235  | Contrast photo pass retakes a failing reading, follows layout shifts                      | n/a         | yes      | n/a              | n/a           | n/a                 | n/a            | yes        | n/a     |
+| 236  | A tall Studio Home rail no longer opens gaps under the banner and tiles                   | yes         | yes      | yes              | yes           | n/a                 | yes            | yes        | yes     |
 
 Rows 106 to 135 (2026-10-19) are recorded from the five-site rollout report. fbcm is not a column, so its rollout is on the card status lines only. A cell becomes `yes` only where the report names that card for that site. A broad round or a sync alone leaves the cell as it was, and the card says "synced, not individually verified". Rows 132 and 133 were missing from the matrix and are added here. PRs: fbcm #74 to #81, presacademy #107 to #116, reid-design-site #157 to #165, mas-monograms #117 to #126, stonesteps-50k #131 to #140 (#136 is its design-language PR).
 
@@ -13620,3 +13621,15 @@ Two changes survived measurement against the last five successful runs per workf
 **Adapt per site:** copy the file, run `npm run sync-check`. A site that forked the spec (stonesteps-50k, fbcm) can take the same `attempt` loop inside its own `measureOverImages()`.
 
 **Applied (card 235, 2026-12-12):** starter, fbc-auburn, erin-schmerr-photography (byte-identical copies). stonesteps-50k and fbcm carry forked, unmarked copies and are not changed.
+
+## Card 236: A tall Studio Home rail no longer opens gaps under the banner and tiles (2026-12-12)
+
+**Status:** starter, 2026-12-12. **Canonical:** `src/sanity/kit/ui/css.ts` (PORTABLE). Amends card 145.
+
+**Origin:** fbc-auburn added a tall status card to the Home rail, and on wide screens big empty gaps appeared under the welcome banner and the quick tiles.
+
+**What changed:** on wide panes (960px and up) the rail spans the banner, tiles and main rows. All three rows were `auto`, so the grid spread a tall rail's extra height over every one of them. `.ui-dash` now sets `grid-template-rows:auto auto 1fr auto`, so the main row takes it.
+
+**Adapt per site:** copy the file, run `npm run sync-check`. fbc-auburn also drops the temporary override it had at the end of `src/sanity/shell/shell.css.ts`.
+
+**Applied (card 236, 2026-12-12):** starter, fbc-auburn, presacademy, reid-design-site, mas-monograms, stonesteps-50k, fbcm, erin-schmerr-photography.
