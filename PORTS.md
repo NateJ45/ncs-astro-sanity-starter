@@ -368,7 +368,7 @@ has no column" or "fbcm is not a column" describe the matrix as it was when they
 | 236  | A tall Studio Home rail no longer opens gaps under the banner and tiles                   | yes         | yes      | yes              | yes           | n/a                 | yes            | yes        | yes     |
 | 237  | Contrast photo pass validates its capture: videos paused, images decoded, 1:1 retaken     | n/a         | yes      | n/a              | n/a           | n/a                 | n/a            | yes        | n/a     |
 | 238  | Studio service worker re-checks kept icons with the server, so a new mark shows next load | yes         | yes      | yes              | yes           | n/a                 | yes            | yes        | yes     |
-| 239  | Cloudflare beacon skips test browsers and other hosts (CSP lists its origin)              | staged      | yes      | staged           | staged        | n/a                 | staged         | staged     | staged  |
+| 239  | Cloudflare beacon skips test browsers and local builds (CSP lists its origin)             | staged      | yes      | staged           | staged        | n/a                 | staged         | staged     | staged  |
 
 Rows 106 to 135 (2026-10-19) are recorded from the five-site rollout report. fbcm is not a column, so its rollout is on the card status lines only. A cell becomes `yes` only where the report names that card for that site. A broad round or a sync alone leaves the cell as it was, and the card says "synced, not individually verified". Rows 132 and 133 were missing from the matrix and are added here. PRs: fbcm #74 to #81, presacademy #107 to #116, reid-design-site #157 to #165, mas-monograms #117 to #126, stonesteps-50k #131 to #140 (#136 is its design-language PR).
 
@@ -13676,20 +13676,20 @@ Two changes survived measurement against the last five successful runs per workf
 
 ---
 
-## Card 239: The Cloudflare beacon skips test browsers and other hosts (2026-12-14)
+## Card 239: The Cloudflare beacon skips test browsers and local builds (2026-12-14)
 
 **Status:** starter, 2026-12-14. **Canonical:** `src/components/analytics/CloudflareBeacon.astro` and `scripts/build-csp.mjs` (both PORTABLE). Amends cards 54 and 153; the Cloudflare twin of cards 58 and 96.
 
 **Origin:** fbc-auburn, before launch. The Studio's Visitors card (card 115) read 430 "visits this week", nearly all of them our own Playwright sweeps, Lighthouse runs and agent checks. The Visitors card reads Cloudflare Web Analytics first, and the beacon was a literal `<script>` tag, so it ran in every browser on every host. GA4 had skipped those since cards 58 and 96; the beacon never got the same rules.
 
-**What changed:** the beacon is now built in an inline script that does nothing when `navigator.webdriver` is true or the user agent matches `HeadlessChrome|Lighthouse|PTST|GTmetrix|Speed Insights`, and nothing off the apex or www of astro.config's `site` (so localhost, previews and a workers.dev review address stay out). It fails open for real browsers and when `site` is unset. Because the tag is no longer in the HTML, `build-csp.mjs` lists `https://static.cloudflareinsights.com` in `RUNTIME_ORIGINS`, added only when a page's inline scripts carry the beacon URL.
+**What changed:** the beacon is now built in an inline script that does nothing when `navigator.webdriver` is true or the user agent matches `HeadlessChrome|Lighthouse|PTST|GTmetrix|Speed Insights`, and nothing on a local address (localhost, 127.0.0.1, [::1], `*.localhost`). It fails open for real browsers on a real host. The host rule is deliberately looser than GA4's card 58: the first version keyed it to astro.config's `site` like GA4, and on fbc-auburn (`site` still the workers.dev review address, the Web Analytics token belonging to firstauburn.org) that dropped every real visit. A Web Analytics site is tied to its token, not to `site`. Because the tag is no longer in the HTML, `build-csp.mjs` lists `https://static.cloudflareinsights.com` in `RUNTIME_ORIGINS`, added only when a page's inline scripts carry the beacon URL.
 
 **Traps:**
 
 - Copy BOTH files. The beacon without the CSP change is refused by the browser on any site with the generated script policy, and analytics goes quiet with no error anywhere but the console.
 - Cloudflare cannot delete past page views. Inflated weeks wash out of the Visitors card's two-week comparison on their own.
 - Checks run in a real Chrome (Claude in Chrome, the desktop app's browser pane) set neither signal, so they still count. Far fewer than sweeps.
-- A site whose live hostname differs from `site` (pre-launch, reviewing on workers.dev) records nothing there. That is intended: only the real domain's visitors count.
+- Do not tighten the host rule to `site` to match GA4 (see above). GA4 on a pre-launch site still has that gap; it is card 58's, not this card's.
 
 **Adapt per site:** copy the two files, run `npm run sync-check`, build, and check that `dist/client/_headers` lists `https://static.cloudflareinsights.com`. On the live site a normal browser still sends `/cdn-cgi/rum`; a headless Playwright load sends nothing to cloudflareinsights.
 
