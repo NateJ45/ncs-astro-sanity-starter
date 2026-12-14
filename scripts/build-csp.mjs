@@ -44,9 +44,14 @@ const PLACEHOLDER = "  Content-Security-Policy: frame-ancestors 'self'";
 const SITE_ORIGINS = 'scripts/csp-origins.json';
 
 // Origins the family's own code adds at runtime, so they never appear as a <script src>.
-// GA4 (GoogleAnalytics.astro) builds its tag in JS; included only when a page carries it.
+// GA4 (GoogleAnalytics.astro) and the Cloudflare beacon (CloudflareBeacon.astro, card 239)
+// build their tags in JS; each is included only when a page carries it.
 const RUNTIME_ORIGINS = [
   { origin: 'https://www.googletagmanager.com', when: 'googletagmanager.com/gtag/js' },
+  {
+    origin: 'https://static.cloudflareinsights.com',
+    when: 'static.cloudflareinsights.com/beacon.min.js',
+  },
 ];
 
 // The site's own runtime origins (optional file, always allowed when present).

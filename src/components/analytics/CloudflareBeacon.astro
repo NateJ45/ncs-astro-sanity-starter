@@ -19,10 +19,21 @@
      4. Rebuild. The value is inlined at build time because these pages are
         prerendered, so a runtime variable will not do.
 
-   This one IS printed as a literal tag, unlike its GA4 sibling. Cloudflare
-   serves the beacon from its own edge on the same zone, so the Zaraz rewriting
-   problem that forces the runtime-element trick for googletagmanager does not
-   apply here.
+   TEST BROWSERS AND OTHER HOSTS ARE NOT VISITORS (PORTS.md card 239).
+   The Studio's Visitors card reads these numbers, and a printed beacon tag
+   counted every Playwright sweep, Lighthouse run and agent check against the
+   live site: fbc-auburn's pre-launch "visits this week" were mostly ours
+   (2026-12-14). So the tag is built in JavaScript, under the same two rules
+   as its GA4 sibling (GoogleAnalytics.astro, rules 3 and 4, cards 58 and 96):
+     - nothing when navigator.webdriver is true or the user agent matches
+       HeadlessChrome, Lighthouse, PTST (WebPageTest), GTmetrix or Speed
+       Insights (PageSpeed);
+     - nothing off the production hostname (the apex or www of astro.config's
+       `site`), so localhost, previews and a workers.dev review address stay
+       out. FAILS OPEN when `site` is unset, and for every real browser.
+   Because the tag is no longer in the HTML, scripts/build-csp.mjs adds the
+   beacon's origin itself when a page carries this script (RUNTIME_ORIGINS).
+   Keep the URL below in step with that entry.
 
    NO SUBRESOURCE INTEGRITY HASH ON PURPOSE, on this tag or on the GA4 loader.
    A linter will suggest one. Both vendors ship rolling builds behind a stable
@@ -39,10 +50,24 @@ interface Props {
 }
 
 const { token } = Astro.props;
+
+// Hostnames the beacon may run on, or null to run anywhere (same rule as GA4).
+const siteHost = Astro.site?.hostname ?? '';
+const apex = siteHost.replace(/^www\./, '');
+const cfHosts: string[] | null = apex ? [apex, `www.${apex}`] : null;
+const cfConfig = JSON.stringify({ token });
 ---
 
-<script
-  defer
-  src="https://static.cloudflareinsights.com/beacon.min.js"
-  data-cf-beacon={`{"token": "${token}"}`}
-></script>
+<script is:inline define:vars={{ cfHosts, cfConfig }}>
+  // Card 239: automated browsers (test runs, audits) are not visitors.
+  var cfAutomated =
+    navigator.webdriver ||
+    /HeadlessChrome|Lighthouse|PTST|GTmetrix|Speed Insights/i.test(navigator.userAgent);
+  if (!cfAutomated && (!cfHosts || cfHosts.indexOf(location.hostname) !== -1)) {
+    var cfBeacon = document.createElement('script');
+    cfBeacon.defer = true;
+    cfBeacon.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    cfBeacon.setAttribute('data-cf-beacon', cfConfig);
+    document.head.appendChild(cfBeacon);
+  }
+</script>
