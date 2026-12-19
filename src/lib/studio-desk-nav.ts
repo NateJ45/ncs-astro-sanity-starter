@@ -50,6 +50,36 @@ export interface DeskModel {
 export const shortTitle = (title: string): string =>
   title.replace(/\s*\([^)]*\)\s*$/, '').trim() || title;
 
+/** A list item as a builder, or as the plain object some plugins return. */
+export interface DeskRow {
+  id?: unknown;
+  title?: unknown;
+  schemaType?: unknown;
+  getId?: () => unknown;
+  getTitle?: () => unknown;
+  getSchemaType?: () => unknown;
+}
+
+const words = (v: unknown): string | undefined =>
+  typeof v === 'string' && v.trim() ? v : undefined;
+
+/**
+ * A row's id, type and title. On a builder `title`, `id` and `schemaType` are METHODS, so only
+ * text counts: a row with no title of its own takes its type's title, then its id.
+ */
+export function rowFacts(
+  r: DeskRow,
+  typeTitle: (type: string) => string | undefined = () => undefined,
+): { id?: string; type?: string; title: string } {
+  const named = (v: unknown) =>
+    words(v) ?? (v && typeof v === 'object' ? words((v as { name?: unknown }).name) : undefined);
+  const id = words(r.getId?.()) ?? words(r.id);
+  const type = named(r.getSchemaType?.()) ?? named(r.schemaType);
+  const title =
+    words(r.getTitle?.()) ?? words(r.title) ?? (type ? words(typeTitle(type)) : undefined) ?? id;
+  return { id, type, title: title ?? '' };
+}
+
 /**
  * Build the model from the desk's rows. `homes` is the site's own choice of a folder's main
  * list; otherwise it is the first table in the folder, then the first other list.

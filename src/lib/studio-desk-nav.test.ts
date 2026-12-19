@@ -15,6 +15,7 @@ import {
   sidebarTarget,
   deskModel,
   flatItems,
+  rowFacts,
   setDeskModel,
   shortTitle,
   type DeskItem,
@@ -225,5 +226,39 @@ describe('unknownPaneRedirect', () => {
     assert.equal(unknownPaneRedirect(['__edit__abc,type=post'], isType), null);
     assert.equal(unknownPaneRedirect(['siteSettings'], isType), null);
     assert.equal(unknownPaneRedirect(['news,view=x'], isType), null);
+  });
+});
+
+describe('rowFacts', () => {
+  // A builder's title, id and schemaType are methods, not words.
+  const builder = (spec: { id?: string; title?: string; type?: string | { name: string } }) => ({
+    id: () => builder(spec),
+    title: () => builder(spec),
+    schemaType: () => builder(spec),
+    getId: () => spec.id,
+    getTitle: () => spec.title,
+    getSchemaType: () => spec.type,
+  });
+  it('a row with no title takes its type title, then its id', () => {
+    const row = builder({ id: 'homePage', type: { name: 'homePage' } });
+    assert.deepEqual(
+      rowFacts(row, () => 'Home page'),
+      {
+        id: 'homePage',
+        type: 'homePage',
+        title: 'Home page',
+      },
+    );
+    assert.equal(rowFacts(row).title, 'homePage');
+  });
+  it('a row with no type has none, rather than the name of the method', () => {
+    assert.equal(rowFacts(builder({ id: 'guide', title: 'Guide' })).type, undefined);
+  });
+  it('reads the plain object a plugin returns', () => {
+    assert.deepEqual(rowFacts({ id: 'a', title: 'A', schemaType: 'post' }), {
+      id: 'a',
+      type: 'post',
+      title: 'A',
+    });
   });
 });
