@@ -373,10 +373,10 @@ has no column" or "fbcm is not a column" describe the matrix as it was when they
 | 241  | The Studio interface: side menu, Home, tables, editor, one config per site                | no          | yes      | no               | no            | n/a                 | no             | no         | origin  |
 | 244  | The Studio keeps your place and shows your pages (resume links, screen motion, pictures)  | yes         | yes      | yes              | yes           | n/a                 | yes            | origin     | yes     |
 | 243  | A glossary in the Site Guide, with meanings on hover                                      | no          | yes      | no               | no            | n/a                 | no             | no         | no      |
-| 245  | One bad address or redirect can never stop a site updating                                | yes         | yes      | yes              | partial       | n/a                 | yes            | yes        | yes     |
-| 246  | Small Studio faults: menu links, honest timing, help panel, checks that agree             | yes         | yes      | yes              | yes           | n/a                 | yes            | partial    | yes     |
+| 245  | One bad address or redirect can never stop a site updating                                | yes         | yes      | yes              | yes           | n/a                 | yes            | yes        | yes     |
+| 246  | Small Studio faults: menu links, honest timing, help panel, checks that agree             | yes         | yes      | yes              | yes           | n/a                 | yes            | yes        | yes     |
 | 247  | Scheduled publishing ("Publish automatically at") removed                                 | yes         | yes      | yes              | yes           | n/a                 | yes            | yes        | yes     |
-| 248  | Skipped types still exist for the Checkup, and it knows every page; two checks fit sites  | no          | yes      | no               | no            | n/a                 | no             | no         | no      |
+| 248  | Skipped types still exist for the Checkup, and it knows every page; two checks fit sites  | yes         | yes      | yes              | yes           | n/a                 | yes            | yes        | yes     |
 | 242  | The Site Guide as a wiki; guide videos removed; a test on button names in guides          | no          | yes      | no               | no            | n/a                 | no             | no         | no      |
 
 Rows 106 to 135 (2026-10-19) are recorded from the five-site rollout report. fbcm is not a column, so its rollout is on the card status lines only. A cell becomes `yes` only where the report names that card for that site. A broad round or a sync alone leaves the cell as it was, and the card says "synced, not individually verified". Rows 132 and 133 were missing from the matrix and are added here. PRs: fbcm #74 to #81, presacademy #107 to #116, reid-design-site #157 to #165, mas-monograms #117 to #126, stonesteps-50k #131 to #140 (#136 is its design-language PR).
@@ -13915,7 +13915,10 @@ files that carry the PORTABLE line), plus `src/lib/page-addresses.test.ts`. A si
 erin-schmerr-photography) writes its own `page-addresses.ts` and uses it for both `qualityRules` and `addressRules`; the
 others skip that test. "Redirect not in use" may now show on a site for the first time, and it means it.
 
-**Applied (card 248):** starter.
+**A site that lists its tests by hand** (reid-design-site runs vitest) adds `src/lib/page-addresses.test.ts` to `test:kit` in
+`package.json` and to the exclude list in `vitest.config.ts`, or `npm run test:unit` fails with "No test suite found".
+
+**Applied (card 248):** starter; every site in the list under card 247, all live 2026-12-19.
 
 ## Card 247: Scheduled publishing is removed (2026-12-19)
 
