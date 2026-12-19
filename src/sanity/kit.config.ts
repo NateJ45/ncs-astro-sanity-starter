@@ -17,7 +17,10 @@
 
 import type { KitConfig } from './kit/types';
 import { genericRules, unconfirmedRule } from '../lib/studio-checkup';
+import { RESERVED_SLUGS } from '../lib/reservedSlugs';
+import { site } from '../data/site';
 import { qualityRules } from '../lib/studio-checkup-quality';
+import { addressRules } from '../lib/studio-checkup-addresses';
 import { exampleTextRule, llmsRules } from '../lib/studio-prepublish';
 import { TOURS, WELCOME, WHATS_NEW } from './studio-tours';
 import {
@@ -144,6 +147,17 @@ export const kitConfig: KitConfig = {
           privatePage: (slug) => `/private/${slug}/`,
           journalEntry: (slug) => `/journal/${slug}/`, // scaffold: journal
         },
+      }),
+      // Card 245: redirects and short links the build had to leave out, and untidy addresses.
+      ...addressRules({
+        reserved: RESERVED_SLUGS,
+        routes: {
+          page: (slug) => `/${slug}`,
+          privatePage: (slug) => `/private/${slug}`,
+          journalEntry: (slug) => `/journal/${slug}`, // scaffold: journal
+          newsletter: (slug) => `/newsletter/${slug}`,
+        },
+        timeZone: site.timeZone,
       }),
       // Card 123: words still starting "Example:" from a page template, and the
       // files for AI assistants (/llms.txt, /llms-full.txt) being stale.

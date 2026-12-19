@@ -18,6 +18,7 @@
 
 import { defineType, defineField } from 'sanity';
 import { ArrowRightIcon } from '@sanity/icons/ArrowRight';
+import { redirectFromProblem, redirectToProblem } from '../../lib/web-address.ts';
 
 export const redirect = defineType({
   name: 'redirect',
@@ -34,14 +35,8 @@ export const redirect = defineType({
       description:
         'The address people are still using, starting with a slash, like "/old-page". Just the part after the domain, no https://.',
       validation: (Rule) =>
-        Rule.required()
-          .custom((value) => {
-            if (typeof value !== 'string') return 'Required';
-            if (!value.startsWith('/')) return 'Start with a slash, like "/old-page".';
-            if (/\s/.test(value)) return 'No spaces. Use dashes, like "/open-house".';
-            return true;
-          })
-          .error('Enter the old address, starting with a slash.'),
+        // Shared with the rename step and the build (src/lib/web-address.ts).
+        Rule.required().custom((value) => redirectFromProblem(value) ?? true),
     }),
     defineField({
       name: 'to',
@@ -50,16 +45,11 @@ export const redirect = defineType({
       description:
         'Where to forward: a page on this site like "/contact", or a full web address like "https://example.org".',
       validation: (Rule) =>
-        Rule.required()
-          .custom((value, context) => {
-            if (typeof value !== 'string') return 'Required';
-            const ok = value.startsWith('/') || /^https?:\/\//.test(value);
-            if (!ok) return 'Use an address like "/contact" or a full https:// link.';
-            const from = (context.document as { from?: string } | undefined)?.from;
-            if (from && from === value) return 'The old and new addresses are the same.';
-            return true;
-          })
-          .error('Enter where to send people (a page address or a full link).'),
+        Rule.required().custom(
+          (value, context) =>
+            redirectToProblem(value, (context.document as { from?: string } | undefined)?.from) ??
+            true,
+        ),
     }),
     defineField({
       name: 'permanent',

@@ -12,6 +12,7 @@
 
 import { defineType, defineField, defineArrayMember } from 'sanity';
 import { previewDate, previewSubtitle } from '../../lib/studio-icons';
+import { addressRule } from '../addressRule';
 
 export const journalEntry = defineType({
   name: 'journalEntry',
@@ -48,7 +49,7 @@ export const journalEntry = defineType({
         'URL-friendly version (auto-generated from title). The post lives at /journal/{slug}.',
       options: { source: 'title', maxLength: 96 },
       group: 'meta',
-      validation: (Rule) => Rule.required(),
+      validation: addressRule(),
     }),
     defineField({
       name: 'excerpt',

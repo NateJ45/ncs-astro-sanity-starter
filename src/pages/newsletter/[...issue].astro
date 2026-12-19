@@ -16,9 +16,11 @@ import { getSiteSettings } from '@/lib/queries';
 import { archiveIssues, issueFromRaw, issuePath } from '@/lib/newsletter-content';
 import { safeUrl } from '@/lib/mail-template';
 import { site } from '@/data/site';
+import { buildableAddress } from '@/lib/web-address';
 
 export async function getStaticPaths() {
-  const issues = await archiveIssues();
+  // One odd address never stops the build (card 245).
+  const issues = (await archiveIssues()).filter((i) => buildableAddress(i.slug));
   if (!issues.length) return [];
   return [
     { params: { issue: undefined }, props: { issues, current: null } },

@@ -6,6 +6,7 @@
 // Registered in index.ts and surfaced under Content in structure.ts.
 
 import { defineType, defineField } from 'sanity';
+import { addressRule } from '../addressRule';
 
 export const faqCategory = defineType({
   name: 'faqCategory',
@@ -27,6 +28,7 @@ export const faqCategory = defineType({
       description:
         'URL-friendly identifier. Optional — used if you ever need to deep-link to a category.',
       options: { source: 'title', maxLength: 96 },
+      validation: addressRule({ optional: true }),
     }),
     defineField({
       name: 'displayOrder',

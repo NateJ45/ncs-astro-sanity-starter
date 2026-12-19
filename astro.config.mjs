@@ -65,11 +65,15 @@ const SANITY_CONFIGURED =
 async function cmsQuery(query, fallback) {
   if (!SANITY_CONFIGURED) return fallback;
   try {
+    // A build from a saved copy of the content reads a local server (cards 138 and 245).
+    const snapshot = (process.env.SANITY_SNAPSHOT_URL ?? '').trim().replace(/\/+$/, '');
     const url =
-      `https://${SANITY_PROJECT_ID}.api.sanity.io/v${SANITY_API_VERSION}` +
+      (snapshot || `https://${SANITY_PROJECT_ID}.api.sanity.io`) +
+      `/v${SANITY_API_VERSION}` +
       `/data/query/${SANITY_DATASET}?query=${encodeURIComponent(query)}`;
     const res = await fetch(url, {
-      headers: SANITY_READ_TOKEN ? { Authorization: `Bearer ${SANITY_READ_TOKEN}` } : {},
+      headers:
+        SANITY_READ_TOKEN && !snapshot ? { Authorization: `Bearer ${SANITY_READ_TOKEN}` } : {},
     });
     if (!res.ok) return fallback;
     const { result } = await res.json();
@@ -108,7 +112,11 @@ const redirectRead = await cmsQuery(
   { redirects: [], live: [] },
 );
 const guarded = dropRedirectsOverLivePages(
-  buildRedirectMap(Array.isArray(redirectRead?.redirects) ? redirectRead.redirects : []),
+  // One the Redirect form would refuse is left out and named, never shipped (card 245).
+  buildRedirectMap(
+    Array.isArray(redirectRead?.redirects) ? redirectRead.redirects : [],
+    (doc, why) => console.warn(`[redirects] left out "${doc.from}" to "${doc.to}": ${why}`),
+  ),
   (Array.isArray(redirectRead?.live) ? redirectRead.live : []).map(
     (/** @type {{ _type: string; slug: string }} */ doc) =>
       LIVE_PATH_BY_TYPE[doc._type]?.(doc.slug) ?? null,
@@ -214,10 +222,9 @@ function shortLinks() {
           ? prependRedirectLines(existing, renderShortLinkLines(plan.rules))
           : existing;
         const total = countRedirectRules(next);
+        // Too many never stops the build: check-deploy-files.mjs leaves out the last ones.
         if (total > STATIC_REDIRECT_LIMIT) {
-          throw new Error(
-            `[short-links] _redirects would hold ${total} rules; Cloudflare allows ${STATIC_REDIRECT_LIMIT}.`,
-          );
+          logger.warn(`${total} redirect rules; Cloudflare allows ${STATIC_REDIRECT_LIMIT}`);
         }
         if (next !== existing) await writeFile(file, next);
         logger.info(`${plan.rules.length} short link(s) written (${total} redirect rules in all)`);

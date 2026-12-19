@@ -140,6 +140,38 @@ each one at the top of `dist/client/_redirects` after the build (the build log s
 An **archived** page is not built at all, so its URL 404s, it drops out of the menus, and
 it never reaches the sitemap.
 
+### One bad entry never stops the website (PORTS.md card 245)
+
+Cloudflare refuses a whole upload over one line of `_redirects` it cannot read, so a redirect
+with a space in it once stopped a site from updating. Four things now stand in the way:
+
+1. **Where it is typed.** Every slug field uses `addressRule()` (`src/sanity/addressRule.ts`):
+   small letters, numbers and dashes. An address that is already live and breaks the rule only
+   warns, so the page can still be published. `scripts/lib/address-rule.test.mjs` walks the schema
+   and fails on a slug field without it. The Redirect form, the automatic redirect and the build
+   share one set of rules in `src/lib/web-address.ts`.
+2. **On a rename.** `slugRedirect.tsx` files nothing the Redirect form would refuse. It tells the
+   editor that the old link will stop working.
+3. **At the end of the build.** `scripts/check-deploy-files.mjs` is the LAST step of
+   `npm run build`. It takes out any line of `_redirects` or `_headers` that Cloudflare would
+   refuse, plus loops and repeats, and names each one in the log (a warning on the GitHub run's
+   page). It never fails the build. The limits are in `src/lib/deploy-files.ts`. Anything new that
+   writes to either file goes before it.
+4. **In the Studio.** The Checkup lists every redirect and short link that is not in use, and every
+   page left out because of its address, with the reason (`src/lib/studio-checkup-addresses.ts`, registered in `kit.config.ts`).
+
+Two more faults that awkward content found: a page address with a slash, a percent sign or 300 letters
+stops Astro, so each `getStaticPaths` that reads an address from Sanity filters with
+`buildableAddress()` and leaves that one page out; and a link to a deleted or unpublished document
+leaves a `null` in a list, so `sanityFetch()` takes those out (`src/lib/sanity-gaps.ts`).
+
+A destination must be `https://` or a path: Cloudflare refuses plain `http://`.
+
+`npm run test:awkward` builds the site from content made to be awkward (odd addresses, empty
+sections, very long text, deleted photos, redirect loops), generated from the site's own schema.
+CI runs it in the Static checks job. It overwrites `dist/`. When it fails, `-- --only <type>`
+narrows it to one document type.
+
 ### Short links (PORTS.md card 171)
 
 A **short link** (`shortLink` document, Pages > Short links, or Quick update's "Make a short
@@ -165,8 +197,8 @@ not a Redirect: a Redirect keeps an OLD address working; a short link is new, of
   `[short-links] skipped /x: ...`. Pages always win. A site with hand-written launch redirects
   lists their old addresses in `LAUNCH_FORWARDS` in `shortLink.ts` so the Studio warns too.
 - **Limits**: Cloudflare allows 2,000 static rules and 1,000 characters a line in `_redirects`.
-  Short links are capped at 200 (400 lines); an over-long target is skipped; the build fails if
-  the whole file passes 2,000 rules.
+  Short links are capped at 200 (400 lines); an over-long target is skipped; rules past 2,000
+  are left out by the last build step (card 245).
 - **No Sanity project**: `cmsQuery` returns the empty fallback and nothing is written.
 - Rules and tests: `src/lib/short-links.ts` (`short-links.test.ts`), both PORTABLE. The
   schema (`src/sanity/schemaTypes/shortLink.ts`, its `PAGE_TARGETS` list and wording) is per
