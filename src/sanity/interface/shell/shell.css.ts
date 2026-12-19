@@ -56,12 +56,12 @@ export const SHELL_CSS = `
 .ash-brand__name{font-family:var(--si-display);font-size:clamp(18px,calc(var(--si-menu-width) / 11),25px);font-weight:var(--si-heading-weight);line-height:1.1;overflow-wrap:anywhere;color:var(--ash-ink)}
 .ash-brand__lead{font-family:var(--si-display);font-size:9.5px;line-height:1;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;color:var(--ash-title)}
 
-.ash-rail__scroll{flex:1 1 auto;min-height:0;overflow-y:auto;padding:14px 12px 12px;scrollbar-width:thin;scrollbar-color:var(--ash-rule) transparent}
+.ash-rail__scroll{flex:1 1 auto;min-height:0;overflow:hidden auto;padding:14px 12px 12px;scrollbar-width:thin;scrollbar-color:var(--ash-rule) transparent}
 .ash-rail__foot{flex:none;padding:10px 12px 16px;border-top:1px solid var(--ash-rule);display:grid;gap:12px}
 
 /* ---------- The list (rail and phone drawer) ---------- */
-.ash-nav{display:grid;gap:16px;font-family:var(--si-body)}
-.ash-group{display:grid;gap:2px}
+.ash-nav{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;font-family:var(--si-body)}
+.ash-group{display:grid;grid-template-columns:minmax(0,1fr);gap:2px}
 .ash-group__title{padding:0 12px 6px;font-size:11px;font-weight:650;letter-spacing:.08em;text-transform:uppercase;color:var(--ash-title)}
 .ash-item{display:flex;align-items:center;gap:12px;min-height:38px;padding:0 12px;border-radius:8px;text-decoration:none;color:var(--ash-muted);font-size:14.5px;font-weight:500;line-height:1.25;transition:background-color .15s ease,color .15s ease}
 .ash-item:hover{color:var(--ash-ink)}
@@ -206,7 +206,12 @@ button.ash-group__title:focus-visible{outline:2px solid var(--ash-label);outline
 /* ---------- The top bar (wide) ---------- */
 .si-shell__bar{display:flex;align-items:stretch;min-width:0;max-width:100%;overflow-x:clip;background:var(--si-ground);border-bottom:1px solid var(--si-rule)}
 .ash-bar__lead{flex:0 1 auto;display:flex;align-items:center;gap:20px;padding:0 8px 0 24px;min-width:0;font-family:var(--si-body)}
-.ash-bar__where{display:grid;gap:1px;min-width:0}
+/* A fixed width, so the search box stays put from screen to screen. */
+.ash-bar__where{position:relative;display:grid;align-content:center;gap:1px;flex:0 1 220px;width:220px;min-width:0;min-height:40px}
+.ash-bar__where > *{transition:opacity .18s ease,transform .18s ease}
+.ash-bar__where[data-heading] > .ash-bar__title{opacity:0;transform:translateY(5px)}
+.ash-bar__where[data-heading] > :last-child{transform:translateY(-11px)}
+@media (prefers-reduced-motion:reduce){.ash-bar__where > *{transition:none}}
 .ash-bar__title{display:block;max-width:min(40vw,520px);font-family:var(--si-display);font-size:20px;line-height:1.15;color:var(--si-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ash-bar__sep{margin:0 8px;color:var(--si-rule)}
 .ash-bar__doc{color:var(--si-muted)}
@@ -292,6 +297,7 @@ body [data-ui="Popover"] [data-ui="Menu"]:has([data-testid^="action-"]){max-heig
   padding-top:6px!important;padding-bottom:6px!important;
 }
 [data-si-shell] [data-tour="navbar-status"] [data-ui="Text"]{font-size:14px!important}
+[data-si-shell] [data-tour="navbar-status"] a{color:inherit!important;text-decoration:underline;text-underline-offset:3px}
 
 /* Content lists (the desk). Roomier rows and a clear title on every column, the way the
    list screens in Stripe, Kajabi and Linear read: one line per item, 44px to hit, the
@@ -319,7 +325,7 @@ ${W} [data-testid="structure-tool-list-pane"] a[data-ui="PreviewCard"] [data-ui=
 
 /* ---------- The command palette (CommandPalette.tsx), drawn in document.body ---------- */
 .ashp{position:fixed;inset:0;z-index:2000000;display:flex;align-items:flex-start;justify-content:center;padding:12vh 16px 16px;background:color-mix(in srgb, var(--si-rail) 45%, transparent);font-family:var(--si-body);animation:ashp-fade .14s ease-out}
-.ashp__card{display:flex;flex-direction:column;width:min(640px,100%);max-height:min(560px,76vh);background:var(--si-ground);color:var(--si-ink);border:1px solid var(--si-rule);border-radius:var(--si-r-md);box-shadow:0 24px 60px color-mix(in srgb, var(--si-rail) 35%, transparent);overflow:hidden;animation:ashp-rise .16s ease-out}
+.ashp__card{display:flex;flex-direction:column;width:min(900px,100%);max-height:min(560px,76vh);background:var(--si-ground);color:var(--si-ink);border:1px solid var(--si-rule);border-radius:var(--si-r-md);box-shadow:0 24px 60px color-mix(in srgb, var(--si-rail) 35%, transparent);overflow:hidden;animation:ashp-rise .16s ease-out}
 .ashp__field{display:flex;align-items:center;gap:10px;padding:0 12px 0 16px;border-bottom:1px solid var(--si-rule)}
 .ashp__searchicon{display:grid;font-size:22px;color:var(--si-muted)}
 .ashp__input{flex:1 1 auto;min-width:0;height:56px;border:0;background:transparent;font:inherit;font-size:17px;color:inherit;outline:none}
@@ -328,6 +334,18 @@ ${W} [data-testid="structure-tool-list-pane"] a[data-ui="PreviewCard"] [data-ui=
 .ashp__close{flex:none;font:inherit;font-size:12px;padding:3px 8px;border-radius:6px;border:1px solid var(--si-rule);background:var(--si-soft);color:var(--si-muted);cursor:pointer}
 .ashp__close:focus-visible{outline:2px solid var(--si-ring);outline-offset:2px}
 .ashp__list{flex:1 1 auto;min-height:0;overflow-y:auto;padding:6px 8px 8px;scrollbar-width:thin}
+.ashp__main{flex:1 1 auto;min-height:0;display:flex}
+.ashp__preview{display:none}
+@media (min-width:860px){
+  .ashp__preview{display:grid;align-content:start;gap:10px;flex:none;width:320px;padding:16px;border-left:1px solid var(--si-rule);background:var(--si-card);overflow:hidden}
+  .ashp__preview .pgp{width:100%}
+}
+.ashp__bigicon{display:grid;place-items:center;aspect-ratio:16/10;border-radius:var(--si-r-sm);background:var(--si-ground);color:var(--si-accent);font-size:56px}
+.ashp__pname{margin:0;font:400 20px/1.2 var(--si-display);overflow-wrap:anywhere}
+.ashp__pabout{margin:0;font-size:14px;line-height:1.45;color:var(--si-muted);overflow-wrap:anywhere}
+.ashp__pgo{display:flex;gap:8px;margin-top:2px}
+.ashp__pgo button{min-height:36px;padding:0 14px;border-radius:var(--si-r-sm);border:1px solid var(--si-rule);background:var(--si-card);color:inherit;font:600 14px/1 var(--si-body);cursor:pointer}
+.ashp__pgo button:first-child{background:var(--si-accent);border-color:var(--si-accent);color:var(--si-on-accent)}
 .ashp__title{padding:12px 10px 6px;font-size:11.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--si-accent)}
 .ashp__row{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 10px;border-radius:var(--si-r-sm);cursor:pointer;font-size:15.5px}
 .ashp__row[data-active]{background:var(--si-accent);color:var(--si-on-accent)}
