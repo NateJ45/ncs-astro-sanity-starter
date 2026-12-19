@@ -369,7 +369,7 @@ has no column" or "fbcm is not a column" describe the matrix as it was when they
 | 237  | Contrast photo pass validates its capture: videos paused, images decoded, 1:1 retaken     | n/a         | yes      | n/a              | n/a           | n/a                 | n/a            | yes        | n/a     |
 | 238  | Studio service worker re-checks kept icons with the server, so a new mark shows next load | yes         | yes      | yes              | yes           | n/a                 | yes            | yes        | yes     |
 | 239  | Cloudflare beacon skips test browsers and local builds (CSP lists its origin)             | staged      | yes      | staged           | staged        | n/a                 | staged         | staged     | staged  |
-| 240  | Sanity 7.1, astro 7.5.2, adapter 14.4.11, wrangler 4.176                                  | no          | yes      | no               | no            | n/a                 | no             | no         | no      |
+| 240  | Sanity 7.1, astro 7.5.2, adapter 14.4.11, wrangler 4.176                                  | yes         | yes      | yes              | yes           | n/a                 | yes            | yes        | yes     |
 
 Rows 106 to 135 (2026-10-19) are recorded from the five-site rollout report. fbcm is not a column, so its rollout is on the card status lines only. A cell becomes `yes` only where the report names that card for that site. A broad round or a sync alone leaves the cell as it was, and the card says "synced, not individually verified". Rows 132 and 133 were missing from the matrix and are added here. PRs: fbcm #74 to #81, presacademy #107 to #116, reid-design-site #157 to #165, mas-monograms #117 to #126, stonesteps-50k #131 to #140 (#136 is its design-language PR).
 
@@ -13742,6 +13742,16 @@ Files: `ai/WritingHelp.tsx`, `components/LiveDraftBridge.tsx`, `studioWording.ts
 `EarlierVersions`, `HelpPanel`, `HomeTool`, `PublishPanel`, `emptyList` and `harness/Harness`, all in
 `src/sanity/`. Run `npm run typegen`: it adds the two release types.
 
+**More moved names, found on the sites.** A site with its own Studio code can need these too:
+
+- `useUser`, `useEvents`, `ObjectInputMembers` and `useResolveInitialValueForType` come from the same
+  `.../lazy` path.
+- `useDocumentPane` and `useDocumentTitle` come from
+  `sanity/_dangerously_use_private_internals_that_do_not_follow_semver/structure`. The pane's
+  `onHistoryOpen` now needs to be told what opened it, for example `onHistoryOpen('status_line')`.
+- `scheduledPublishing` in `sanity.config.ts` is gone: delete the line.
+- `sanity-plugin-documents-pane` must be 5.0.3 or newer.
+
 **Expected, not a fault.** Sanity's `sdk-react` nests its own `@sanity/ui` 5.0.0 alpha. Leave it.
 
 **Held back.** `typescript` 7 (`@astrojs/check` and typescript-eslint do not accept it).
@@ -13752,6 +13762,9 @@ it is harmless, so it can go in a later cleanup.
 **Verified.** `format:check`, `typegen`, `check`, `test:unit`, the snapshot build, the Studio browser
 tests, one `errors.md#` chunk, no `legacy_env`. A real `wrangler deploy` to a throwaway Worker (since
 deleted) served the site and mounted `/studio`; `astro dev` on Windows mounted it too. The starter has no
-Sanity project, so signed-in editing is checked on the first site that takes this card.
+Sanity project, so signed-in editing was checked on erin-schmerr-photography: typing, autosave, "Before you
+publish", discard and Live preview all work.
 
-**Applied:** starter (this card).
+**Applied:** starter (#344), erin-schmerr-photography #96, stonesteps-50k #245, fbcm #196, reid-design-site
+#259, mas-monograms #205, presacademy #220, fbc-auburn #481. nixoncreativestudio has no Sanity; its #449
+took astro 7.5.2 and wrangler 4.176.
