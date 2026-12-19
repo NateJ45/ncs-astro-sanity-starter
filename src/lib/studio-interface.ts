@@ -24,6 +24,7 @@ import type { LaunchStep } from './studio-launch.ts';
 import type { ReadyRule } from './studio-ready.ts';
 import type { EditorLayoutOverride } from './editor-layout.ts';
 import type { StaleRule } from './studio-stale.ts';
+import type { SectionPage } from './section-lists.ts';
 
 /** A button on Home (the kit's QuickAction fits as it is). */
 export interface HomeAction {
@@ -250,6 +251,10 @@ export interface StudioInterfaceConfig {
     words?: Record<string, { title?: string; use?: string; keywords?: string }>;
     /** Section types suggested first, by page id or document type. */
     suggested?: Record<string, string[]>;
+    /** The only section types a page may be offered. Leave out, or return undefined, for all. */
+    allow?: (page: SectionPage) => string[] | undefined;
+    /** Fields that are a page's list of sections, when their blocks are not named `...Section`. */
+    lists?: string[];
     /** Which tab of the section editor a field sits in, by `field` or `type.field`. */
     tabs?: Record<string, 'words' | 'pictures' | 'look' | 'more'>;
     /** The picture of a section type. Default: /section-thumbnails/<type>.jpg (npm run thumbnails). */

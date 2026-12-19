@@ -192,6 +192,27 @@ describe('markerName', () => {
     assert.equal(markerName({ heading: '' }, marker), '');
     assert.equal(markerName(null, undefined), '');
   });
+  it("uses the type's own preview when it has no heading field", () => {
+    const notice = {
+      fields: [{ name: 'message' }],
+      preview: {
+        select: { message: 'message', first: 'rows.0.label' },
+        prepare: (p: Record<string, unknown>) => ({ title: p.message || p.first || 'Notice' }),
+      },
+    };
+    assert.equal(markerName({ message: 'Closed  Friday' }, notice), 'Closed Friday');
+    assert.equal(markerName({ rows: [{ label: '27 miles' }] }, notice), '27 miles');
+    assert.equal(markerName({}, notice), 'Notice');
+    assert.equal(markerName({ a: 'x' }, { fields: [], preview: { select: { title: 'a' } } }), 'x');
+  });
+  it('says nothing for an empty heading, or a preview that fails', () => {
+    const prepare = () => ({ title: 'Text section' });
+    assert.equal(markerName({}, { fields: [{ name: 'heading' }], preview: { prepare } }), '');
+    const fails = () => {
+      throw new Error('no reference here');
+    };
+    assert.equal(markerName({}, { fields: [], preview: { prepare: fails } }), '');
+  });
 });
 
 describe('row position, moves and problem words', () => {

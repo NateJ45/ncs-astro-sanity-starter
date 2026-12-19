@@ -201,7 +201,11 @@ components, after the last card).
 `colors.light` and `colors.dark` take any of `ground`, `card`, `ink`, `muted`, `rule`, `soft`, `tint`, `accent`,
 `accentDark`, `onAccent`, `link`, `ring`, `rail`, `railInk`, `railMark`, `railEdge`. Each is checked for contrast and
 nudged if it cannot be read. `colors.tones` sets the status pills (`ok`, `warn`, `alert`, `info`, `quiet`, `draft`, each `{ fg, bg, bd }`). `type` takes `display`, `body`, `headingWeight`, `corners` (pixels), `buttonCorners` (999 for round buttons) and `scale` (1.1 makes every
-field, list and menu row a tenth larger).
+field, label, list and menu row a tenth larger).
+
+Field labels and help text follow all of this too. Sanity draws them with a second copy of its UI package that ignores
+the theme, so `src/lib/studio-field-text.ts` sets that copy's variables (`--sui-*`). Its test reads the installed
+stylesheet and fails if a Sanity upgrade renames one.
 
 ### Content and the editor
 
@@ -237,6 +241,44 @@ field, list and menu row a tenth larger).
   window and the section editor.
 - `stale`: what "Needs you" calls out of date. `bell.sources`: the site's own notices. `emptyArt`: drawings for empty
   lists. `preview.pages`: the fixed pages in the Live preview's list. `timeZone`.
+
+### Limits on a page's sections
+
+The interface puts its own input on every page-builder list, in place of the one in the schema. An input of the site's own
+that hid some sections therefore stops hiding them, and nothing warns you. Look for one before installing:
+`components: { input: ... }` on the page-builder field.
+
+Say the limit in the config. It cuts what can be added; sections already on a page stay and stay editable:
+
+```ts
+sections: {
+  allow: ({ type, slug, list, present }) =>
+    slug === 'sessions' ? ['heroSection', 'sessionListSection', 'faqSection'] : undefined, // undefined: all of them
+  lists: ['pageBuilder'], // only for lists whose blocks are not named "...Section"
+},
+```
+
+A list counts as a page's sections when it takes a `...Section` type, when it has the same field name as one that does, or
+when `lists` names it. Every block in one gets the section editor's tabs.
+
+For rules `allow` cannot say, keep them in a file of the site's own and wrap the shared types from the outside:
+`types: withSiteRules(studio.types(schemaTypes))`. **The site's rules go on last**: put inside `studio.types(...)` they are
+replaced. The site's input renders the shared `PageBuilderInput`
+(`src/sanity/interface/sectionPicker/PageBuilderInput.tsx`) with a `schemaType` whose `of` is narrowed. Keep the types already
+on the page in that `of`, or their rows cannot be drawn. Copy the list options from `withSectionLists.ts` too:
+`disableActions` must not hold `'add'` or `'copy'`, or editors lose Copy and Paste.
+
+Copy on a section's "..." menu and Paste on the list's own "..." menu carry a section from one page to another. The paste is
+Sanity's own (new keys, references checked). It follows `allow` and the list's maximum: a section the page is not offered is
+refused with a message and nothing changes (`usePasteLimits.ts`). With the keyboard, Tab to either menu and press Enter;
+Ctrl+V straight onto a list does nothing, because Sanity keeps that for files.
+
+A list with a maximum in its schema (`rule.max(12)`) stops offering "Add a section" when it is full and says why. A saved
+section with more sections than there is room for cannot go in as a copy. The outline beside the live preview keeps the same
+limits.
+
+A row is called by its heading. A block with no `heading`, `title` or `headline` field is called what its schema `preview`
+calls it.
 
 ### Starting points
 

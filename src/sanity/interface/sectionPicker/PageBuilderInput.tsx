@@ -19,9 +19,10 @@
 //     Move up / Move down buttons beside each row (the context below hands
 //     each row what it needs: the live keys and the array's own move call).
 //
-// Sanity's own "Add item" button and its add-before and add-after menu items
-// are turned off by `disableActions` (withSectionLists.ts), so
-// there is one way to add a section, not two.
+// There is one way to add a section, not two: Sanity's own "Add item" button is left
+// out below, and its add-before and add-after menu items by `disableActions`
+// (withSectionLists.ts). Copy on a row and Paste on the list stay, so a section
+// can go from one page to another.
 //
 // HOW A SECTION GOES IN. Through Sanity's own insert (`onInsert`), keyed to the
 // section it goes next to (insertTarget in src/lib/section-picker.ts). That is
@@ -30,6 +31,10 @@
 // editing. A saved section goes in as a COPY (fresh keys, its own from then on)
 // or SYNCED (one section pointing at it); both skip the starting content,
 // because they arrive filled in.
+//
+// WHAT IS ON OFFER. The schema's types, cut down by the site's own `sections.allow`
+// (src/lib/section-lists.ts). An input of the site's own may also render this one with
+// a narrowed `schemaType`; both are kept working on purpose.
 // =============================================================================
 
 import { useCallback, useMemo, useState, type ComponentType, type ReactNode } from 'react';
@@ -62,9 +67,12 @@ import {
   suggestSections,
   type FieldTypeLike,
 } from '../../../lib/section-picker';
+import { fullNote, listMax, offeredSections } from '../../../lib/section-lists';
+import { ui } from '../../../lib/studio-interface';
 import { AddSectionDialog, type PickerGroup, type PickerType } from './AddSectionDialog';
 import { SectionListContext, type SectionListContextValue } from './context';
 import { useSectionPickerStyles } from './picker.css';
+import { usePasteLimits } from './usePasteLimits';
 
 type Section = { _key: string; _type?: string } & Record<string, unknown>;
 
@@ -84,6 +92,9 @@ function useDocumentMarkers(): ValidationMarker[] {
     return NO_MARKERS;
   }
 }
+
+/** In place of Sanity's "Add item" button. */
+const NoAddButton = () => null;
 
 const startsWith = (path: unknown[], prefix: unknown[]) =>
   prefix.every((seg, i) => {
@@ -109,21 +120,34 @@ export function PageBuilderInput(props: ArrayOfObjectsInputProps) {
   const title = useFormValue(['title']) as string | undefined;
 
   const memberTypes = useMemo(() => (schemaType.of ?? []) as ObjectSchemaType[], [schemaType.of]);
-  const allowed = useMemo(() => memberTypes.map((t) => t.name), [memberTypes]);
-  const acceptsSynced = allowed.includes('syncedSection');
+  const present = useMemo(() => sections.map((s) => s._type ?? ''), [sections]);
+  const list = String(path[path.length - 1] ?? '');
+  const allowed = useMemo(
+    () =>
+      offeredSections(
+        memberTypes.map((t) => t.name),
+        { type: docType ?? '', id: (docId ?? '').replace(/^drafts\./, ''), slug, list, present },
+        ui().sections?.allow,
+      ),
+    [memberTypes, docType, docId, slug, list, present],
+  );
+  const max = useMemo(() => listMax(schemaType), [schemaType]);
+  const room = max === undefined ? Infinity : Math.max(0, max - sections.length);
+  usePasteLimits({ list, allowed, present, max }, path.length !== 1);
+  const acceptsSynced = memberTypes.some((t) => t.name === 'syncedSection');
 
   // What the dialog offers: every type but the synced section (that one is
   // added from a saved section, under Saved sections), with its icon.
   const types = useMemo<PickerType[]>(
     () =>
       memberTypes
-        .filter((t) => t.name !== 'syncedSection')
+        .filter((t) => t.name !== 'syncedSection' && allowed.includes(t.name))
         .map((t) => {
           const Icon = t.icon as ComponentType | undefined;
           const icon: ReactNode = typeof Icon === 'function' ? <Icon /> : undefined;
           return { name: t.name, title: t.title, icon };
         }),
-    [memberTypes],
+    [memberTypes, allowed],
   );
   const groups = useMemo<PickerGroup[]>(
     () =>
@@ -135,7 +159,6 @@ export function PageBuilderInput(props: ArrayOfObjectsInputProps) {
     [schemaType.options],
   );
 
-  const present = useMemo(() => sections.map((s) => s._type ?? ''), [sections]);
   const suggestions = useMemo(
     () => suggestSections({ docType, slug, title, present, allowed }),
     [docType, slug, title, present, allowed],
@@ -179,11 +202,12 @@ export function PageBuilderInput(props: ArrayOfObjectsInputProps) {
       openAt: setSlot,
       problemsFor,
       canAdd,
+      full: room === 0,
       keys,
       moveItem: onItemMove,
       setHidden,
     }),
-    [path, sections.length, problemsFor, canAdd, keys, onItemMove, setHidden],
+    [path, sections.length, problemsFor, canAdd, room, keys, onItemMove, setHidden],
   );
 
   // Where the dialog will put it, in words: "between Welcome and Visit".
@@ -225,8 +249,9 @@ export function PageBuilderInput(props: ArrayOfObjectsInputProps) {
   return (
     <SectionListContext.Provider value={context}>
       <div style={{ display: 'grid', gap: 12 }} data-tour="page-sections">
-        {props.renderDefault(props)}
-        {canAdd && (
+        {props.renderDefault({ ...props, arrayFunctions: NoAddButton })}
+        {canAdd && room === 0 && max !== undefined && <p className="slc-full">{fullNote(max)}</p>}
+        {canAdd && room > 0 && (
           <button
             type="button"
             className="slc-end"
@@ -246,6 +271,7 @@ export function PageBuilderInput(props: ArrayOfObjectsInputProps) {
           where={slotLabel(names, slot)}
           allowed={allowed}
           acceptsSynced={acceptsSynced}
+          room={room}
           excludePresetId={docType === 'sectionPreset' ? docId : undefined}
           loadSaved={loadSaved}
           onAddType={(type) => put([{ _type: type, _key: randomKey() }], { fresh: true })}

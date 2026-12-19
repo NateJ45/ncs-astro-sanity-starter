@@ -37,8 +37,9 @@ import {
   planSectionGroups,
   type SectionGroup,
 } from '../../../lib/section-editor';
+import { sectionTypeNames } from '../../../lib/section-lists';
 import { rememberSectionTitle } from '../../../lib/section-picker';
-import { sectionEditorOn } from '../../../lib/studio-interface';
+import { sectionEditorOn, ui } from '../../../lib/studio-interface';
 import { makePictureChoiceInput } from './PictureChoiceInput';
 import { SECTION_TYPE_NAMES, SectionEditorInput } from './SectionEditorInput';
 import { SECTION_EDITOR_CSS } from './sectionEditor.css';
@@ -70,9 +71,10 @@ interface TypeLike {
 /** Give every page-builder section its tabs and picture cards. Other types pass through. */
 export function withSectionEditor<T>(types: T[]): T[] {
   const on = sectionEditorOn();
+  const sections = sectionTypeNames(types as TypeLike[], ui().sections?.lists);
   return types.map((raw) => {
     const t = raw as unknown as TypeLike;
-    if (t.type !== 'object' || !t.name?.endsWith('Section') || !Array.isArray(t.fields)) {
+    if (t.type !== 'object' || !t.name || !sections.has(t.name) || !Array.isArray(t.fields)) {
       return raw;
     }
     rememberSectionTitle(t.name, typeof t.title === 'string' ? t.title : undefined);

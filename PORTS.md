@@ -13843,4 +13843,24 @@ drag-to-order list is beside it, so Back and the menu name the table; the phone'
 names a screen reader can use; the guides say "in the menu", not "in the top bar". The bench
 can open the live preview now (add it to `screens.json`); it could not, which is how the squeezed rows got through.
 
+Found by mas-monograms: field labels, group labels and help text were 13px grey Inter on every site, because Sanity draws
+them with a second copy of its UI package that ignores the theme. They take the site's font, `type.scale` and inks now
+(`studio-field-text.ts`, drawn only while the interface is on). Its test fails if a Sanity upgrade renames what it sets.
+
+Found by erin-schmerr-photography: the shared sections list took the place of the site's own page-builder input, so
+sections that site hides were on offer again, and a page whose blocks are not named `...Section` was skipped. New:
+`sections.allow` and `sections.lists`, and a list with the same field name on another page is found by itself. A site's
+own wrapper still works; it goes on last ("Limits on a page's sections" in `docs/agent/studio-interface.md`).
+
+Found by stonesteps-50k and fbcm: Copy on a section row and Paste on the list were gone, so a section could not go from one
+page to another. Both are back, and "Add a section" is still the only way to add. A site with a wrapper that copied the list
+options drops `'add'` and `'copy'` from its `disableActions`. Found by presacademy: a block with no heading field read "No
+heading yet"; it takes its name from its schema preview now.
+
+A paste follows the site's limits too (`usePasteLimits.ts`): Sanity makes the paste, and the list looks at the finished
+change before it lands. A type the page is not offered is refused with a message. Found by reid-design-site: a list's schema
+maximum was ignored, so a full list still offered "Add a section"; now it does not, in the form, the saved sections and the
+outline beside the live preview. Sanity writes the place of an added item as one string (`pageBuilder[-1]`), not as two path
+parts, so a check that reads `path[0]` misses it.
+
 **Applied (card 241):** starter. fbc-auburn is the origin and keeps its own copy for now.
