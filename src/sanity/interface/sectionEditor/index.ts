@@ -42,6 +42,7 @@ import { sectionEditorOn } from '../../../lib/studio-interface';
 import { makePictureChoiceInput } from './PictureChoiceInput';
 import { SECTION_TYPE_NAMES, SectionEditorInput } from './SectionEditorInput';
 import { SECTION_EDITOR_CSS } from './sectionEditor.css';
+import { atScale } from '../ui/vars';
 
 const GROUP_ICONS: Record<SectionGroup, ComponentType> = {
   words: TextIcon,
@@ -102,7 +103,7 @@ function SectionEditorStyles(props: LayoutProps) {
   return createElement(
     Fragment,
     null,
-    createElement('style', null, SECTION_EDITOR_CSS),
+    createElement('style', null, atScale(SECTION_EDITOR_CSS)),
     props.renderDefault(props),
   );
 }

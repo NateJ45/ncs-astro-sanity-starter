@@ -30,7 +30,7 @@ export const SHELL_CSS = `
   --ash-current:var(--si-accent);
   --ash-rule:color-mix(in srgb, var(--si-rail-ink) 12%, transparent);
   flex:none;width:var(--si-menu-width);height:100%;display:flex;flex-direction:column;
-  background:var(--si-rail);color:var(--ash-ink);font-family:var(--si-body);
+  background:var(--si-menu-texture),var(--si-rail);color:var(--ash-ink);font-family:var(--si-body);
   border-right:1px solid var(--si-rail-edge);
 }
 .ash-brand{display:flex;align-items:center;gap:12px;padding:20px 18px 18px;text-decoration:none;color:inherit;border-bottom:1px solid var(--ash-rule)}
@@ -71,6 +71,17 @@ export const SHELL_CSS = `
 [data-marker="fill"] .ash-item[aria-current="page"]{background:var(--ash-label);color:var(--si-rail);box-shadow:none}
 [data-marker="fill"] .ash-item[aria-current="page"] .ash-item__time{color:inherit}
 [data-marker="outline"] .ash-item[aria-current="page"]{background:none;box-shadow:inset 0 0 0 1.5px var(--ash-label)}
+button.ash-group__title{display:flex;align-items:center;gap:6px;width:100%;min-height:32px;padding-bottom:0;border:0;border-radius:8px;background:none;font-family:inherit;text-align:left;cursor:pointer}
+button.ash-group__title:hover{color:var(--ash-ink)}
+button.ash-group__title:focus-visible{outline:2px solid var(--ash-label);outline-offset:-2px}
+.ash-fold__chev{margin-left:auto;font-size:16px;transition:transform .15s ease}
+[aria-expanded="false"]>.ash-fold__chev{transform:rotate(-90deg)}
+.ash-fold__dot{flex:none;width:7px;height:7px;border-radius:50%;background:var(--ash-label)}
+@media (prefers-reduced-motion:reduce){.ash-fold__chev{transition:none}}
+/* Folded to icons, the menu shows every group: there is no heading left to press. */
+[data-collapsed] button.ash-group__title{min-height:0;pointer-events:none}
+[data-collapsed] .ash-fold__chev,[data-collapsed] .ash-fold__dot{display:none}
+[data-wide]:not([data-collapsed]) .ash-group[data-closed] > :not(.ash-group__title),.ash-nav--drawer .ash-group[data-closed] > :not(.ash-group__title){display:none}
 [data-headings="plain"] .ash-group__title{font-size:13px;letter-spacing:0;text-transform:none;font-weight:600}
 [data-headings="none"] .ash-group__title{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0 0 0 0)}
 [data-headings="none"] .ash-group + .ash-group{border-top:1px solid var(--ash-rule);padding-top:12px}

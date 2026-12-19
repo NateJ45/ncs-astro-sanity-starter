@@ -267,7 +267,7 @@ function SideCard({ card, children }: { card: EditorCard; children: ReactNode })
           margin: 0,
           fontFamily: 'var(--si-display)',
           fontWeight: 'var(--si-heading-weight)',
-          fontSize: 17,
+          fontSize: 'calc(17px * var(--si-scale, 1))',
           lineHeight: 1.2,
           color: 'var(--si-ink)',
         }}
@@ -279,7 +279,12 @@ function SideCard({ card, children }: { card: EditorCard; children: ReactNode })
   );
 }
 
-const muted = { margin: 0, fontSize: 13, lineHeight: 1.45, color: 'var(--card-muted-fg-color)' };
+const muted = {
+  margin: 0,
+  fontSize: 'calc(13px * var(--si-scale, 1))',
+  lineHeight: 1.45,
+  color: 'var(--card-muted-fg-color)',
+};
 
 function formatWhen(iso: string | undefined): string | null {
   if (!iso) return null;
@@ -350,7 +355,7 @@ function LiveAddress({ input }: { input: ObjectInputProps }) {
         display: 'inline-flex',
         alignItems: 'center',
         gap: 6,
-        fontSize: 13.5,
+        fontSize: 'calc(13.5px * var(--si-scale, 1))',
         fontWeight: 600,
         color: 'var(--si-link)',
         overflowWrap: 'anywhere',

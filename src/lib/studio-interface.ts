@@ -83,6 +83,8 @@ export interface MenuGroup {
   title: string;
   /** Tool names and links, in order. What this person cannot open is skipped. */
   tools: (string | MenuLink)[];
+  /** Its heading opens and closes it. This is how it starts; each person's choice is remembered. */
+  fold?: 'open' | 'closed';
 }
 
 /** One row of the New menu: a document type, or anywhere else with a name. */
@@ -132,6 +134,8 @@ export interface StudioInterfaceConfig {
   menu?: {
     /** `dark` (the brand's deep color), `light` (paper) or `accent` (the brand color itself). */
     treatment?: MenuTreatment;
+    /** A faint picture behind the menu: a CSS background ("url(/studio/weave.svg)" or a gradient). */
+    texture?: string;
     /** How the open screen is marked. */
     marker?: 'bar' | 'fill' | 'outline';
     /** The group headings. */
@@ -379,11 +383,12 @@ export const menuLinks = (groups: MenuGroup[]): MenuLink[] =>
 export function groupTools<T extends { name: string }>(
   tools: T[],
   menu: Pick<ResolvedMenu, 'groups' | 'foot' | 'hidden'>,
-): { title: string; tools: (T | MenuLink)[] }[] {
+): { title: string; tools: (T | MenuLink)[]; fold?: MenuGroup['fold'] }[] {
   const byName = new Map(tools.map((t) => [t.name, t]));
   const placed = new Set<string>(menu.foot);
-  const groups = menu.groups.map((g) => ({
+  const groups: ReturnType<typeof groupTools<T>> = menu.groups.map((g) => ({
     title: g.title,
+    ...(g.fold && g.title ? { fold: g.fold } : {}),
     tools: g.tools.flatMap((row): (T | MenuLink)[] => {
       if (typeof row !== 'string') return byName.has(toolOf(row.to)) ? [row] : [];
       const tool = byName.get(row);

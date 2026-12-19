@@ -11,6 +11,7 @@
 // dialog sits inside a KitScope).
 // =============================================================================
 
+import { atScale } from '../ui/vars';
 import { useInsertionEffect } from 'react';
 
 const ACCENT = 'var(--si-accent)';
@@ -181,6 +182,7 @@ export function useSectionPickerStyles() {
       el.id = id;
       document.head.appendChild(el);
     }
-    if (el.textContent !== CSS) el.textContent = CSS;
+    const css = atScale(CSS);
+    if (el.textContent !== css) el.textContent = css;
   }, []);
 }

@@ -118,7 +118,7 @@ function Pill({
         border: `1px solid ${tone.border}`,
         background: tone.bg,
         color: tone.fg,
-        fontSize: 12.5,
+        fontSize: 'calc(12.5px * var(--si-scale, 1))',
         fontWeight: 650,
         lineHeight: 1,
         whiteSpace: 'nowrap',

@@ -65,6 +65,7 @@ import { ImagesIcon } from '@sanity/icons/Images';
 import { EarthGlobeIcon } from '@sanity/icons/EarthGlobe';
 import { LaunchIcon } from '@sanity/icons/Launch';
 import { SearchIcon } from '@sanity/icons/Search';
+import { ChevronDownIcon } from '@sanity/icons/ChevronDown';
 import { DoubleChevronLeftIcon } from '@sanity/icons/DoubleChevronLeft';
 import { DoubleChevronRightIcon } from '@sanity/icons/DoubleChevronRight';
 import { UsersIcon } from '@sanity/icons/Users';
@@ -395,12 +396,27 @@ function ToolList({
     );
   };
 
+  const isCurrent = (row: Tool | MenuLink): boolean => {
+    if (!('to' in row)) return where.tool === row.name;
+    const { to } = row;
+    if ('pane' in to) return where.tool === 'structure' && where.place?.pane === to.pane;
+    return 'doc' in to ? onDoc(to.doc) : 'tool' in to && where.tool === to.tool;
+  };
+  const isWaiting = (row: Tool | MenuLink): boolean => {
+    if (!('to' in row)) return (badges[row.name]?.count ?? 0) > 0;
+    return 'pane' in row.to && (counts?.[row.to.pane]?.drafts ?? 0) > 0;
+  };
+
   return (
     <nav aria-label="Studio" className={`ash-nav ash-nav--${variant}`}>
       {groupTools(tools, menu).map((group) => (
         <Fragment key={group.title || 'top'}>
-          <div className="ash-group">
-            {group.title ? <div className="ash-group__title">{group.title}</div> : null}
+          <FoldGroup
+            title={group.title}
+            fold={group.fold}
+            current={group.tools.some(isCurrent)}
+            waiting={group.tools.some(isWaiting)}
+          >
             {group.tools.map((tool) => {
               if ('to' in tool) return ownLink(tool);
               const link = linkTo({ tool: tool.name });
@@ -425,7 +441,7 @@ function ToolList({
                 </div>
               );
             })}
-          </div>
+          </FoldGroup>
           {menu.lists === 'group' &&
           group.tools.some((t) => 'name' in t && t.name === 'structure') ? (
             <div className="ash-group">
@@ -445,6 +461,65 @@ function ToolList({
         </>
       ) : null}
     </nav>
+  );
+}
+
+/** A group of rows. With `fold` its heading opens and closes it; the open screen's group stays open. */
+function FoldGroup({
+  title,
+  fold,
+  current,
+  waiting,
+  children,
+}: {
+  title: string;
+  fold?: 'open' | 'closed';
+  current: boolean;
+  waiting: boolean;
+  children: ReactNode;
+}) {
+  const key = `ncs-studio-menu:${title}`;
+  const [open, setOpen] = useState(() => {
+    try {
+      return (window.localStorage.getItem(key) ?? fold) !== 'closed';
+    } catch {
+      return fold !== 'closed';
+    }
+  });
+  if (!fold) {
+    return (
+      <div className="ash-group">
+        {title ? <div className="ash-group__title">{title}</div> : null}
+        {children}
+      </div>
+    );
+  }
+  const shown = open || current;
+  const toggle = () => {
+    setOpen(!shown);
+    try {
+      window.localStorage.setItem(key, shown ? 'closed' : 'open');
+    } catch {
+      // Private browsing: the choice lasts until the page closes.
+    }
+  };
+  return (
+    <div className="ash-group" data-closed={shown ? undefined : ''}>
+      <button
+        type="button"
+        className="ash-group__title"
+        aria-expanded={shown}
+        aria-disabled={current || undefined}
+        onClick={current ? undefined : toggle}
+      >
+        {title}
+        {!shown && waiting ? (
+          <span className="ash-fold__dot" role="img" aria-label="Something inside is waiting" />
+        ) : null}
+        <ChevronDownIcon aria-hidden className="ash-fold__chev" />
+      </button>
+      {children}
+    </div>
   );
 }
 

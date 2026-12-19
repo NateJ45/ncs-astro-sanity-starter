@@ -192,7 +192,7 @@ const CSS = `
 .ct-tabs{display:flex;gap:4px;flex-wrap:wrap}
 .ct-tab{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 14px;border:1px solid transparent;border-radius:999px;background:transparent;color:var(--ui-muted);font:650 15px/1 var(--ui-body);cursor:pointer}
 .ct-tab:hover{background:var(--ui-paper);color:var(--ui-ink)}
-.ct-tab[aria-selected=true]{background:var(--ui-heading);color:var(--ui-paper)}
+.ct-tab[aria-selected=true],.ct-tab[aria-pressed=true]{background:var(--ui-heading);color:var(--ui-paper)}
 .ct-tab:focus-visible,.ct-sort:focus-visible,.ct-search input:focus-visible,.ct-select:focus-visible{outline:3px solid var(--ui-focus);outline-offset:2px}
 .ct-tab small{font:650 13px/1 var(--ui-body);padding:3px 7px;border-radius:999px;background:color-mix(in srgb,currentColor 14%,transparent)}
 .ct-tools{display:flex;gap:10px;align-items:center;flex:1 1 240px;justify-content:flex-end;min-width:0}
@@ -248,6 +248,9 @@ const CSS = `
 .ct[data-mode=cards] .ct-c-date:empty{display:none}
 .ct[data-mode=cards] .ct-c-x,.ct[data-mode=cards] .ct-c-upd{display:none}
 .ct[data-mode=cards] .ct-tools{flex-basis:100%;justify-content:stretch}
+.ct[data-mode=cards] .ct-tools--view{flex-wrap:wrap}
+.ct-tools .ct-tabs{flex:none}
+.ct[data-mode=cards] .ct-tools .ct-tabs{flex-basis:100%}
 .ct[data-mode=cards] .ct-search{max-width:none}
 .ct[data-mode=cards] .ct-head>[data-tour=table-new]{margin-left:0;flex:1 1 100%}
 .ct[data-mode=cards] .ct-head .ui-action{flex:1 1 100%;justify-content:center;min-height:48px}
@@ -431,6 +434,8 @@ export function CollectionTableView({
   const [sort, setSort] = useState<{ key: SortKey; dir: SortDir }>(
     def.tabSort?.[def.defaultTab ?? 'all'] ?? def.defaultSort,
   );
+  const [own, setOwn] = useState(Boolean(def.view?.first));
+  const OwnView = own ? def.view?.component : undefined;
   const tabs = tabsFor(def);
   const pickTab = (key: string) => {
     setTab(key);
@@ -676,7 +681,25 @@ export function CollectionTableView({
                   </button>
                 ))}
               </div>
-              <div className="ct-tools">
+              <div className={def.view ? 'ct-tools ct-tools--view' : 'ct-tools'}>
+                {def.view && (
+                  <div className="ct-tabs" role="group" aria-label="How to show the list">
+                    {[false, true].map((on) => (
+                      <button
+                        key={String(on)}
+                        type="button"
+                        className="ct-tab"
+                        aria-pressed={own === on}
+                        onClick={() => {
+                          setOwn(on);
+                          clearPicked();
+                        }}
+                      >
+                        {on ? def.view?.label : 'List'}
+                      </button>
+                    ))}
+                  </div>
+                )}
                 <select
                   className="ct-select"
                   aria-label="Sort by"
@@ -707,135 +730,143 @@ export function CollectionTableView({
               </div>
             </div>
 
-            <div
-              className="ct-table"
-              role="table"
-              aria-label={def.title}
-              style={style}
-              data-tour="table-rows"
-            >
-              <div className="ct-row ct-row--head" role="row">
-                {bulk && (
-                  <div className="ct-cell ct-hcell" role="columnheader">
-                    <label className="ct-check">
-                      <input
-                        ref={headRef}
-                        type="checkbox"
-                        checked={check === 'all'}
-                        disabled={shown.length === 0}
-                        aria-label={`Select all ${countNoun(shown.length, def.noun)} shown`}
-                        onChange={() => setPicked((p) => toggleAll(shownIds, p))}
-                      />
-                    </label>
-                  </div>
-                )}
-                <div className="ct-cell ct-hcell" role="columnheader" aria-sort={ariaSort('title')}>
-                  {sortButton('title', 'Title')}
-                </div>
-                <div className="ct-cell ct-hcell" role="columnheader">
-                  Status
-                </div>
-                {def.dateLabel && (
+            {OwnView && shown.length > 0 ? (
+              <OwnView rows={shown} renderLink={renderLink} />
+            ) : (
+              <div
+                className="ct-table"
+                role="table"
+                aria-label={def.title}
+                style={style}
+                data-tour="table-rows"
+              >
+                <div className="ct-row ct-row--head" role="row">
+                  {bulk && (
+                    <div className="ct-cell ct-hcell" role="columnheader">
+                      <label className="ct-check">
+                        <input
+                          ref={headRef}
+                          type="checkbox"
+                          checked={check === 'all'}
+                          disabled={shown.length === 0}
+                          aria-label={`Select all ${countNoun(shown.length, def.noun)} shown`}
+                          onChange={() => setPicked((p) => toggleAll(shownIds, p))}
+                        />
+                      </label>
+                    </div>
+                  )}
                   <div
                     className="ct-cell ct-hcell"
                     role="columnheader"
-                    aria-sort={ariaSort('date')}
+                    aria-sort={ariaSort('title')}
                   >
-                    {sortButton('date', def.dateLabel)}
+                    {sortButton('title', 'Title')}
                   </div>
-                )}
-                {def.extraLabel && (
-                  <div className="ct-cell ct-hcell ct-x" role="columnheader">
-                    {def.extraLabel}
+                  <div className="ct-cell ct-hcell" role="columnheader">
+                    Status
                   </div>
-                )}
-                <div
-                  className="ct-cell ct-hcell"
-                  role="columnheader"
-                  aria-sort={ariaSort('updated')}
-                >
-                  {sortButton('updated', 'Updated')}
-                </div>
-                <div className="ct-cell ct-hcell" role="columnheader">
-                  <span className="ct-sr">Actions</span>
-                </div>
-              </div>
-
-              <div className="ct-body" role="rowgroup">
-                {shown.map((r, rowIndex) => (
+                  {def.dateLabel && (
+                    <div
+                      className="ct-cell ct-hcell"
+                      role="columnheader"
+                      aria-sort={ariaSort('date')}
+                    >
+                      {sortButton('date', def.dateLabel)}
+                    </div>
+                  )}
+                  {def.extraLabel && (
+                    <div className="ct-cell ct-hcell ct-x" role="columnheader">
+                      {def.extraLabel}
+                    </div>
+                  )}
                   <div
-                    key={r.id}
-                    className="ct-row"
-                    data-row-id={r.id}
-                    role="row"
-                    data-open={openId === r.id}
-                    data-picked={picked.has(r.id)}
-                    data-bulk={bulk ? 'true' : undefined}
-                    aria-current={openId === r.id ? 'true' : undefined}
-                    aria-selected={bulk ? picked.has(r.id) : undefined}
+                    className="ct-cell ct-hcell"
+                    role="columnheader"
+                    aria-sort={ariaSort('updated')}
                   >
-                    {bulk && (
-                      <div className="ct-cell ct-c-check" role="cell">
-                        <label className="ct-check" data-tour="table-tick">
-                          <input
-                            type="checkbox"
-                            checked={picked.has(r.id)}
-                            aria-label={`Select ${r.title}`}
-                            onChange={() => setPicked((p) => toggleId(p, r.id))}
-                          />
-                        </label>
-                      </div>
-                    )}
-                    <div className="ct-cell ct-c-name" role="cell">
-                      <div className="ct-name">
-                        {def.hasThumb &&
-                          (r.thumb ? (
-                            <img className="ct-thumb" src={r.thumb} alt="" loading="lazy" />
-                          ) : (
-                            <span className="ct-thumb ct-thumb--none" aria-hidden />
-                          ))}
-                        <div className="ct-text">
-                          {renderLink(r, r.title, 'ct-link')}
-                          {r.address && <span className="ct-addr">{r.address}</span>}
+                    {sortButton('updated', 'Updated')}
+                  </div>
+                  <div className="ct-cell ct-hcell" role="columnheader">
+                    <span className="ct-sr">Actions</span>
+                  </div>
+                </div>
+
+                <div className="ct-body" role="rowgroup">
+                  {shown.map((r, rowIndex) => (
+                    <div
+                      key={r.id}
+                      className="ct-row"
+                      data-row-id={r.id}
+                      role="row"
+                      data-open={openId === r.id}
+                      data-picked={picked.has(r.id)}
+                      data-bulk={bulk ? 'true' : undefined}
+                      aria-current={openId === r.id ? 'true' : undefined}
+                      aria-selected={bulk ? picked.has(r.id) : undefined}
+                    >
+                      {bulk && (
+                        <div className="ct-cell ct-c-check" role="cell">
+                          <label className="ct-check" data-tour="table-tick">
+                            <input
+                              type="checkbox"
+                              checked={picked.has(r.id)}
+                              aria-label={`Select ${r.title}`}
+                              onChange={() => setPicked((p) => toggleId(p, r.id))}
+                            />
+                          </label>
+                        </div>
+                      )}
+                      <div className="ct-cell ct-c-name" role="cell">
+                        <div className="ct-name">
+                          {def.hasThumb &&
+                            (r.thumb ? (
+                              <img className="ct-thumb" src={r.thumb} alt="" loading="lazy" />
+                            ) : (
+                              <span className="ct-thumb ct-thumb--none" aria-hidden />
+                            ))}
+                          <div className="ct-text">
+                            {renderLink(r, r.title, 'ct-link')}
+                            {r.address && <span className="ct-addr">{r.address}</span>}
+                          </div>
                         </div>
                       </div>
-                    </div>
-                    <div className="ct-cell ct-c-state" role="cell">
-                      <StatusPill state={r.state} />
-                    </div>
-                    {def.dateLabel && (
-                      <div className="ct-cell ct-c-date" role="cell">
-                        {r.dateText}
+                      <div className="ct-cell ct-c-state" role="cell">
+                        <StatusPill state={r.state} />
                       </div>
-                    )}
-                    {def.extraLabel && (
-                      <div className="ct-cell ct-c-x ct-x ct-muted ct-clip" role="cell">
-                        {r.extra}
+                      {def.dateLabel && (
+                        <div className="ct-cell ct-c-date" role="cell">
+                          {r.dateText}
+                        </div>
+                      )}
+                      {def.extraLabel && (
+                        <div className="ct-cell ct-c-x ct-x ct-muted ct-clip" role="cell">
+                          {r.extra}
+                        </div>
+                      )}
+                      <div className="ct-cell ct-c-upd ct-muted" role="cell">
+                        {r.updatedText}
                       </div>
-                    )}
-                    <div className="ct-cell ct-c-upd ct-muted" role="cell">
-                      {r.updatedText}
+                      <div className="ct-cell ct-c-menu" role="cell">
+                        {rowMenu(r, rowIndex === 0)}
+                      </div>
                     </div>
-                    <div className="ct-cell ct-c-menu" role="cell">
-                      {rowMenu(r, rowIndex === 0)}
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              {shown.length === 0 && (
-                <div className="ct-empty">
-                  <span>
-                    {query ? `No ${def.noun} match "${query}".` : emptyCopy(def, tab).title}
-                  </span>
-                  {query && (
-                    <button type="button" onClick={() => setQuery('')}>
-                      Clear the search
-                    </button>
-                  )}
+                  ))}
                 </div>
-              )}
-            </div>
+
+                {shown.length === 0 && (
+                  <div className="ct-empty">
+                    <span>
+                      {query ? `No ${def.noun} match "${query}".` : emptyCopy(def, tab).title}
+                    </span>
+                    {query && (
+                      <button type="button" onClick={() => setQuery('')}>
+                        Clear the search
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
 
             {bulk && picked.size > 0 && (
               <div

@@ -26,6 +26,7 @@
 //      as you type) the button is not drawn.
 // Docs: docs/agent/studio-interface.md.
 // =============================================================================
+import { atScale } from '../ui/vars';
 import { Component, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { useWorkspace } from 'sanity';
 import { useRouter } from 'sanity/router';
@@ -208,7 +209,7 @@ function FocusBarInner({ schemaType, layout }: FocusBarProps) {
 
   return (
     <KitScope>
-      <style>{CSS}</style>
+      <style>{atScale(CSS)}</style>
       <div
         ref={ref as RefObject<HTMLDivElement>}
         className="fb"

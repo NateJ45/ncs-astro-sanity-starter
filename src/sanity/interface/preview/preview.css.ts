@@ -21,6 +21,7 @@
 // way Sanity draws it: nothing breaks.
 // =============================================================================
 
+import { atScale } from '../ui/vars';
 import { useInsertionEffect } from 'react';
 
 const ACCENT = 'var(--si-accent)';
@@ -190,7 +191,7 @@ export function usePreviewStyles(): void {
     }
     const el = document.createElement('style');
     el.id = 'ncs-studio-preview-css';
-    el.textContent = CSS;
+    el.textContent = atScale(CSS);
     document.head.appendChild(el);
     inserted = true;
   }, []);

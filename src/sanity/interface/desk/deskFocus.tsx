@@ -32,6 +32,7 @@ import {
 } from '../../../lib/studio-desk-nav';
 import { forgetClosed, studioPathname } from './focusState';
 import { FOCUS_CSS } from './focus.css';
+import { atScale } from '../ui/vars';
 
 function DeskFocusLayout(props: LayoutProps) {
   const wide = useMediaIndex() >= 3;
@@ -60,7 +61,7 @@ function DeskFocusLayout(props: LayoutProps) {
 
   return (
     <>
-      <style>{FOCUS_CSS}</style>
+      <style>{atScale(FOCUS_CSS)}</style>
       {props.renderDefault(props)}
     </>
   );

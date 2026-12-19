@@ -59,6 +59,19 @@ describe('the menu', () => {
     const some = groupTools([tool('media')], menu);
     assert.deepEqual(some[0].tools, [tool('media')]);
   });
+  it('a group can fold, but only when it has a heading to press', () => {
+    const groups = groupTools([tool('a'), tool('b')], {
+      ...menuSettings({}),
+      groups: [
+        { title: '', tools: ['a'], fold: 'closed' },
+        { title: 'Rare', tools: ['b'], fold: 'closed' },
+      ],
+    });
+    assert.deepEqual(
+      groups.map((g) => g.fold),
+      [undefined, 'closed'],
+    );
+  });
   it('skips a group whose tools this person does not have', () => {
     const groups = groupTools([tool('home')], menuSettings({}));
     assert.equal(groups.length, 1);

@@ -84,7 +84,7 @@ function ReadyPanel({ documentType, onClose }: DocumentInspectorProps) {
       </Card>
       <Box flex={1} padding={4} style={{ overflowY: 'auto' }}>
         <KitScope>
-          <div style={{ display: 'grid', gap: 16, fontSize: 15 }}>
+          <div style={{ display: 'grid', gap: 16, fontSize: 'calc(15px * var(--si-scale, 1))' }}>
             <p className="ui-muted" style={{ lineHeight: 1.6 }}>
               {open
                 ? `${open === 1 ? 'One thing is' : `${open} things are`} still to do. Nothing here stops you publishing; it is a last look.`

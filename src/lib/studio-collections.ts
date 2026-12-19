@@ -15,6 +15,7 @@
 // The React side: src/sanity/interface/collections/. Tests: studio-collections.test.ts.
 // =============================================================================
 
+import type { ComponentType, ReactNode } from 'react';
 import { docStatus, type DocState } from './studio-status.ts';
 import { timeAgo } from './studio-kit.ts';
 
@@ -27,6 +28,11 @@ export interface CustomTab {
   key: string;
   label: string;
   filter: string;
+}
+/** What a site's own view of a list is handed: the rows on screen, and the link that opens one. */
+export interface CollectionViewProps {
+  rows: CollectionRow[];
+  renderLink: (row: CollectionRow, children: ReactNode, className: string) => ReactNode;
 }
 const isOwnTab = (t: TabKey | CustomTab): t is CustomTab => typeof t !== 'string';
 
@@ -75,6 +81,8 @@ export interface CollectionDef {
   };
   /** Written by an import, not by people: no New, no ticks, no Publish or Trash from the list. */
   readOnly?: boolean;
+  /** A second way to see the list, drawn by the site (a grid of photos). `first`: it opens on it. */
+  view?: { label: string; component: ComponentType<CollectionViewProps>; first?: boolean };
   /** What "ended" means for the status pill (the field holding an end date). */
   endsAtField: string | null;
   /** An extra GROQ condition, for a table that shows part of a type. */

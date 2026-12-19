@@ -105,7 +105,7 @@ export function EditorHeader({ updatedAt }: { updatedAt: string | undefined }) {
           alignItems: 'center',
           gap: 6,
           minWidth: 0,
-          fontSize: 13.5,
+          fontSize: 'calc(13.5px * var(--si-scale, 1))',
           lineHeight: 1.4,
           color: 'var(--si-muted)',
         }}
@@ -140,7 +140,7 @@ export function EditorHeader({ updatedAt }: { updatedAt: string | undefined }) {
           background: historyOpen ? 'var(--si-soft)' : 'transparent',
           color: 'var(--si-link)',
           font: 'inherit',
-          fontSize: 13.5,
+          fontSize: 'calc(13.5px * var(--si-scale, 1))',
           fontWeight: 600,
           cursor: saved ? 'pointer' : 'default',
           opacity: saved ? 1 : 0.55,

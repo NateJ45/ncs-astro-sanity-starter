@@ -22,6 +22,7 @@
 // phone (640px and under) the list is a bottom sheet over a dim backdrop.
 // =============================================================================
 
+import { atScale } from '../ui/vars';
 import {
   useCallback,
   useEffect,
@@ -385,7 +386,7 @@ export function NotificationBell() {
 
   return (
     <>
-      <style>{BELL_CSS + DELIGHT_CSS}</style>
+      <style>{atScale(BELL_CSS) + DELIGHT_CSS}</style>
       <button
         ref={buttonRef}
         type="button"
@@ -407,7 +408,7 @@ export function NotificationBell() {
       {open && typeof document !== 'undefined'
         ? createPortal(
             <div className="asb-layer" onMouseDown={(e) => e.target === e.currentTarget && close()}>
-              <style>{SURFACE_CSS}</style>
+              <style>{atScale(SURFACE_CSS)}</style>
               <div
                 ref={panelRef}
                 id={panelId}

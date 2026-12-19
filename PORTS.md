@@ -13813,6 +13813,9 @@ Sanity name is imported in `src/sanity/interface/internals.ts` and nowhere else 
   `npm run typegen`.
 - The bench cannot show the Live preview's page or Vision. Check both signed in.
 
+**No slot for:** card widths on Home (choose one of the five arrangements), more than one extra table column, row actions
+of the site's own, a status word of the site's own (use a table tab).
+
 **Left out:** staff accounts, calendar, contacts and inbox, requests, rotas (church tools, or ones that need a database
 or a secret). A site can still add such a tool as a plugin; the menu, the bell and Home have places for it.
 

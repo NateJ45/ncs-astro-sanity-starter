@@ -65,6 +65,6 @@ export function interfaceVars(): string {
     `--ui-radius:var(--si-r-md)!important;--ui-display-weight:var(--si-heading-weight)!important}\n`;
   return (
     `${palette}\n:root{--si-body:${body};--si-display:${display};--si-heading-weight:${weight};` +
-    `--si-r-md:${corners}px;--si-r-sm:${type.buttonCorners ?? Math.round((corners * 2) / 3)}px;--si-menu-width:${menu.width}px}\n${kit}`
+    `--si-r-md:${corners}px;--si-r-sm:${type.buttonCorners ?? Math.round((corners * 2) / 3)}px;--si-menu-width:${menu.width}px;--si-scale:${type.scale ?? 1};--si-menu-texture:${ui().menu?.texture ?? 'none'}}\n${kit}`
   );
 }

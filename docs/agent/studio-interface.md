@@ -177,6 +177,9 @@ groups: [
 hidden: ['structure', 'vision', 'schedules', 'releases'], // Content itself, once every list has a row
 ```
 
+`fold: 'closed'` (or `'open'`) on a group lets its heading open and close it; a dot shows when something inside is
+waiting, and the group with the open screen stays open. `menu.texture` is a faint CSS background behind the menu.
+
 A list keeps its counts and is not repeated under Content. The desk ids are the ones in the Studio's address bar. Give
 `hidden` in full: it replaces the default (`schedules`, `releases`).
 
@@ -212,6 +215,9 @@ field, list and menu row a tenth larger).
   columns, sort, `tabs`, and the GROQ pieces behind them.
 - A table's `tabs` can hold the site's own: `['all', { key: 'sold', label: 'Sold', filter: 'sold == true' }]`. `filter` on
   the table itself leaves documents out of it altogether.
+- `view: { label: 'Photos', component: PhotoGrid, first: true }`: a second way to see the list, drawn by the site. It is
+  handed the rows on screen (`rows`, with `thumb`, `title`, `state`) and `renderLink(row, children, className)`, which
+  opens one. Type it with `CollectionViewProps`. Ticks and bulk actions stay in the list.
 - `readOnly: true`: a list an import writes. No New, no ticks, nothing to publish or bin from the list.
 - **Order.** A type with an `orderRank` field starts in that order; `groq.rank` names any other. A table cannot be dragged:
   a drag list (`orderableDocumentListDeskItem`) stays a drag list, in the menu and in the row of links over its folder.
