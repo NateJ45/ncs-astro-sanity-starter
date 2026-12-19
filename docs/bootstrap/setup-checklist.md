@@ -22,7 +22,7 @@ is right and this one needs fixing.
 - [ ] `PUBLIC_WEB3FORMS_KEY` set if the contact form posts to Web3Forms
 - [ ] `PUBLIC_CALENDLY_URL` set if the discovery call embed is used
 - [ ] `PUBLIC_CF_ANALYTICS_TOKEN` set if Cloudflare Web Analytics is wanted
-- [ ] `SANITY_STUDIO_PREVIEW_URL` set to the production URL
+- [ ] Links in the live Studio open the live site (leave `SANITY_STUDIO_PREVIEW_URL` unset; the Studio uses its own address)
 - [ ] No placeholder values remain in `src/data/site.ts` (`name`, `studio`,
       `domain`, `url`, `storageKeyPrefix`, `themeStorageKey`, `brandColors`)
 - [ ] `astro.config.mjs` `site:` set to the production URL, including `https://`
