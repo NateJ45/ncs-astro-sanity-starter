@@ -24,12 +24,14 @@ import { ArrowLeftIcon } from '@sanity/icons/ArrowLeft';
 import { CloseIcon } from '@sanity/icons/Close';
 import { MenuIcon } from '@sanity/icons/Menu';
 import { SearchIcon } from '@sanity/icons/Search';
+import { GLOSSARY_SLUG } from '../../../lib/guide-glossary';
 import { guideContents } from '../../../lib/guide-wiki';
 import { guideSectionId } from '../../../lib/studio-kit';
 import { findGuide } from '../../../lib/studio-look';
 import { siteStorage } from '../shared';
 import type { KitGuide } from '../types';
 import { KitScope } from '../ui';
+import { GlossaryPage } from './GlossaryPage';
 import { GuideHome } from './GuideHome';
 import { GuidePage } from './GuidePage';
 import { GuideSearch } from './GuideSearch';
@@ -138,7 +140,10 @@ const typing = (el: EventTarget | null) =>
 export function GuideWiki(props: GuideWikiProps) {
   const { guides, categories, start, helper, helperHref, siteName, section } = props;
   const { slug, linkTo, onOpen, home, extra } = props;
-  const guide = slug ? findGuide(guides, slug) : undefined;
+  const glossary = slug === GLOSSARY_SLUG;
+  const guide = slug && !glossary ? findGuide(guides, slug) : undefined;
+  const reading = glossary || Boolean(guide);
+  const printWords = glossary ? 'Print the glossary' : 'Print this guide';
   const main = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState('');
   const [sheet, setSheet] = useState<'contents' | 'search' | null>(null);
@@ -177,7 +182,7 @@ export function GuideWiki(props: GuideWikiProps) {
   }, [slug, section]);
 
   useEffect(() => {
-    if (!guide) return;
+    if (!reading) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey || typing(e.target)) return;
       if (document.querySelector('dialog[open],[role="dialog"]')) return;
@@ -201,7 +206,7 @@ export function GuideWiki(props: GuideWikiProps) {
       window.removeEventListener('beforeprint', onPrint);
       window.removeEventListener('afterprint', onPrinted);
     };
-  }, [guide]);
+  }, [reading]);
 
   const jump = (text: string) => {
     setSheet(null);
@@ -219,6 +224,7 @@ export function GuideWiki(props: GuideWikiProps) {
       guides={guides}
       categories={categories}
       current={guide}
+      inGlossary={glossary}
       heading={heading}
       onJump={jump}
     />
@@ -227,8 +233,8 @@ export function GuideWiki(props: GuideWikiProps) {
   return (
     <KitScope className="ui-wk wk-root">
       <style>{WIKI_CSS}</style>
-      <GuideLinks.Provider value={{ linkTo, onOpen }}>
-        {!guide ? (
+      <GuideLinks.Provider value={{ linkTo, onOpen, wiki: true }}>
+        {!reading ? (
           <div className="wk-main" ref={main}>
             <GuideHome
               guides={guides}
@@ -292,26 +298,36 @@ export function GuideWiki(props: GuideWikiProps) {
                         </button>
                       )}
                       <button type="button" className="wk-link" onClick={() => window.print()}>
-                        Print this guide
+                        {printWords}
                       </button>
                     </div>
                     <div data-kit-print="">
-                      <GuidePage
-                        key={guide.slug}
-                        guide={guide}
-                        guides={guides}
-                        categories={categories}
-                        helper={helper}
-                        helperHref={helperHref}
-                        siteName={siteName}
-                        linkTo={linkTo}
-                        onOpen={onOpen}
-                        section={section}
-                      />
+                      {guide ? (
+                        <GuidePage
+                          key={guide.slug}
+                          guide={guide}
+                          guides={guides}
+                          categories={categories}
+                          helper={helper}
+                          helperHref={helperHref}
+                          siteName={siteName}
+                          linkTo={linkTo}
+                          onOpen={onOpen}
+                          section={section}
+                        />
+                      ) : (
+                        <GlossaryPage
+                          guides={guides}
+                          helper={helper}
+                          helperHref={helperHref}
+                          siteName={siteName}
+                          section={section}
+                        />
+                      )}
                     </div>
                   </div>
                   <div className="wk-right" data-kit-noprint="">
-                    <OnThisPage guide={guide} heading={heading} onJump={jump} />
+                    {guide && <OnThisPage guide={guide} heading={heading} onJump={jump} />}
                   </div>
                 </div>
               </div>
@@ -326,7 +342,7 @@ export function GuideWiki(props: GuideWikiProps) {
                   window.setTimeout(() => window.print(), 50);
                 }}
               >
-                Print this guide
+                {printWords}
               </button>
             </Sheet>
             <Sheet title="Search the guides" open={sheet === 'search'} onClose={close}>

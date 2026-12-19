@@ -11,6 +11,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { guides, GUIDE_CATEGORIES, GUIDE_FOR_FIELD } from '../sanity/guides/content.ts';
+import { GLOSSARY_SLUG } from './guide-glossary.ts';
 import {
   blocksOf,
   guideTexts,
@@ -71,7 +72,8 @@ describe('Studio guides', () => {
       for (const href of guideLinks(g)) {
         const to = parseGuideLink(href);
         assert.ok(to, `${g.slug}: "${href}" is not a link this guide can open`);
-        if (to.to !== 'guide') continue;
+        // The glossary's own words are checked by guide-glossary.test.ts (card 243).
+        if (to.to !== 'guide' || to.slug === GLOSSARY_SLUG) continue;
         const target = findGuide(guides, to.slug);
         assert.ok(target, `${g.slug} links to "${to.slug}", which is not a guide`);
         if (to.section)

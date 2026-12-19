@@ -8,6 +8,7 @@
 // =============================================================================
 
 import { Fragment, useState, type ReactNode } from 'react';
+import { GLOSSARY_SLUG } from '../../../lib/guide-glossary';
 import { guideParts, guideTree, knownFixes, plainText, searchWords } from '../../../lib/guide-wiki';
 import { findGuide } from '../../../lib/studio-look';
 import type { KitGuide } from '../types';
@@ -76,6 +77,10 @@ export function GuideHome(props: GuideHomeProps) {
       <GuideSearch guides={guides} helper={helper} query={query} onQuery={onQuery} />
       {!searching && (
         <>
+          <p className="wk-home__words">
+            Not sure what a word means? Look it up in the{' '}
+            <GuideAnchor slug={GLOSSARY_SLUG}>glossary</GuideAnchor>.
+          </p>
           {extra}
           <div className="wk-home__cols">
             <div className="wk-home__main">

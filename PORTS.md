@@ -371,6 +371,7 @@ has no column" or "fbcm is not a column" describe the matrix as it was when they
 | 239  | Cloudflare beacon skips test browsers and local builds (CSP lists its origin)             | staged      | yes      | staged           | staged        | n/a                 | staged         | staged     | staged  |
 | 240  | Sanity 7.1, astro 7.5.2, adapter 14.4.11, wrangler 4.176                                  | yes         | yes      | yes              | yes           | n/a                 | yes            | yes        | yes     |
 | 241  | The Studio interface: side menu, Home, tables, editor, one config per site                | no          | yes      | no               | no            | n/a                 | no             | no         | origin  |
+| 243  | A glossary in the Site Guide, with meanings on hover                                      | no          | yes      | no               | no            | n/a                 | no             | no         | no      |
 | 242  | The Site Guide as a wiki; guide videos removed; a test on button names in guides          | no          | yes      | no               | no            | n/a                 | no             | no         | no      |
 | 244  | The Studio keeps your place and shows your pages (resume links, screen motion, pictures)  | no          | yes      | no               | no            | n/a                 | no             | no         | origin  |
 
@@ -13871,6 +13872,43 @@ outline beside the live preview. Sanity writes the place of an added item as one
 parts, so a check that reads `path[0]` misses it.
 
 **Applied (card 241):** starter. fbc-auburn is the origin and keeps its own copy for now.
+
+## Card 243: A glossary in the Site Guide, with meanings on hover (2026-12-19)
+
+**Status:** starter, 2026-12-19. Builds on card 242. **How to write an entry:** `docs/agent/studio-guides.md`, "The
+glossary".
+
+**What it is:** a word an editor may not know has dots under it the first time a guide uses it. Hover, Tab or a tap opens a
+small card with the meaning and links to the guide about it and to the glossary. The glossary is an A to Z page with "Find
+a word", an address for each word, and a link from the guides home and the contents. Guide search finds words. A printed
+guide ends with the meanings of its words. "Help for this page" marks words too.
+
+**Two lists:** `src/lib/studio-glossary.ts` (shared) and the site's `src/sanity/guides/glossary.ts`, which adds, rewords
+(same `word`) or leaves out (`GLOSSARY_LEAVE_OUT`). Words are found when the page is drawn; nothing in a guide changes.
+
+**Copy (one command):** `node tools/studio-interface/copy.mjs <site folder> --apply`. New shared files:
+`src/lib/{guide-glossary,studio-glossary}.ts`, `src/lib/guide-glossary.test.ts`,
+`src/sanity/kit/guide/{GuideTerm,GlossaryPage}.tsx`, `src/sanity/kit/guide/glossary.ts`. Changed:
+`src/sanity/kit/guide/{links,GuidePage,GuideWiki,GuideHome,GuideTree,GuideSearch}.tsx`, `wikiCss.ts` there,
+`src/lib/studio-guides.test.ts`, `docs/agent/studio-guides.md`.
+
+**The site writes:** `src/sanity/guides/glossary.ts`. The command makes an empty one, and the shared words work without it
+being touched.
+
+**Traps:**
+
+- The slug `glossary` belongs to this page. A site with a guide of that name moves its words into the file (the test says so).
+- The meaning is read with the word by a screen reader, so keep it short.
+- A term is a button, so it is never drawn inside a label, a link or another button. Boxes to tick are left out for that.
+- React gives focus back to the word when its card closes. `GuideTerm` ignores that one focus, or Escape would reopen it.
+
+**Verified:** on the test bench, in the whole Studio: the card from the mouse (and with the mouse on the card), from Tab,
+Enter and Escape, and from a real touch; at 320, 375 and 1440 wide, with a card near every edge and corner and none past the
+screen; light and dark, with text and links at 4.5:1 or better; no movement with reduced motion; the A to Z page at 320,
+375, 768 and 1440 with no sideways scroll; find, search, Back, a word's own address; a printed guide and glossary; and the
+help panel beside a form, where Escape closes the card and not the panel.
+
+**Applied (card 243):** starter.
 
 ## Card 242: The Site Guide is a wiki, and the guide videos are gone (2026-12-19)
 
