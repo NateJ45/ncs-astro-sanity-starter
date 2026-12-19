@@ -19,9 +19,10 @@
 //     Move up / Move down buttons beside each row (the context below hands
 //     each row what it needs: the live keys and the array's own move call).
 //
-// Sanity's own "Add item" button and its add-before and add-after menu items
-// are turned off by `disableActions` (withSectionLists.ts), so
-// there is one way to add a section, not two.
+// There is one way to add a section, not two: Sanity's own "Add item" button is left
+// out below, and its add-before and add-after menu items by `disableActions`
+// (withSectionLists.ts). Copy on a row and Paste on the list stay, so a section
+// can go from one page to another.
 //
 // HOW A SECTION GOES IN. Through Sanity's own insert (`onInsert`), keyed to the
 // section it goes next to (insertTarget in src/lib/section-picker.ts). That is
@@ -90,6 +91,9 @@ function useDocumentMarkers(): ValidationMarker[] {
     return NO_MARKERS;
   }
 }
+
+/** In place of Sanity's "Add item" button. */
+const NoAddButton = () => null;
 
 const startsWith = (path: unknown[], prefix: unknown[]) =>
   prefix.every((seg, i) => {
@@ -240,7 +244,7 @@ export function PageBuilderInput(props: ArrayOfObjectsInputProps) {
   return (
     <SectionListContext.Provider value={context}>
       <div style={{ display: 'grid', gap: 12 }} data-tour="page-sections">
-        {props.renderDefault(props)}
+        {props.renderDefault({ ...props, arrayFunctions: NoAddButton })}
         {canAdd && (
           <button
             type="button"

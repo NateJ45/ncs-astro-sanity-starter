@@ -30,7 +30,8 @@ export function withSectionLists<T>(types: T[]): T[] {
             options: {
               ...f.options,
               modal: { type: 'dialog', width: 2 },
-              disableActions: ['add', 'addBefore', 'addAfter', 'copy'],
+              // Not 'add': that also takes Paste away. PageBuilderInput leaves Sanity's button out.
+              disableActions: ['addBefore', 'addAfter'],
               collapseItemsAfter: false,
             },
             components: { ...f.components, input: PageBuilderInput },

@@ -13852,4 +13852,9 @@ sections that site hides were on offer again, and a page whose blocks are not na
 `sections.allow` and `sections.lists`, and a list with the same field name on another page is found by itself. A site's
 own wrapper still works; it goes on last ("Limits on a page's sections" in `docs/agent/studio-interface.md`).
 
+Found by stonesteps-50k and fbcm: Copy on a section row and Paste on the list were gone, so a section could not go from one
+page to another. Both are back, and "Add a section" is still the only way to add. A site with a wrapper that copied the list
+options drops `'add'` and `'copy'` from its `disableActions`. Found by presacademy: a block with no heading field read "No
+heading yet"; it takes its name from its schema preview now.
+
 **Applied (card 241):** starter. fbc-auburn is the origin and keeps its own copy for now.

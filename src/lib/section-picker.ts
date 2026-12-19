@@ -14,7 +14,7 @@
 //   insertTarget       where a new section goes, as Sanity's insert event wants it
 //   slotLabel          the same place in words ("between Welcome and Contact")
 //   sectionHeadline    a section's own heading, for the card rows
-//   markerName         the name of a row that only marks a built-in section
+//   markerName         the name of a row with no heading of its own
 //
 // Nothing here imports the Studio, so the site build never pulls it in.
 // =============================================================================
@@ -743,19 +743,48 @@ export function sectionHeadline(value: unknown, max = 80): string {
   return '';
 }
 
+interface PreviewedType {
+  fields?: { name: string }[];
+  preview?: {
+    select?: Record<string, string>;
+    prepare?: (selection: Record<string, unknown>) => { title?: unknown } | undefined;
+  };
+}
+
+/** The title a type's own `preview` gives a value, unless the type has a heading to fill in. */
+function previewName(value: unknown, schemaType: unknown, max = 80): string {
+  const type = schemaType as PreviewedType | null | undefined;
+  if (!value || !type?.preview) return '';
+  if (type.fields?.some((f) => ['heading', 'title', 'headline'].includes(f.name))) return '';
+  const { select = {}, prepare } = type.preview;
+  const at = (path: string) =>
+    path
+      .split('.')
+      .reduce<unknown>((v, key) => (v as Record<string, unknown> | null | undefined)?.[key], value);
+  const picked = Object.fromEntries(Object.entries(select).map(([k, path]) => [k, at(path)]));
+  try {
+    const title = prepare ? prepare(picked)?.title : picked.title;
+    const text = typeof title === 'string' ? title.replace(/\s+/g, ' ').trim() : '';
+    return text.length > max ? `${text.slice(0, max - 3).trimEnd()}...` : text;
+  } catch {
+    return ''; // A preview that follows a reference: there is nothing here to follow.
+  }
+}
+
 interface MarkerField {
   name: string;
   type?: { options?: { list?: unknown } };
 }
 
 /**
- * What a row is called when it has no words of its own. A marker for a section built into the
+ * What a row is called when it has no heading of its own. A marker for a section built into the
  * page ({ section: 'hero' }) stores only which one it is, so its name is that choice's title in
- * the schema. Empty for every other section.
+ * the schema. A section that keeps its words elsewhere (a message, a list of numbers) is called
+ * what its schema preview calls it. Empty for a section whose heading is simply not filled in.
  */
 export function markerName(value: unknown, schemaType: unknown): string {
   const chosen = (value as { section?: unknown } | null)?.section;
-  if (typeof chosen !== 'string' || !chosen) return '';
+  if (typeof chosen !== 'string' || !chosen) return previewName(value, schemaType);
   const fields = (schemaType as { fields?: MarkerField[] } | null | undefined)?.fields ?? [];
   const list = fields.find((f) => f.name === 'section')?.type?.options?.list;
   if (!Array.isArray(list)) return '';

@@ -265,7 +265,14 @@ For rules `allow` cannot say, keep them in a file of the site's own and wrap the
 `types: withSiteRules(studio.types(schemaTypes))`. **The site's rules go on last**: put inside `studio.types(...)` they are
 replaced. The site's input renders the shared `PageBuilderInput`
 (`src/sanity/interface/sectionPicker/PageBuilderInput.tsx`) with a `schemaType` whose `of` is narrowed. Keep the types already
-on the page in that `of`, or their rows cannot be drawn.
+on the page in that `of`, or their rows cannot be drawn. Copy the list options from `withSectionLists.ts` too:
+`disableActions` must not hold `'add'` or `'copy'`, or editors lose Copy and Paste.
+
+Copy on a section's "..." menu and Paste on the list's own "..." menu carry a section from one page to another. Paste goes by
+the schema, not by `allow`.
+
+A row is called by its heading. A block with no `heading`, `title` or `headline` field is called what its schema `preview`
+calls it.
 
 ### Starting points
 
