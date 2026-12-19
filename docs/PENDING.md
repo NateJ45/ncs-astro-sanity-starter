@@ -128,11 +128,7 @@ domain and their mail.
 
 ## Known gaps, deliberately open
 
-(PENDING 33, the E-Design switch, closed 2026-10-30 by card 208. PENDING 34, parity failing on the Event details calendar stamp, closed 2026-10-30 by card 211.)
-
-### 37. A reliable clock for "Publish automatically at" (opened 2026-12-19)
-
-GitHub runs `publish-due.yml` about every 8 hours instead of every half hour (card 246 has the numbers), so the Studio promises only "a few hours". To keep a real time, something outside GitHub has to start the job: a Cloudflare cron trigger on the site's own Worker calling GitHub's dispatch, for example. That needs a token stored on each Worker, so it is Nathan's decision.
+(PENDING 33, the E-Design switch, closed 2026-10-30 by card 208. PENDING 34, parity failing on the Event details calendar stamp, closed 2026-10-30 by card 211. PENDING 37, a reliable clock for "Publish automatically at", closed 2026-12-19 by card 247, which removed it.)
 
 ### 36. Card 242: left over from the site audits (opened 2026-12-19)
 
@@ -405,8 +401,7 @@ the status line and on Home, and Try again starting a run (needs `GITHUB_DEPLOY_
 
 Built and unit-tested (`studio-home.test.ts`, `studio-analytics.test.ts`), `astro check` and the build clean, and
 `/api/studio/visitors/` checked under `wrangler dev`: 403 without the site's Origin, 401 without a Sanity session. Not
-yet seen, signed in, in light and dark at 375 and 1280: the dated greeting and the "Need help?" line; Coming up with a
-real scheduled draft (and its empty sentence); the Fix-it list's rows and that each Edit opens the right field; Your
+yet seen, signed in, in light and dark at 375 and 1280: the dated greeting and the "Need help?" line; the Fix-it list's rows and that each Edit opens the right field; Your
 pages (every link opens, a new custom page appears); the Visitors card with real numbers once a site has the three
 Worker settings (OPERATIONS.md, "Visitor numbers"; compare the week's total with the Cloudflare dashboard, since the
 GraphQL field names were taken from the dashboard's own query and have not been run against a real token yet). first-baptist-auburn is that site; Nathan creates the

@@ -14,8 +14,8 @@ name: Sanity dataset backup
 #
 # ── THIS REPO IS A TEMPLATE ──────────────────────────────────────────────────
 # ncs-astro-sanity-starter ships no Sanity project of its own, so there is
-# nothing here worth backing up and the schedule is COMMENTED OUT (same stance
-# as publish-due.yml). It is committed anyway so a FORK inherits a working
+# nothing here worth backing up and the schedule is COMMENTED OUT.
+# It is committed anyway so a FORK inherits a working
 # backup on day one.
 #
 # To enable in a fork, per site:

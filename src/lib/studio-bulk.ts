@@ -11,8 +11,7 @@
 // Rules in plain words:
 // - Only rows on screen can stay ticked. Change the tab or the search and the ticks on rows that
 //   disappeared are dropped, so a button never acts on something the person cannot see.
-// - Publish applies to rows with a draft that is not waiting on its own schedule: Draft or
-//   Changes. A Scheduled row publishes itself at its time, and a Live row has nothing to publish.
+// - Publish applies to rows with a draft: Draft or Changes. A Live row has nothing to publish.
 // - Move to Trash applies to types listed in kit.config.ts trashTypes, the same list the
 //   kit's "Move to Trash" document action uses.
 // =============================================================================

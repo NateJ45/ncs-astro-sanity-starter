@@ -96,6 +96,7 @@ export const guides: Guide[] = [
   // ── Start here ─────────────────────────────────────────────────────────────
   {
     slug: 'start-here',
+    was: ['publish-later'],
     category: 'Start here',
     title: 'Start here: how this all works',
     icon: 'info',
@@ -131,7 +132,6 @@ export const guides: Guide[] = [
           ['`Live`', 'On the website, with nothing waiting.'],
           ['`Changes`', 'On the website, but your newest changes are not published yet.'],
           ['`Draft`', 'Never published. Visitors cannot see it.'],
-          ['`Scheduled`', 'A draft that publishes itself at the time you set.'],
         ],
       },
       { kind: 'h', text: 'If something is not right' },
@@ -151,6 +151,16 @@ export const guides: Guide[] = [
           {
             kind: 'p',
             text: `If the line says the update is taking longer than usual for more than an hour, ask ${SITE.contactName}. Your change is safe.`,
+          },
+        ],
+      },
+      {
+        kind: 'fold',
+        title: 'I want it to go up on a certain day',
+        body: [
+          {
+            kind: 'p',
+            text: 'Write it now and leave it as a draft. On the day, open it and press `Publish`. Only [a popup](guide:put-up-a-popup) can wait by itself: publish it with a date in `Show from`.',
           },
         ],
       },
@@ -201,7 +211,7 @@ export const guides: Guide[] = [
         kind: 'table',
         head: ['Open this', 'To do this'],
         rows: [
-          ['`Home`', 'See what needs you and what is coming up.'],
+          ['`Home`', 'See what needs you and what changed last.'],
           ['`Quick update`', 'Make a small change in a minute, on a phone too.'],
           ['`Content`', 'Find every page and list on the website.'],
           ['`Live preview`', 'Edit while you look at the real page.'],
@@ -259,10 +269,6 @@ export const guides: Guide[] = [
           [
             '`Needs you`',
             'Drafts you have not published, new messages, and things the Checkup found, most urgent first. The button on a row opens it at the right spot.',
-          ],
-          [
-            '`Coming up`',
-            'What will publish by itself, soonest first. See [Publish something later](guide:publish-later).',
           ],
           ['`Recent edits`', 'The last things anyone changed. Click one to open it again.'],
           [
@@ -523,7 +529,7 @@ export const guides: Guide[] = [
           },
         ],
       },
-      { kind: 'seealso', items: ['page-templates', 'add-a-section', 'publish-later'] },
+      { kind: 'seealso', items: ['page-templates', 'add-a-section', 'before-you-publish'] },
     ],
   },
   {
@@ -619,37 +625,6 @@ export const guides: Guide[] = [
     ],
   },
   {
-    slug: 'publish-later',
-    category: 'Pages and words',
-    title: 'Publish something later',
-    icon: 'clock',
-    lead: 'Get a page ready now and let it publish itself.',
-    diy: 'self',
-    checked: CHECKED,
-    body: [
-      {
-        kind: 'steps',
-        items: [
-          'Open the page and click its `Publishing` tab.',
-          'Under `Publish automatically at`, pick the day and time.',
-          'Leave it there. Do not press `Publish`, which would publish it now.',
-          'The pill at the top says `Scheduled`, and the page is listed under `Coming up` on Home.',
-        ],
-      },
-      {
-        kind: 'p',
-        text: 'It publishes within a few hours after the time you picked, now and then up to a day. If the time matters, publish it yourself. To call it off, empty the box before then.',
-      },
-      {
-        kind: 'callout',
-        tone: 'caution',
-        title: 'This works on drafts.',
-        text: 'If the page is already on the website, it stays as it is until the time comes, and then your new version takes over.',
-      },
-      { kind: 'seealso', items: ['add-a-page', 'take-it-down', 'website-status'] },
-    ],
-  },
-  {
     slug: 'take-it-down',
     category: 'Pages and words',
     title: 'Take something off the website',
@@ -717,7 +692,7 @@ export const guides: Guide[] = [
           },
         ],
       },
-      { kind: 'seealso', items: ['earlier-versions', 'publish-later'] },
+      { kind: 'seealso', items: ['earlier-versions', 'before-you-publish'] },
     ],
   },
   {
@@ -1805,7 +1780,6 @@ export const GUIDES_FOR_TYPE: Record<string, string[]> = {
     'edit-a-page',
     'add-a-section',
     'before-you-publish',
-    'publish-later',
     'writing-help',
     'share-a-preview',
     'rename-a-page',
@@ -1843,7 +1817,6 @@ export const GUIDE_FOR_FIELD: FieldGuideMap = {
     pageBuilder: { guide: 'add-a-section', section: 'Add one' },
     slug: { guide: 'rename-a-page', section: 'Change the address too' },
     look: { guide: 'section-looks', section: 'Change one' },
-    publishAt: { guide: 'publish-later' },
     hoursChanges: { guide: 'hours-and-address', section: 'A holiday or a closure' },
     password: {
       guide: 'make-a-page-private',

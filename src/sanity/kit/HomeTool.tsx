@@ -30,7 +30,7 @@
 //   3b. The site's own rail cards (card 202, kitConfig.homeRail), if any.
 //   4. Fix-it list (card 115, was Site health): the Checkup's findings by
 //      name, each with Edit, and "See the whole list".
-//   4b. Coming up (card 115): what will publish by itself, soonest first.
+//   4b. RSVPs (card 127): upcoming events with sign-ups, when the mail tools are on.
 //   5. Recent edits: the last few things changed, each with its type's art,
 //      unpublished ones tagged (HomeCards.tsx RecentRows, card 132).
 //   6. Visitors (card 115): Cloudflare Web Analytics through the Worker route
@@ -78,7 +78,6 @@ import {
   useTypeTitle,
 } from './shared';
 import {
-  ComingUp,
   DraftRowView,
   FixItList,
   PagesMap,
@@ -86,7 +85,6 @@ import {
   QuickTiles,
   Quiet,
   RecentRows,
-  useScheduledTypes,
   Visitors,
   type QuickTile,
   type RecentRow,
@@ -547,8 +545,6 @@ export function makeHomeTool(config: KitConfig) {
     const quickUpdate = linkTo({ tool: 'quick-update' });
     // One Checkup run, shared by the Fix-it list and a "Checkup clear" job (card 111).
     const checkup = useCheckup(config);
-    // Coming up shows only where some type has "Publish automatically at" (card 115).
-    const scheduledTypes = useScheduledTypes();
     const pages = config.pages ?? [];
     const tiles: QuickTile[] = [
       ...quick.map((a) => quickTile(a, linkTo(a.target))),
@@ -638,11 +634,7 @@ export function makeHomeTool(config: KitConfig) {
               <div className="ui-dash__wide">
                 <PickUp ignoreTypes={ignore} />
               </div>
-              {config.features.comingUp !== false && scheduledTypes.length > 0 && (
-                <ComingUp types={scheduledTypes}>
-                  {config.features.mail && <RsvpComingUp />}
-                </ComingUp>
-              )}
+              {config.features.mail && <RsvpComingUp />}
               {config.features.mail && config.features.newsletter !== false && (
                 <NewsletterCard helperName={config.helper.name} />
               )}

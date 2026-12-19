@@ -92,8 +92,8 @@ export interface QuickForm {
   /** The form's fields. Not needed by 'toggle', 'upload' and 'link' jobs. */
   fields?: QuickField[];
   /**
-   * Card 137: a job declared as data (create, edit, append, upload, toggle,
-   * schedule; src/lib/studio-quick-jobs.ts). Use this OR build.
+   * Card 137: a job declared as data (create, edit, append, upload, toggle;
+   * src/lib/studio-quick-jobs.ts). Use this OR build.
    */
   job?: QuickJob;
   /** The button at the bottom of the form ("Put it on the website"). */
@@ -454,13 +454,8 @@ export interface KitConfig {
      */
     report?: boolean;
     /**
-     * Home's "Coming up" card (card 115): drafts with a "Publish automatically
-     * at" time. Missing counts as on; it shows only when some type has publishAt.
-     */
-    comingUp?: boolean;
-    /**
-     * The email backbone (card 127): Home's Newsletter card and the RSVP rows in
-     * "Coming up". Needs ncsMailTools registered. Missing counts as off.
+     * The email backbone (card 127): Home's Newsletter card and the RSVPs
+     * card. Needs ncsMailTools registered. Missing counts as off.
      */
     mail?: boolean;
     /**

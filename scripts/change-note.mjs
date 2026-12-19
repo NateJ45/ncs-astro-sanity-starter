@@ -13,7 +13,7 @@
 // READ-ONLY against Sanity: a read token (SANITY_AUTH_TOKEN, the same one the
 // backup workflow uses) is enough. It writes nothing to the dataset, ever.
 //
-// DEPENDENCY-FREE on purpose, like publish-due.mjs: global fetch only, so the
+// DEPENDENCY-FREE on purpose: global fetch only, so the
 // job is checkout + setup-node + node, no `npm ci`. The one optional import is
 // src/sanity/urls.ts (for the "Live page" links), loaded with Node's type
 // stripping; if that ever fails the note simply has no live links.

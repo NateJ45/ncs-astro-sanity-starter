@@ -374,6 +374,7 @@ has no column" or "fbcm is not a column" describe the matrix as it was when they
 | 243  | A glossary in the Site Guide, with meanings on hover                                      | no          | yes      | no               | no            | n/a                 | no             | no         | no      |
 | 245  | One bad address or redirect can never stop a site updating                                | no          | yes      | no               | no            | n/a                 | no             | no         | no      |
 | 246  | Small Studio faults: menu links, honest timing, help panel, checks that agree             | no          | yes      | no               | no            | n/a                 | no             | no         | no      |
+| 247  | Scheduled publishing ("Publish automatically at") removed                                 | no          | yes      | no               | no            | n/a                 | no             | no         | no      |
 | 242  | The Site Guide as a wiki; guide videos removed; a test on button names in guides          | no          | yes      | no               | no            | n/a                 | no             | no         | no      |
 
 Rows 106 to 135 (2026-10-19) are recorded from the five-site rollout report. fbcm is not a column, so its rollout is on the card status lines only. A cell becomes `yes` only where the report names that card for that site. A broad round or a sync alone leaves the cell as it was, and the card says "synced, not individually verified". Rows 132 and 133 were missing from the matrix and are added here. PRs: fbcm #74 to #81, presacademy #107 to #116, reid-design-site #157 to #165, mas-monograms #117 to #126, stonesteps-50k #131 to #140 (#136 is its design-language PR).
@@ -1438,6 +1439,8 @@ complete feature on its own.
 only, it has no page navigator) / everything else pending rollout.
 
 ## Card 20: publishAt scheduled publishing, free tier (2026-08-28)
+
+**Retired by card 247 (2026-12-19). Do not install it.**
 
 **Canonical:** `src/sanity/schemaTypes/_publishAt.ts`, `scripts/publish-due.mjs`,
 `.github/workflows/publish-due.yml`
@@ -9004,6 +9007,8 @@ fbcm: SanityImage half to adopt; JSON-LD half n/a. Crestview has no site repo, s
 
 ## Card 114: publish-due.mjs takes the production write gate (2026-10-18)
 
+**Card 247 removed `publish-due.mjs`. The write gate itself stays.**
+
 **Origin:** stonesteps-50k, 2026-10-13 (its card 86 rollout, PR #117). Its `scripts/publish-due.mjs` gained the
 second factor before the starter's did, so sync-check reported the site copy AHEAD of the starter. Ported back here.
 
@@ -13875,15 +13880,77 @@ parts, so a check that reads `path[0]` misses it.
 
 **Applied (card 241):** starter. fbc-auburn is the origin and keeps its own copy for now.
 
+## Card 247: Scheduled publishing is removed (2026-12-19)
+
+**What it is.** "Publish automatically at" (card 20) is gone from the Studio, the guides and the workflows. GitHub ran its
+job about every 8 hours, not every half hour (card 246), so the time an editor picked meant little. No document on any of
+the seven sites had a time set, drafts included, so there is nothing to move and no data script to run.
+
+**What an editor sees.** No `Publishing` tab, no `Scheduled` pill or tab, no `Coming up` card on Home. The guide "Publish
+something later" is gone; its links open "Start here", which says: leave it as a draft and press Publish on the day.
+
+**What stays**
+
+- `Show from` and the end date on notices, banners and popups, and every event date. The website reads those; nothing
+  publishes.
+- The `SANITY_API_WRITE_TOKEN` secret. The weekly link check and "put it back the way it was" both use it.
+- `scripts/lib/restore-doc.mjs` still drops an old `publishAt` from a backup, since old backups can hold one.
+- `scripts/lib/write-gate.mjs`, for a site's own scripts.
+- `scheduledDrafts: { enabled: false }` in `sanity.config.ts`, so Sanity's paid Schedule Publish button never shows.
+- The `Coming up` and `Past` tabs on an events list.
+
+**The guard.** `src/lib/no-scheduled-publishing.test.ts` fails when the field, its guide or its label comes back anywhere in
+`src/sanity`, when the job comes back, or when Sanity's own scheduling is switched on.
+
+**Shared parts that changed shape** (a site's own code may use them)
+
+- `studio-home.ts`: `comingUp()`, `whenWords()`, `ScheduledDoc` and `ComingRow` are gone. `HomeCards.tsx`: `ComingUp`,
+  `ComingUpRows`, `useScheduledTypes` and `fullDate` are gone.
+- `studio-status.ts`: no `scheduled` state, `scheduledLabel()` or `publishAt` input. `StatusPill` takes no `scheduledAt`.
+- `studioInterface.config.ts`: `publishAtField` is not an option any more. `'coming'` in `home.cards` draws nothing.
+- `kit.config.ts`: no `features.comingUp` and no Quick update job of kind `schedule`.
+- The old kit Home shows upcoming sign-ups in a card of their own, `RSVPs`. They used to sit inside `Coming up`.
+
+**Install in a site.** Run `node tools/studio-interface/copy.mjs <site> --apply`. It copies the shared files, deletes
+`_publishAt.ts`, `publish-due.mjs` and `publish-due.yml`, and prints each line of the site's own that still names scheduled
+publishing. Take those out, run `npm run typegen`, then the build and the tests.
+
+In every site that had it:
+
+- **Schema:** delete the `_publishAt` import, `PUBLISH_AT_GROUP` from `groups`, and `publishAtField()` from `fields`. If that
+  leaves a type with no groups, delete `groups` too, so no empty tab is left.
+- **`scripts/lib/write-gate.test.mjs`:** take `publish-due.mjs` out of `GATED`. An empty list is fine.
+- **`sanity.config.ts`:** keep `scheduledDrafts: { enabled: false }` on one line, and reword the comment above it, which
+  points at the old field.
+- **Guides:** delete the guide and its entries in "See also", `GUIDES_FOR_TYPE` and `GUIDE_FOR_FIELD`; the `Scheduled` row
+  where pills are explained; the `Coming up` row where Home is. Put the old slug in `was` on the guide that replaces it.
+- **Docs:** `OPERATIONS.md`, `README.md`, `docs/CLIENT-OFFER.md`, `docs/PENDING.md`, `docs/agent/**` and `.claude/rules/**`.
+  Find them with `git grep -nE "publishAt|publish-due|Publish automatically"`. Leave the changelog's history alone.
+- **Comments only:** `change-note.yml`, `link-health.yml` and `sanity-backup.yml` mention the old workflow.
+
+What each site has of its own, read from its `main` on 2026-12-19:
+
+| Site                     | Delete or change                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| fbcm                     | Schema: `page.ts`, `_pageSingleton.ts`. `kit.config.ts`: `comingUp: false` with its comment, and the sentence at the top of the file. Guides: `publish-later` in `guides/pages/pages.ts`, two entries in `guides/content.ts`. The `docs/PENDING.md` item waiting for the write secret                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| first-baptist-auburn     | Schema: `page.ts`, `_pageSingleton.ts`, `journalEntry.ts`, `sermons.ts`, `announcement.ts`, `downloads.ts`, `popup.ts`. Guides: `schedule-publish` in `guides/care.ts`, its entry in `guides/content.ts`. The `home-coming-up` stop in `studio-tours.ts`. Its own copies: `editor/layout.ts`, `editor/EditorLayout.tsx`, `editor/FocusBar.tsx`, `ui/status.tsx`, `home/AuburnHome.tsx` (the `Coming up` card), `collections/CollectionsBench.tsx`, and `studio-collections`, `studio-needs`, `studio-status`, `studio-bulk` with their tests. Calendar: the `publishItems()` half of `studio-calendar.ts` (it imports `comingUp`) and the query and `useScheduledTypes` in `CalendarTool.tsx`. Sunday board: `publishAt` and `scheduled` in `sunday-board.ts`, its test and `SundayTool.tsx`. Keep `comingUp()` in `newsletter-content.ts`: that one is events |
+| presacademy              | `package.json`: the `publish-due` script. Schema: `aboutPage`, `accessibilityPage`, `announcement`, `contactPage`, `course`, `event`, `faqPage`, `homePage`, `page`, `privacyPage`, `schoolPages` (on `announcement` and `event` it is the only group). `studioInterface.config.ts`: `publishAt` in four `status` lists. `components/SetupWizard.tsx`: the line telling them to set "Publish automatically at" (use the notice's start date). Guide `schedule-a-publish` in `guides/studioGuides.ts` and the links to it. `Coming up` on its own Home stays, with events, notices and terms: take the `scheduled` part out of `studio-term.ts`, its test and `AcademyHome.tsx`, and cut "and anything set to publish by itself" from the `home-coming-up` stop in `studio-tours.ts`                                                                            |
+| reid-design-site         | Schema: `project.ts`, the import, the field built at the foot of the form, the comment above `fieldsets`, and the last clause of the `publishedAt` help text ("to publish the story later, use..."). Keep the `publishing` fieldset: `publishedAt` is in it                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| stonesteps-50k           | Schema: `page.ts`, `_pageSingleton.ts`, `libraryDocument.ts`. `studioInterface.config.ts`: `'coming'` in `home.cards`; both `publishAtField` lines (the notice's points at `startDate`, and the date itself stays); `publishAt` in the document's `status` list. Guide: the fold "Publish a page later, by itself" in `guides/content.ts`, and the `publishAt` entry near the end. One line in `GATED`; the others stay                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| erin-schmerr-photography | Schema: `page.ts`, `_pageSingleton.ts`, `libraryDocument.ts`. `studioInterface.config.ts`: `'coming'` in `home.cards`. The anchor list in the comment at the top of `studio-tours.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| mas-monograms            | Never had the field. The copy is enough. `Coming up` on its own Home is about notices and seasons, and stays                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+
+**Applied (card 247):** starter.
+
 ## Card 246: Small Studio faults found while the sites wrote their guides (2026-12-19)
 
 **What it is.** Small things the site sessions found in the shared Studio. Install: copy the files
-(`node tools/studio-interface/copy.mjs <site> --apply`), then the two steps below.
+(`node tools/studio-interface/copy.mjs <site> --apply`), then the step below.
 
 1. **"Publish automatically at" promised half an hour.** GitHub skips most runs of a frequent schedule. Over the last 100
    runs on each of five sites the usual gap was about 8 hours, 1 in 10 was over 15, and the longest was 26. The field, its
-   guide, Home's "Coming up" and the status line now say "within a few hours, now and then up to a day". A reliable clock
-   needs something outside GitHub; that is a decision for later (`docs/PENDING.md` 37).
+   guide, Home's "Coming up" and the status line were changed to say "a few hours". **Card 247 then removed the whole
+   thing,** so there are no words to take from this point.
 2. **"Add to menu" did not know a link somebody typed.** `/about/` in the menu now counts as the About page, and "Remove
    from menu" takes it out.
 3. **The "Ready to publish" list ignored `altExemptFields`,** so it asked for a description the Checkup did not want. Both
@@ -13900,8 +13967,6 @@ parts, so a check that reads `path[0]` misses it.
 
 **Install in a site, after the copy**
 
-- If the site has its own copy of the half-hour promise (a guide, `schemaTypes/_publishAt.ts`, the comment in
-  `publish-due.yml`), take the new wording: `grep -rn "half hour\|half an hour" src .github`.
 - Take `'Your pages'` out of `src/sanity/guides/outside.ts` if it was put there to get past the test.
 
 **Applied (card 246):** starter.

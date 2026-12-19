@@ -4,8 +4,8 @@
 // =============================================================================
 // For the scripts that build their own Sanity client instead of importing
 // scripts/lib/sanity-lib.mjs (which carries the same guard; PORTS.md card 86),
-// above all scripts/publish-due.mjs, which must stay dependency-free because
-// its workflow runs without `npm ci`. This module imports node builtins only.
+// such as one that must stay dependency-free because its workflow runs without
+// `npm ci`. This module imports node builtins only.
 // From stonesteps-50k (2026-10-13), adopted in the starter by PORTS.md card 114.
 //
 // THE RULE. A script that can write to Sanity writes only when the run carries
@@ -28,8 +28,7 @@
 // is refused outright: if `.env` could hold it, it would be set once and the
 // guard would be open for good. Import this module BEFORE `dotenv/config`.
 //
-// THE CI ALLOWANCE. An unattended scheduled job (publish-due.yml runs
-// `publish-due.mjs --apply`) cannot have a person present, and its workflow
+// THE CI ALLOWANCE. An unattended scheduled job cannot have a person present, and its workflow
 // file is reviewed code holding the token as a repo secret. So a script that
 // opts in with `ci: true` may write in GitHub Actions without the variable, and
 // `ciBare: true` keeps a bare run writing there too (for a site whose workflow

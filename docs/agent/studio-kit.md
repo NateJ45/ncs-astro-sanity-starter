@@ -12,7 +12,7 @@ document, and a warmer Home (greeting and site name, quick actions, "Pick up whe
 history, administrators only): a failed deploy said plainly with "Try again", a weekly checklist with hand ticks,
 a phone-sized Quick update tool, empty lists that explain themselves, and `scripts/restore-doc.mjs` for "put it back
 the way it was on Tuesday". Round four (2026-10-18, PORTS.md card 115) brought Home up to the WordPress staff
-dashboard: a dated greeting, "Coming up" (what publishes by itself), a Fix-it list by name with Edit buttons, real
+dashboard: a dated greeting, a Fix-it list by name with Edit buttons, real
 visitor numbers from Cloudflare Web Analytics and a "Your pages" map.
 Card 137 (2026-10-19) made the Studio teach itself: spotlight tours anchored to real Studio UI, a welcome and a
 dated "What's new", Quick update jobs written as data, and a script that photographs the local Studio. Card 242
@@ -41,7 +41,7 @@ are commented in that site's `src/sanity/kit.config.ts`.
 | Build time              | `src/pages/build-info.json.ts`                                                                                                                       | Prerendered `{ builtAt, commit }` for Home's "Is it live?"; the commit comes from a Vite define in `astro.config.mjs`                                     |
 | Desk: Trash, staff, ids | `src/sanity/structure.ts`                                                                                                                            | Trash list (id `trash`), `staffDesk()` filter (in `kit/shared.tsx`), singleton items carry their document id as their id                                  |
 | Deploy status (111)     | `src/pages/api/studio/deploy-status.ts`, `src/lib/deploy-status.ts`, `src/lib/studio-auth.ts`                                                        | GET the newest deploy run's outcome; POST "Try again" (same origin + Sanity session); tests in `deploy-status.test.ts`                                    |
-| Home cards (115)        | `src/sanity/kit/HomeCards.tsx`, `src/lib/studio-home.ts`                                                                                             | Coming up, Fix-it list, Visitors, Your pages, and the Panel frame; pure parts tested in `studio-home.test.ts`                                             |
+| Home cards (115)        | `src/sanity/kit/HomeCards.tsx`, `src/lib/studio-home.ts`                                                                                             | Fix-it list, Visitors, Your pages, and the Panel frame; pure parts tested in `studio-home.test.ts`                                                        |
 | Google (136)            | `src/lib/google-auth.ts`, `src/lib/studio-google.ts`, `src/pages/api/studio/search.ts`                                                               | GA4 as the Visitors source and the Search Console card, through studio-status (`SITE_DATA`)                                                               |
 | Home banner (118)       | `src/sanity/kit/HomeBanner.tsx`, `src/lib/studio-banner.ts`                                                                                          | The navy welcome at the top of Home; `kitConfig.homeBanner`; pure parts tested in `studio-banner.test.ts`                                                 |
 | Banner style (135)      | `src/lib/studio-banner-style.ts`, `src/sanity/kit/harness/bannerLooks.ts`                                                                            | `kitConfig.homeBanner.style`: the banner's look as data, and the only hooks a site may select; tested in `studio-banner-style.test.ts`                    |
@@ -103,10 +103,6 @@ person or a document type; everything site-specific comes in through `kitConfig`
   most six rows, the urgent ones first), and **See the whole list** for the Checkup. It reuses the Checkup's own run
   (`useCheckup`): the generic rules now return `items` (`{ name, target }` per document, built by `itemsOf()`) and a
   short `itemLabel`. A site rule without `items` still shows, as one row from its label. "For information" never shows.
-- **Coming up** (card 115): drafts with a `publishAt` ("Publish automatically at", card 111), soonest first, the time in
-  plain words ("Tomorrow at 9:00 AM"; a passed time reads "Soon", since the job runs every few hours), each with
-  Open (`comingUp()` and `whenWords()`). It appears only when some document type in the schema has a `publishAt`
-  field, and `features.comingUp: false` hides it. Empty: one sentence on how to schedule a page.
 - **Recent edits**: the last eight things changed, unpublished ones flagged.
 - **Visitors** (card 115): the last seven days' visits against the seven before, a four-week daily bar chart in plain
   SVG (the last week at full strength, a `<title>` per bar), the five most-read pages and how people found the site
@@ -355,18 +351,18 @@ export const WHATS_NEW: WhatsNewEntry[] = [{ date: '2026-10-19', title, items: s
 
 **Anchors** (`anchorSelectors()`):
 
-| Anchor                                                        | Lights up                                                                                                                                                                                                                                                                     |
-| ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| a kit hook                                                    | `home-banner`, `home-quick-actions`, `home-pick-up`, `home-this-week`, `home-is-it-live`, `home-fix-it`, `home-coming-up`, `home-recent`, `home-ask`, `home-visitors`, `home-pages`, `home-help`, `quick-list`, `guide-index`, `navbar-status` (each a `data-tour` attribute) |
-| `quick-submit`, `quick-pick`, `quick-field-<name>`            | an open Quick update form's button, its pick list, one of its fields                                                                                                                                                                                                          |
-| `newsletter-send-everyone`                                    | the newsletter's "Yes, send it to everyone" (card 127)                                                                                                                                                                                                                        |
-| `field:<path>`                                                | a field in the open document (`field:raceDate`; Sanity's `data-testid="field-<path>"`)                                                                                                                                                                                        |
-| `quick:<form id>`                                             | one Quick update tile (`data-quick`; `quick:post-photo` for Post a photo)                                                                                                                                                                                                     |
-| `tool:<name>`                                                 | a tool tab in the top bar (`tool:structure`, `tool:quick-update`)                                                                                                                                                                                                             |
-| `tools`, `search`, `account`                                  | the tool row, the search box, the avatar menu                                                                                                                                                                                                                                 |
-| `publish`, `document-actions`, `document-menu`                | the Publish button, the bar at the foot of an open document, the "..." beside Publish                                                                                                                                                                                         |
-| `document-form`, `pane:list`, `pane:document`, `new-document` | the open form, the first list pane, the document pane, the "+" on a list                                                                                                                                                                                                      |
-| `css:<selector>`                                              | anything else                                                                                                                                                                                                                                                                 |
+| Anchor                                                        | Lights up                                                                                                                                                                                                                                                   |
+| ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| a kit hook                                                    | `home-banner`, `home-quick-actions`, `home-pick-up`, `home-this-week`, `home-is-it-live`, `home-fix-it`, `home-recent`, `home-ask`, `home-visitors`, `home-pages`, `home-help`, `quick-list`, `guide-index`, `navbar-status` (each a `data-tour` attribute) |
+| `quick-submit`, `quick-pick`, `quick-field-<name>`            | an open Quick update form's button, its pick list, one of its fields                                                                                                                                                                                        |
+| `newsletter-send-everyone`                                    | the newsletter's "Yes, send it to everyone" (card 127)                                                                                                                                                                                                      |
+| `field:<path>`                                                | a field in the open document (`field:raceDate`; Sanity's `data-testid="field-<path>"`)                                                                                                                                                                      |
+| `quick:<form id>`                                             | one Quick update tile (`data-quick`; `quick:post-photo` for Post a photo)                                                                                                                                                                                   |
+| `tool:<name>`                                                 | a tool tab in the top bar (`tool:structure`, `tool:quick-update`)                                                                                                                                                                                           |
+| `tools`, `search`, `account`                                  | the tool row, the search box, the avatar menu                                                                                                                                                                                                               |
+| `publish`, `document-actions`, `document-menu`                | the Publish button, the bar at the foot of an open document, the "..." beside Publish                                                                                                                                                                       |
+| `document-form`, `pane:list`, `pane:document`, `new-document` | the open form, the first list pane, the document pane, the "+" on a list                                                                                                                                                                                    |
+| `css:<selector>`                                              | anything else                                                                                                                                                                                                                                               |
 
 Sanity's own names are lists of selectors tried in order (`SANITY_ANCHORS`), because Sanity renames test ids between
 majors. When one stops matching, fix it there and here; the tour still runs (centred) meanwhile. A stop on a document
@@ -419,9 +415,6 @@ quickUpdate: [
   // when: any form shows only in its season ('MM-DD' every year, may wrap the new year; 'YYYY-MM-DD' once)
   { id: 'race-week', title: 'Race week notice', when: { from: '10-18', to: '10-26' }, job: { kind: 'create', type: 'notice' },
     fields: [{ name: 'title', title: 'Headline', kind: 'string', required: true }] },
-  // schedule: a new document saved as a DRAFT with its publish time (the kit asks "When should it go up?")
-  { id: 'later', title: 'Post something for later', job: { kind: 'schedule', type: 'notice', at: 'publishAt', slugFrom: 'title' },
-    fields: [{ name: 'title', title: 'Headline', kind: 'string', required: true }] },
 ],
 ```
 
@@ -434,8 +427,7 @@ words beside it), `select` (`options: [{ title, value }]`), `file`, `image` (`ac
 (dot-separated, default its `name`), `as: 'blocks' | 'slug'`, `required`, `max`, `description`, `initial(now)`.
 An `edit` names `doc` (a singleton) or `pick` (`{ type, filter?, order?, titleField?, label? }`: published documents of the type, up to 60). A `link` job draws a tile that goes to `target` (any StudioTarget) with no form. `when` hides a form outside its season.
 Edit, append, upload and toggle write to the published document AND its draft when one is open (so the two never
-drift), creating the published document if it is missing; an emptied box in an edit clears that field. Schedule needs
-the type to have the `publishAt` field (`publishAtField()`) and the publish-due workflow; Home's "Coming up" lists it.
+drift), creating the published document if it is missing; an emptied box in an edit clears that field.
 Like card 111, a job skips the Studio's validation: put every required field of the type in `fields` or `defaults`.
 
 ## Pictures from the local Studio (card 137)
@@ -937,7 +929,7 @@ piece with made-up data in light or dark (`&scheme=dark`), since the real screen
 
 **Empty Trash (card 146).** `trashListItem()` (`kit/trash.tsx`) is the desk's Trash item: the list when something is in it, `EmptyTrashPane` (the kit's `EmptyState`) when not. Keep the id `trash`. Bench: `part=trash`.
 
-**Home as a dashboard (card 145).** The status rail runs the full height at the right, from the top of the page, so "Is it live?" is on screen with the greeting. `HomeTool.tsx` lays Home out as `.ui-dash` (`kit/ui/css.ts`): the banner and the ways in at the top left, a main column (Pick up, Coming up, Newsletter, Recent edits, Visitors, Your pages) and a status rail (Is it live, Checkup, This week, Ask). The layout follows the pane's width with container queries: 960px and up puts the rail at the right (sticky), 1500px and up lays the main cards two across, and anything narrower is one column with the status first. A new Home card goes in the main column, or in the rail only if it is a status.
+**Home as a dashboard (card 145).** The status rail runs the full height at the right, from the top of the page, so "Is it live?" is on screen with the greeting. `HomeTool.tsx` lays Home out as `.ui-dash` (`kit/ui/css.ts`): the banner and the ways in at the top left, a main column (Pick up, RSVPs, Newsletter, Recent edits, Visitors, Your pages) and a status rail (Is it live, Checkup, This week, Ask). The layout follows the pane's width with container queries: 960px and up puts the rail at the right (sticky), 1500px and up lays the main cards two across, and anything narrower is one column with the status first. A new Home card goes in the main column, or in the rail only if it is a status.
 
 **Checkup in columns (card 147).** `CheckupView` shows a `LevelSummary` strip (counts per level) and the levels as columns (`.ui-checkup`, `auto-fill` from 340px), so a wide pane is used and a phone gets one column. Bench: `part=checkup`.
 
@@ -952,8 +944,8 @@ piece with made-up data in light or dark (`&scheme=dark`), since the real screen
 
 | Piece       | What it is                                                                                                                                                  | Where it is used                                  |
 | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
-| `DateBlock` | the month in small caps over the day in the display font, inside a stone outline                                                                            | Home's Coming up and RSVP rows                    |
-| `ArtRow(s)` | a list row: the type's art on a small stone (or a `lead`), title, muted line, tag, action                                                                   | Recent edits, Pick up, Coming up, the newsletter  |
+| `DateBlock` | the month in small caps over the day in the display font, inside a stone outline                                                                            | Home's RSVP rows                                  |
+| `ArtRow(s)` | a list row: the type's art on a small stone (or a `lead`), title, muted line, tag, action                                                                   | Recent edits, Pick up, RSVPs, the newsletter      |
 | `Figure`    | a headline number in the display font with its words                                                                                                        | Visitors, newsletter subscribers, CollectionIntro |
 | `MarkBars`  | bars in the calm mark colours, each with its number in words                                                                                                | Visitors                                          |
 | `StepTrail` | named steps across: laid, ringed, waiting (`LiveSteps` with one column per word)                                                                            | Post a photo, the tour                            |
@@ -1062,7 +1054,7 @@ and staff view place `messages`. PORTS.md card 117 has the full file list.
   normal list.
 - **Mail** (`src/sanity/mail/`, `ncsMailTools()` before the kit, card 127): "Send a test to me" and "Send to
   everyone" on the `newsletter` type (`/api/studio/newsletter/`, batches until done, never twice), the **RSVPs** tool
-  (`/api/studio/rsvps/`, counts, replies, CSV), Home's Newsletter card and RSVP rows in Coming up
+  (`/api/studio/rsvps/`, counts, replies, CSV), Home's Newsletter and RSVPs cards
   (`features.mail`; `features.newsletter: false` drops the Newsletter card alone, card 163; `OWN_NEWSLETTER = false` in `src/sanity/ownNewsletter.ts` drops every newsletter screen at once, card 187: the card, the Quick update jobs, Content > Newsletter, the "+" menu and the Site Guide page, for a list kept
   elsewhere), and one RSVP line on top of Messages. Same auth order as Messages. The tested halves are
   `src/lib/mail-*.ts`; setup is OPERATIONS.md "Email".
@@ -1146,7 +1138,6 @@ Copy the PORTABLE files listed above, write the site's `kit.config.ts` (start fr
 `structure.ts` changes (explicit singleton ids, `staffDesk` wrapper, Trash item, `media.*` filter) and the
 `astro.config.mjs` define, add `ncsStudioKit(kitConfig)` last in plugins, run `npm run typegen` (the `trashedItem` type
 is new), then open `/studio` and check Home opens first. PORTS.md card 106 has the full list; card 111 adds the deploy
-route's Worker settings, the two workflow changes (`deploy.yml` tells someone; `publish-due.yml` rebuilds after a
-publish), `"studioWeek"` in the publish webhook's filter, and `WEEK_TYPE` in `structure.ts`'s default-list hidden set
+route's Worker settings, the `deploy.yml` change (it tells someone), `"studioWeek"` in the publish webhook's filter, and `WEEK_TYPE` in `structure.ts`'s default-list hidden set
 (else the safety net lists "Weekly checklist" in the desk). Card 175 adds `studioStaff` the same way: `STAFF_TYPE` in
 that hidden set, `"studioStaff"` in the webhook filter, then `npm run typegen`.

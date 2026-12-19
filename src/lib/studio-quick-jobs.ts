@@ -11,8 +11,6 @@
 //   append    add an item to a list on one document (a notice to the notices)
 //   upload    put a file or a picture into one field
 //   toggle    switch one true/false field (the banner on or off)
-//   schedule  a new document saved as a DRAFT with "publish at" set, so the
-//             publish-due workflow (card 111) puts it up at that time
 //   link      a tile that opens another tool, a document or a list (the
 //             newsletter, Messages, RSVPs), so the job keeps that tool's own
 //             safeguards (the newsletter's test send first)
@@ -118,14 +116,6 @@ export type QuickJob =
       /** "The banner is showing" / "The banner is hidden". */
       onLabel?: string;
       offLabel?: string;
-    }
-  | {
-      kind: 'schedule';
-      type: string;
-      /** The "publish automatically at" field. Default 'publishAt'. */
-      at?: string;
-      defaults?: Record<string, unknown>;
-      slugFrom?: string;
     };
 
 /** A form's season: shown only between these days. 'MM-DD' repeats every year (and may wrap the new year); 'YYYY-MM-DD' is one-off. */
@@ -280,9 +270,9 @@ export function answers(
   return out;
 }
 
-/** A whole new document (create, schedule) from the answers. No _id: the tool adds it. */
+/** A whole new document (create) from the answers. No _id: the tool adds it. */
 export function jobDocument(
-  job: Extract<QuickJob, { kind: 'create' | 'schedule' }>,
+  job: Extract<QuickJob, { kind: 'create' }>,
   fields: JobField[],
   values: Record<string, string>,
   assets: Record<string, string> = {},
@@ -320,7 +310,7 @@ export function jobItem(
 
 /** The document a job opens in "Open it in the full editor". */
 export function jobTarget(job: QuickJob, createdId?: string): { doc: string; type: string } | null {
-  if (job.kind === 'create' || job.kind === 'schedule') {
+  if (job.kind === 'create') {
     return createdId ? { doc: createdId, type: job.type } : null;
   }
   if (job.kind === 'link') return null;
@@ -334,31 +324,20 @@ export function jobTarget(job: QuickJob, createdId?: string): { doc: string; typ
 export function jobProblems(id: string, job: QuickJob, fields: JobField[]): string[] {
   const out: string[] = [];
   const names = new Set(fields.map((f) => f.name));
-  if ((job.kind === 'create' || job.kind === 'schedule') && !job.type)
-    out.push(`${id}: needs "type".`);
+  if (job.kind === 'create' && !job.type) out.push(`${id}: needs "type".`);
   if (job.kind === 'edit' && !job.doc && !job.pick?.type) out.push(`${id}: needs "doc" or "pick".`);
   if ((job.kind === 'append' || job.kind === 'upload' || job.kind === 'toggle') && !job.doc) {
     out.push(`${id}: needs "doc".`);
   }
   if (job.kind === 'link' && !job.target) out.push(`${id}: needs "target".`);
-  if (
-    (job.kind === 'create' || job.kind === 'schedule') &&
-    job.slugFrom &&
-    !names.has(job.slugFrom)
-  ) {
+  if (job.kind === 'create' && job.slugFrom && !names.has(job.slugFrom)) {
     out.push(`${id}: slugFrom "${job.slugFrom}" is not one of its fields.`);
   }
   if (job.kind === 'append' && !job.array) out.push(`${id}: needs "array".`);
   if ((job.kind === 'toggle' || job.kind === 'upload') && !job.field)
     out.push(`${id}: needs "field".`);
-  if (['create', 'edit', 'append', 'schedule'].includes(job.kind) && !fields.length) {
+  if (['create', 'edit', 'append'].includes(job.kind) && !fields.length) {
     out.push(`${id}: needs at least one field.`);
-  }
-  if (
-    job.kind === 'schedule' &&
-    fields.some((f) => (f.path ?? f.name) === (job.at ?? 'publishAt'))
-  ) {
-    out.push(`${id}: the publish time is asked for by the kit; leave it out of the fields.`);
   }
   return out;
 }

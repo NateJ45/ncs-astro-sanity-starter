@@ -520,7 +520,6 @@ export type LibraryDocument = {
   };
   note?: string;
   expires?: string;
-  publishAt?: string;
 };
 
 export type Popup = {
@@ -3031,7 +3030,6 @@ export type Page = {
     _type: 'image';
   };
   hideFromSearch?: boolean;
-  publishAt?: string;
 };
 
 export type JournalCategoryReference = {

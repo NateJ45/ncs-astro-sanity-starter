@@ -13,7 +13,6 @@
 //   checklist   the site's setup steps, when it lists any
 //   needs       Checkup findings, new messages, unpublished changes, things out of date
 //               and sign-ups, merged by mergeNeeds() (src/lib/studio-needs.ts, tested)
-//   coming      changes set to publish by themselves
 //   recent      the last five documents changed (shell/shellData.ts)
 //   visitors    visits this week and Google clicks, one slim row
 //   week, newsletter, pages, rail   the kit's own cards (KitCards.tsx)
@@ -45,7 +44,6 @@ import { LaunchIcon } from '@sanity/icons/Launch';
 import { EditIcon } from '@sanity/icons/Edit';
 import { WarningOutlineIcon } from '@sanity/icons/WarningOutline';
 import type { KitConfig } from '../../kit/types';
-import { useScheduledTypes } from '../../kit/HomeCards';
 import { homeSettings, ui, type HomeAction, type HomeCard } from '../../../lib/studio-interface';
 import { getDeskModel } from '../../../lib/studio-desk-nav';
 import { contentPlaces } from '../../../lib/studio-places';
@@ -68,7 +66,7 @@ import {
   timeAgo,
   type StudioTarget,
 } from '../../../lib/studio-kit';
-import { comingUp, fixItList, publicLine, todayLine } from '../../../lib/studio-home';
+import { fixItList, publicLine, todayLine } from '../../../lib/studio-home';
 import {
   launchItems,
   launchProgress,
@@ -159,10 +157,6 @@ function Card({
       {children}
     </section>
   );
-}
-
-function Calm({ children }: { children: ReactNode }) {
-  return <p className="ahm-calm">{children}</p>;
 }
 
 /** A link inside the Studio (the router does the work; Ctrl-click opens a tab). */
@@ -688,7 +682,7 @@ function QuickActions({ config }: { config: KitConfig }) {
 }
 
 // -----------------------------------------------------------------------------
-// The drafts read: Needs you (unpublished changes) and Coming up (scheduled) share it
+// The drafts read: Needs you shows the changes nobody has published yet
 // -----------------------------------------------------------------------------
 
 interface DraftDoc {
@@ -697,12 +691,11 @@ interface DraftDoc {
   name: string | null;
   updatedAt: string;
   published: boolean;
-  publishAt: string | null;
 }
 
 const draftsQuery =
   () => `*[_id in path("drafts.**") && ${contentDocs()}] | order(_updatedAt desc)[0...60]{
-  "id": _id, "type": _type, "updatedAt": _updatedAt, publishAt,
+  "id": _id, "type": _type, "updatedAt": _updatedAt,
   "name": ${nameOf()},
   "published": count(*[_id == string::split(^._id, "drafts.")[1]]) > 0
 }`;
@@ -845,7 +838,6 @@ function NeedsCard({
         name: draftName(d, typeTitle),
         updatedAt: d.updatedAt,
         published: d.published,
-        publishAt: d.publishAt,
       };
     });
   }, [drafts, schema]);
@@ -930,70 +922,8 @@ function NeedsCard({
 }
 
 // -----------------------------------------------------------------------------
-// Coming up and Recent edits: compact lists
+// Recent edits: a compact list
 // -----------------------------------------------------------------------------
-
-function DateChip({ iso }: { iso: string }) {
-  const d = new Date(iso);
-  return (
-    <span className="ahm-date" aria-hidden>
-      <span className="ahm-date__mon">{d.toLocaleDateString('en-US', { month: 'short' })}</span>
-      <span className="ahm-date__day">{d.getDate()}</span>
-    </span>
-  );
-}
-
-function ComingCard({ drafts }: { drafts: QueueState<DraftDoc[]> }) {
-  const schema = useSchema();
-  const rows = useMemo(
-    () =>
-      drafts.kind === 'ok'
-        ? comingUp(
-            drafts.data.map((d) => ({
-              _id: d.id,
-              _type: d.type,
-              publishAt: d.publishAt,
-              name: d.name,
-            })),
-            new Date(),
-          )
-            .filter((r) => Date.parse(r.publishAt) > Date.now() - 3_600_000)
-            .slice(0, 4)
-        : [],
-    [drafts],
-  );
-  const title = (t: string) => schema.get(t)?.title ?? 'Document';
-  return (
-    <Card title="Coming up" tour="home-coming-up" className="ahm-coming">
-      {drafts.kind === 'loading' ? (
-        <Skeleton lines={2} rows label="Loading what is coming up" />
-      ) : drafts.kind === 'failed' ? (
-        <Calm>The list could not load just now.</Calm>
-      ) : rows.length === 0 ? (
-        <EmptyState icon="publishing" title="Nothing scheduled">
-          Fill in &quot;Publish automatically at&quot; on a draft and it shows here.
-        </EmptyState>
-      ) : (
-        <ul className="ahm-list asu-fade" aria-label="Publishing by itself, soonest first">
-          {rows.map((r) => (
-            <li key={r.id} className="ahm-row">
-              <DateChip iso={r.publishAt} />
-              <span className="ahm-row__words">
-                <Go target={{ doc: r.id, type: r.type }} className="ahm-row__title ahm-row__hit">
-                  {r.name || title(r.type)}
-                </Go>
-                <span className="ahm-row__meta">
-                  {r.when}, {title(r.type)}
-                </span>
-              </span>
-              <StatusPill state="scheduled" style={{ flex: 'none' }} />
-            </li>
-          ))}
-        </ul>
-      )}
-    </Card>
-  );
-}
 
 function RecentCard() {
   const recent = useRecentDocsState(5);
@@ -1253,7 +1183,7 @@ export function makeHome(config: KitConfig) {
   };
 }
 
-/** The drafts read is shared by Needs you and Coming up; only people with Content make it. */
+/** The drafts read, for Needs you; only people with Content make it. */
 function WithDrafts({ config }: { config: KitConfig }) {
   const drafts = useQueue(useCallback(fetchDrafts, []));
   return <Cards config={config} drafts={drafts} />;
@@ -1264,7 +1194,6 @@ function Cards({ config, drafts }: { config: KitConfig; drafts: QueueState<Draft
   const { tools } = useWorkspace();
   // One Checkup run, shared by Needs you and this week's "Checkup is clear" jobs.
   const checkup = useCheckup(config);
-  const scheduled = useScheduledTypes();
   const { arrangement, cards } = homeSettings();
   const content = has(tools, 'structure');
 
@@ -1278,10 +1207,6 @@ function Cards({ config, drafts }: { config: KitConfig; drafts: QueueState<Draft
         return <SiteCard config={config} />;
       case 'needs':
         return <NeedsCard config={config} checkup={checkup} drafts={drafts} />;
-      case 'coming':
-        return drafts && config.features.comingUp !== false && scheduled.length > 0 ? (
-          <ComingCard drafts={drafts} />
-        ) : null;
       case 'recent':
         return content ? <RecentCard /> : null;
       case 'visitors':
@@ -1300,7 +1225,8 @@ function Cards({ config, drafts }: { config: KitConfig; drafts: QueueState<Draft
       case 'pages':
         return <PagesCard config={config} />;
       case 'videos':
-        return null; // Retired (card 242): the clips are gone, and a site's config may still name it.
+      case 'coming':
+        return null; // Retired (cards 242 and 247), and a site's config may still name them.
       case 'rail':
         return <RailCards config={config} />;
     }

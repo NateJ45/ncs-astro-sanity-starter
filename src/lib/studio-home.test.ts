@@ -4,61 +4,15 @@
 
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import {
-  comingUp,
-  fixItList,
-  publicLine,
-  resolvePageMap,
-  todayLine,
-  whenWords,
-} from './studio-home.ts';
+import { fixItList, publicLine, resolvePageMap, todayLine } from './studio-home.ts';
 import { genericRules, runCheckup, unconfirmedRule, type Doc } from './studio-checkup.ts';
 
 // Local-time dates throughout, so the tests pass in any timezone.
 const NOW = new Date(2026, 9, 18, 10, 0); // Sunday, October 18, 2026, 10:00 local
-const at = (d: number, h: number, m = 0) => new Date(2026, 9, d, h, m).toISOString();
 
 describe('the dated greeting', () => {
   it('reads like the WordPress dashboard', () => {
     assert.equal(todayLine(NOW), 'Sunday, October 18');
-  });
-});
-
-describe('Coming up', () => {
-  it('says the time in plain words', () => {
-    assert.equal(whenWords(at(18, 15), NOW), 'Today at 3:00 PM');
-    assert.equal(whenWords(at(19, 9), NOW), 'Tomorrow at 9:00 AM');
-    assert.equal(whenWords(at(23, 9, 30), NOW), 'Friday at 9:30 AM');
-    assert.equal(whenWords(at(30, 9), NOW), 'Friday, October 30 at 9:00 AM');
-    assert.equal(whenWords(at(18, 9), NOW), 'Soon');
-    assert.equal(
-      whenWords(new Date(2027, 0, 3, 9).toISOString(), NOW),
-      'Sunday, January 3, 2027 at 9:00 AM',
-    );
-  });
-
-  it('lists drafts soonest first, one row per document, ignoring published leftovers', () => {
-    const rows = comingUp(
-      [
-        { _id: 'drafts.b', _type: 'page', publishAt: at(25, 9), name: 'Later' },
-        { _id: 'drafts.a', _type: 'page', publishAt: at(19, 9), name: ' Sooner ' },
-        { _id: 'c', _type: 'page', publishAt: at(20, 9), name: 'Published leftover' },
-        { _id: 'drafts.d', _type: 'sermon', publishAt: null, name: 'No time' },
-        { _id: 'drafts.e', _type: 'sermon', publishAt: 'not a date', name: 'Bad' },
-      ],
-      NOW,
-    );
-    assert.deepEqual(
-      rows.map((r) => [r.id, r.name, r.when]),
-      [
-        ['a', 'Sooner', 'Tomorrow at 9:00 AM'],
-        ['b', 'Later', 'Sunday, October 25 at 9:00 AM'],
-      ],
-    );
-  });
-
-  it('is empty when nothing is scheduled', () => {
-    assert.deepEqual(comingUp([], NOW), []);
   });
 });
 
@@ -175,10 +129,7 @@ describe('Your pages map', () => {
 describe('what Home promises', () => {
   it('owns up to quick updates that publish at once', () => {
     assert.match(publicLine(), /^Nothing is public/);
-    assert.match(
-      publicLine([{ job: { kind: 'link' } }, { job: { kind: 'schedule' } }]),
-      /^Nothing/,
-    );
+    assert.match(publicLine([{ job: { kind: 'link' } }]), /^Nothing/);
     assert.match(publicLine([{ job: { kind: 'create', draft: true } }]), /^Nothing/);
     assert.match(publicLine([{ job: { kind: 'toggle' } }]), /straight away/);
   });

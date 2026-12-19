@@ -31,7 +31,7 @@ const row = (id: string, state: CollectionRow['state']): CollectionRow => ({
   updatedAt: null,
   updatedText: '',
 });
-const rows = [row('a', 'live'), row('b', 'draft'), row('c', 'changes'), row('d', 'scheduled')];
+const rows = [row('a', 'live'), row('b', 'draft'), row('c', 'changes'), row('d', 'ended')];
 const ids = rows.map((r) => r.id);
 
 test('toggleId adds and removes without touching the old set', () => {
@@ -59,7 +59,7 @@ test('pruneSelection drops ticks on rows that left the screen', () => {
   assert.equal(pruneSelection(sel, ['a', 'b', 'c']), sel);
 });
 
-test('Publish applies to drafts and changes, not live or scheduled rows', () => {
+test('Publish applies to drafts and changes, not live or ended rows', () => {
   assert.deepEqual(
     publishable(rows).map((r) => r.id),
     ['b', 'c'],
@@ -154,12 +154,12 @@ test('rowMenuItems: a draft has no website address to view but can be published'
   );
 });
 
-test('rowMenuItems: no address means no View, scheduled and ended rows never publish here', () => {
+test('rowMenuItems: no address means no View, ended and archived rows never publish here', () => {
   assert.equal(
     rowMenuItems(addr('live', null), ALL).some((i) => i.action === 'view'),
     false,
   );
-  for (const s of ['scheduled', 'ended', 'archived'] as const) {
+  for (const s of ['ended', 'archived'] as const) {
     const items = rowMenuItems(addr(s, '/x/'), ALL);
     assert.equal(
       items.some((i) => i.action === 'publish'),

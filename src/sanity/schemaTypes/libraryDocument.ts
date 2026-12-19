@@ -19,7 +19,6 @@ import { defineType, defineField } from 'sanity';
 import { DownloadIcon } from '@sanity/icons/Download';
 import { previewDate, previewSubtitle } from '../../lib/studio-icons';
 import { today } from '../../lib/documents';
-import { publishAtField } from './_publishAt';
 
 export const libraryDocument = defineType({
   name: 'libraryDocument',
@@ -73,8 +72,6 @@ export const libraryDocument = defineType({
         'The last day it shows. The website drops it the next morning. Leave empty to keep it up.',
       options: { dateFormat: 'MMMM D, YYYY' },
     }),
-    // Free-tier scheduled publishing; see ./_publishAt.ts. No tab bar on this type, so no group.
-    { ...publishAtField(), group: undefined },
   ],
   orderings: [
     { title: 'Newest first', name: 'dateDesc', by: [{ field: 'date', direction: 'desc' }] },

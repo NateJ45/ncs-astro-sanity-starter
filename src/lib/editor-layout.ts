@@ -82,8 +82,6 @@ export const isWideEnough = (paneWidth: number): boolean => paneWidth >= TWO_COL
 
 export interface TypeEditorLayout {
   cards: EditorLayoutConfig;
-  /** The field holding a publish-at time, so the Status pill can say Scheduled. */
-  publishAtField?: string;
   /** The field holding an end date, so the Status pill can say Ended. */
   endsAtField?: string;
 }
@@ -92,7 +90,7 @@ export type EditorLayoutOverride = Partial<TypeEditorLayout>;
 
 /** The names the family's schemas use. A field in none of them stays in the main column. */
 const CARD_FIELDS: Record<EditorCard, readonly string[]> = {
-  status: ['enabled', 'cancelled', 'publishAt', 'archived'],
+  status: ['enabled', 'cancelled', 'archived'],
   web: ['slug', 'address'],
   image: ['coverImage', 'image', 'photo', 'picture', 'featuredImage', 'thumbnail'],
   organize: [
@@ -143,7 +141,6 @@ export function deriveEditorLayout(
   if (!over.cards && (side === 0 || fieldNames.length < 4)) return null;
   return {
     cards,
-    publishAtField: over.publishAtField ?? first(fieldNames, ['publishAt']),
     endsAtField: over.endsAtField ?? first(fieldNames, ['end', 'endDate', 'expires']),
   };
 }

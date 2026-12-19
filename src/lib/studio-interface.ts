@@ -39,8 +39,8 @@ export interface HomeAction {
 /**
  * The cards Home can show. The last ones are the kit's own cards, drawn as they are:
  * `week` this week's jobs, `newsletter`, `pages` the map of
- * every page, `rail` the site's own kit homeRail cards. `videos` is retired (card 242): a config may
- * still name it, and nothing is drawn.
+ * every page, `rail` the site's own kit homeRail cards. `videos` (card 242) and `coming` (card 247)
+ * are retired: a config may still name them, and nothing is drawn.
  */
 export type HomeCardId =
   | 'website'
@@ -338,7 +338,7 @@ export const DEFAULT_GROUPS: MenuGroup[] = [
 ];
 
 export const DEFAULT_HINTS: Record<string, string> = {
-  home: 'What needs doing, and what is coming up',
+  home: 'What needs doing, and what changed last',
   'quick-update': 'Make a small change in a minute',
   structure: 'Every page, post and list on the website',
   presentation: 'Edit while you look at the real page',
@@ -435,39 +435,17 @@ const HOME_COLUMNS: Record<Exclude<HomeArrangement, 'kit'>, HomeCardId[][]> = {
   columns: [
     ['website', 'checklist', 'visitors', 'rail'],
     ['needs', 'week', 'newsletter'],
-    ['coming', 'recent', 'pages'],
+    ['recent', 'pages'],
   ],
   focus: [
-    [
-      'needs',
-      'week',
-      'website',
-      'checklist',
-      'coming',
-      'recent',
-      'newsletter',
-      'visitors',
-      'rail',
-      'pages',
-    ],
+    ['needs', 'week', 'website', 'checklist', 'recent', 'newsletter', 'visitors', 'rail', 'pages'],
   ],
   board: [
-    [
-      'website',
-      'needs',
-      'recent',
-      'coming',
-      'visitors',
-      'checklist',
-      'week',
-      'newsletter',
-      'rail',
-      'pages',
-    ],
+    ['website', 'needs', 'recent', 'visitors', 'checklist', 'week', 'newsletter', 'rail', 'pages'],
   ],
   split: [
     ['needs', 'recent', 'week', 'newsletter', 'pages'],
-    ['website', 'checklist', 'coming', 'visitors', 'rail'],
+    ['website', 'checklist', 'visitors', 'rail'],
   ],
 };
 

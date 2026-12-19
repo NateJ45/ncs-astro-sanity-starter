@@ -116,11 +116,6 @@ describe('jobs', () => {
       1,
     );
     assert.equal(jobProblems('b', { kind: 'edit', doc: 'x' }, []).length, 1);
-    assert.equal(
-      jobProblems('c', { kind: 'schedule', type: 'n' }, [{ name: 'publishAt', kind: 'datetime' }])
-        .length,
-      1,
-    );
     assert.deepEqual(jobProblems('d', { kind: 'toggle', doc: 'x', field: 'on' }, []), []);
   });
 });

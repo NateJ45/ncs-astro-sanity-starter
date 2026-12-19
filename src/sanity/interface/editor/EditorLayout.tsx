@@ -310,25 +310,17 @@ function StatusSummary({ input, layout }: { input: ObjectInputProps; layout: Typ
   const state = docStatus({
     published: Boolean(published),
     draft: Boolean(draft),
-    publishAt: pick(layout.publishAtField),
     endsAt: pick(layout.endsAtField),
     archivedPublished: published?.archived === true,
     archivedDraft: draft?.archived === true,
   });
-  const publishAt = pick(layout.publishAtField) ?? null;
   const when = formatWhen(
     (draft?._updatedAt as string | undefined) ?? (published?._updatedAt as string | undefined),
   );
   return (
     <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px 10px' }}>
-      <StatusPill state={state} scheduledAt={publishAt} />
+      <StatusPill state={state} />
       <p style={muted}>{when ? `Last changed ${when}` : 'Not saved yet'}</p>
-      {state === 'scheduled' ? (
-        <p style={{ ...muted, flexBasis: '100%' }}>
-          It goes live by itself within a few hours after that, now and then up to a day. The
-          Publish button still publishes it now.
-        </p>
-      ) : null}
     </div>
   );
 }

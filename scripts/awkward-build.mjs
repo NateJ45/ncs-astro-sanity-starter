@@ -118,7 +118,7 @@ export function awkwardDocuments(schemaTypes) {
     const slug = (type.fields ?? []).find((f) => f.name === 'slug');
     const full = awkwardValue({ ...type, type: 'object' }, types);
     delete full._type;
-    for (const flag of ['archived', 'hideFromSearch', 'publishAt']) delete full[flag];
+    for (const flag of ['archived', 'hideFromSearch']) delete full[flag];
     if (!slug) {
       // The one-off pages, the settings and the lists: one full document each, at its own id.
       if (!['redirect', 'shortLink'].includes(type.name))

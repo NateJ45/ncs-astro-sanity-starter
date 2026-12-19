@@ -190,13 +190,11 @@ function FocusBarInner({ schemaType, layout }: FocusBarProps) {
   const state = docStatus({
     published: Boolean(published),
     draft: Boolean(draft),
-    publishAt: pick(layout?.publishAtField),
     endsAt: pick(layout?.endsAtField),
     // The published copy decides whether it is off the website.
     archivedPublished: published?.archived === true,
     archivedDraft: draft?.archived === true,
   });
-  const publishAt = pick(layout?.publishAtField) ?? null;
 
   const name = title?.trim() || 'Untitled';
   // Only a real validation error says "Not ready"; nothing new says so calmly.
@@ -245,7 +243,7 @@ function FocusBarInner({ schemaType, layout }: FocusBarProps) {
         <div className="fb-go">
           {saved ? (
             <span data-tour="editor-status" style={{ display: 'inline-flex' }}>
-              <StatusPill state={state} scheduledAt={publishAt} />
+              <StatusPill state={state} />
             </span>
           ) : null}
           {hint ? (
@@ -267,9 +265,7 @@ function FocusBarInner({ schemaType, layout }: FocusBarProps) {
                     (hasErrors && draft
                       ? '. See what needs fixing at the bottom of the page.'
                       : '.')
-                  : state === 'scheduled'
-                    ? 'Publish now. It is also set to go live by itself at the time shown.'
-                    : 'Put these changes on the website'
+                  : 'Put these changes on the website'
               }
             >
               <PublishIcon aria-hidden />

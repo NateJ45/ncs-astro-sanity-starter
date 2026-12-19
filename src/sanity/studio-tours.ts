@@ -9,7 +9,7 @@
 //
 // Each stop's `anchor` is what gets the spotlight:
 //   - a kit hook: 'home-banner', 'home-quick-actions', 'home-this-week',
-//     'home-is-it-live', 'home-fix-it', 'home-coming-up', 'home-recent',
+//     'home-is-it-live', 'home-fix-it', 'home-recent',
 //     'home-pick-up', 'home-ask', 'home-visitors',
 //     'home-help', 'quick-list', 'guide-index', 'navbar-status';
 //   - a Quick update tile: 'quick:<form id>' ('quick:post-photo');

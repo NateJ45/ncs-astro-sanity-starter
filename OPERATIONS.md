@@ -193,21 +193,9 @@ The site has a section visibility system that lets you launch now and finish sec
 
 **Why this is useful:** lets you launch the site while a section is still being built, without pressure to finish everything at once.
 
-### Scheduled publishing
+### Putting something up on a certain day
 
-Sanity supports scheduling a document to go live at a future date and time.
-
-**How to schedule a publish:**
-
-1. Open the document you want to schedule.
-2. Click the small arrow (chevron) to the right of the blue Publish button in the bottom bar.
-3. Choose "Schedule publish" from the menu.
-4. Pick the date and time. Times are local to your browser.
-5. Click "Schedule." The document moves to a "Scheduled" state.
-
-The live site rebuilds automatically when the scheduled publish fires. You can see, edit, or cancel scheduled items by going back to that document before the time fires.
-
-**Note:** as of May 2026, the `@sanity/scheduled-publishing` plugin is incompatible with this Studio's React 19 dependency. Use the built-in document actions scheduling path above until the plugin is updated.
+There is no scheduled publishing (removed by PORTS.md card 247). Write the page now, leave it as a draft, and press Publish on the day. A popup can wait by itself: publish it with a date in "Show from".
 
 ### Field comments
 
@@ -467,7 +455,7 @@ dist/server/wrangler.json`, then `npm run preview`.
   `PRIVATE_PAGE_SECRET` and `PRIVATE_PAGE_TEST_FIXTURE=1`, copied to `dist/server/`, then `npm run preview` and
   `PRIVATE_PAGES_BASE_URL=http://localhost:8787 npx playwright test private-pages`. Never set the fixture flag on a
   deployed Worker.
-- **Link report in the Checkup.** Repo secret `SANITY_API_WRITE_TOKEN` (the one publish-due uses); link-health.yml
+- **Link report in the Checkup.** Repo secret `SANITY_API_WRITE_TOKEN`; link-health.yml
   then saves `linkReport.latest` every Monday. Try it by hand: `node scripts/check-live-links.mjs --write-report`
   with the token in the environment.
 - Both types are in the webhook deny-list above; add them to an existing webhook's filter.
