@@ -35,6 +35,10 @@ import {
   KitScope,
   useLookTokens,
 } from '../../kit/ui';
+import { ROW_PICTURE_CSS, RowPicture } from './RowPicture';
+import { PAGE_PICTURE_CSS } from '../ui/PagePicture';
+import { picturesOn } from '../../../lib/studio-interface';
+import type { DocState } from '../../../lib/studio-status';
 import { StatusPill } from '../ui/status';
 import { atScale } from '../ui/vars';
 import {
@@ -414,6 +418,9 @@ function SectionNav({ nav, label }: { nav: CollectionNav; label: string }) {
   );
 }
 
+/** The states with a page on the website to take a picture of. */
+const PICTURED: ReadonlySet<DocState> = new Set(['live', 'changes']);
+
 export function CollectionTableView({
   def,
   rows,
@@ -429,6 +436,9 @@ export function CollectionTableView({
   const bulk = def.readOnly ? undefined : bulkActions;
   const t = useLookTokens();
   const [wrap, mode] = useMode();
+  // A table whose documents each have a page on the website shows a small picture of it. Phones
+  // skip it (each one is a real page load), and a site can turn it off (`pictures: false`).
+  const pictures = Boolean(def.addressPrefix) && mode !== 'cards' && picturesOn();
   const [tab, setTab] = useState<string>(def.defaultTab ?? tabsFor(def)[0].key);
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState<{ key: SortKey; dir: SortDir }>(
@@ -603,7 +613,7 @@ export function CollectionTableView({
 
   return (
     <KitScope>
-      <style>{atScale(CSS)}</style>
+      <style>{atScale(CSS) + (pictures ? ROW_PICTURE_CSS + PAGE_PICTURE_CSS : '')}</style>
       <div
         className="ct"
         data-mode={mode}
@@ -818,6 +828,11 @@ export function CollectionTableView({
                       )}
                       <div className="ct-cell ct-c-name" role="cell">
                         <div className="ct-name">
+                          {pictures && (
+                            <RowPicture
+                              path={r.address && PICTURED.has(r.state) ? r.address : null}
+                            />
+                          )}
                           {def.hasThumb &&
                             (r.thumb ? (
                               <img className="ct-thumb" src={r.thumb} alt="" loading="lazy" />
@@ -825,7 +840,7 @@ export function CollectionTableView({
                               <span className="ct-thumb ct-thumb--none" aria-hidden />
                             ))}
                           <div className="ct-text">
-                            {renderLink(r, r.title, 'ct-link')}
+                            {renderLink(r, <span data-morph="">{r.title}</span>, 'ct-link')}
                             {r.address && <span className="ct-addr">{r.address}</span>}
                           </div>
                         </div>

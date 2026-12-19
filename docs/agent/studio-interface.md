@@ -32,10 +32,10 @@ with their own markers and density, and five Homes, below.
    node tools/studio-interface/copy.mjs <site folder> --apply
    ```
 
-   It copies `src/sanity/interface/**`, 22 libraries in `src/lib/` with their tests (`editor-layout`,
+   It copies `src/sanity/interface/**`, 23 libraries in `src/lib/` with their tests (`editor-layout`,
    `preview-outline`, `section-editor`, `section-hidden`, `section-picker`, `studio-bulk`, `studio-collections`,
    `studio-desk-nav`, `studio-editor-polish`, `studio-interface`, `studio-interface-palette`, `studio-launch`,
-   `studio-needs`, `studio-notifications`, `studio-palette`, `studio-phone-preview`, `studio-places`, `studio-ready`,
+   `studio-motion`, `studio-needs`, `studio-notifications`, `studio-palette`, `studio-phone-preview`, `studio-places`, `studio-ready`,
    `studio-shortcuts`, `studio-stale`, `studio-status`, `studio-time-groups`), two tests with no library
    (`studio-css-nested-has`, `studio-tour-anchors`), `tools/studio-bench/{server,shoot,docs}.mjs` and this guide. Then it
    names any file or package the site lacks. Since card 242 it also copies the Site Guide (`src/sanity/kit/guide/` and the
@@ -140,6 +140,7 @@ The types, with a comment on every key, are in `src/lib/studio-interface.ts`. Th
 | `editor.sections: false`       | Only the section windows go                                                       |
 | `editor.plain: ['type']`       | One type keeps Sanity's plain form                                                |
 | `content.plainLists: ['type']` | One type keeps Sanity's plain list                                                |
+| `pictures: false`              | No small pictures of website pages anywhere (see "Page pictures"); the rest stays |
 
 ### The menu
 
@@ -295,6 +296,53 @@ export const studioInterfaceConfig = mergeInterface(LOOKS.ledger, {
   menu: { width: 240, groups: [{ title: 'Work', tools: ['home', 'structure', 'presentation'] }] },
 });
 ```
+
+## Keeps your place and shows your pages (card 244)
+
+- **A menu link resumes.** Sanity 7 keeps the last three tools open in the background. From another tool, a menu link
+  goes back to the address you last had in that tool (`usePlaces()` and `useResumeLink()` in `ui/screenMotion.tsx`,
+  rules in `src/lib/studio-motion.ts`, tested); pressed again inside the tool it opens the tool's front page. Memory only,
+  for this visit. The phone drawer always opens the front page.
+- **Screens move.** `<ScreenMotion>` (wrapped round the shell) presses a plain click on any link that stays in the Studio
+  again inside a browser View Transition: the screen fades and lifts while the menu and bar stay still. Words marked
+  `data-morph` (a table row's title) grow into the top bar's title (`data-morph-doc`). `withMotion(go)` does the same for
+  code that navigates (the command palette). Opacity and transform only, off under reduced motion and in browsers
+  without View Transitions. React's own `<ViewTransition>` cannot do this: Sanity's router updates synchronously.
+- **One title, one Publish.** While a page's own `h1` says the same words as the top bar and is on screen, the bar shows
+  only the date or the way back; scroll the heading away and the name comes into the bar. The editor's bar no longer
+  repeats the title, Sanity's Published/Draft chips are hidden (the status pill says it), and the footer's Publish is
+  hidden on a wide screen (the bar's button presses it). On a phone the footer's Publish stays and the bar's is not drawn.
+  The bar's title block has a fixed width, so the search box no longer moves between screens. The menu no longer scrolls
+  sideways.
+- **One button look** (`shell/oneLook.css.ts`): the kit's dark pills and Content's New buttons take Home's hairline style,
+  with the accent for the one strong action. Laid over the kit because the kit's files are shared.
+- **The publish card** (`shell/PublishMoment.tsx`, fed by `publishNote`, `subscribePublish` and `dismissPublishNote` in
+  `editor/publishWatch.tsx`). Three labelled steps, Saved, Building, Live, fill in with the site's accent. It folds to one
+  line after 6 seconds while the site builds, opens again when the new build is up with a picture of the page and "See it",
+  and leaves after a minute. With no shell on screen the old toast is drawn instead.
+- **Page pictures in the Pages table.** Every table whose documents have their own page on the website (the type has a
+  `slug` and `pathForDoc` gives it an address, so `def.addressPrefix` is set) shows a small picture of each row that is
+  live or has unpublished changes, with a bigger one on hover (`collections/RowPicture.tsx`). Tables narrower than
+  700px (the phone card layout) skip them.
+- **The command palette** has a preview pane from 860px: a picture of the highlighted page, or its icon, with Open and
+  Copy link. Shift and Enter copies the link from the keyboard. With a document open, "Open now" leads the list: Publish
+  (only when Sanity's own Publish can be pressed; it presses that button, so every check still runs), Copy its link and
+  See it on the website.
+
+### Page pictures: what a site needs
+
+A picture is the live page in a small same-origin frame with scripts off (`sandbox="allow-same-origin"`), so it is never
+out of date, never counts as a visit and needs no screenshot service. The site has to let its own pages be framed:
+
+- `public/_headers` keeps `Content-Security-Policy: frame-ancestors 'self'` on `/*` (the starter has it; it also serves
+  the embedded Studio). `frame-ancestors 'none'` or `X-Frame-Options: DENY` leaves every
+  picture blank.
+- The Studio has to be on the same origin as the website (the embedded Studio at `/studio`). A hosted Studio cannot show them.
+- A site that cannot do that sets `pictures: false` in `studioInterface.config.ts`. The table has no picture column, the
+  palette's preview shows the page's icon and the publish card shows only "See it".
+
+On the bench (`tools/studio-bench`) Sanity is answered from this computer and the site itself is not served, so a
+picture there is a blank frame: look at them signed in, under `npm run preview` or on the live site.
 
 ## Where everything went
 

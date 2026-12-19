@@ -35,7 +35,7 @@ const CRUMB_STRIP = `[data-si-shell][data-wide] [data-testid="document-pane"]:ha
 
 // 5. Sanity draws the document title again at the top of the form (a small type label, then a big
 //    title). The bar already carries the title, so the form begins with the bar (E1).
-const FORM_TITLE = `[data-si-shell][data-wide] [data-testid="form-view"]:has(.fb-back) div:has(> [data-testid="document-panel-document-title"])`;
+const FORM_TITLE = `[data-si-shell] [data-testid="form-view"]:has(.fb) div:has(> [data-testid="document-panel-document-title"])`;
 
 // 5b. With that title gone, the form's own top padding is only a hole above the bar.
 const FORM_TOP = `[data-si-shell][data-wide] [data-testid="document-panel-scroller"] div:has(> div > div > [data-ui="Box"] > .ncs-ui > .fb)`;
@@ -50,7 +50,18 @@ const TABLE_HEADER = `[data-si-shell][data-wide] [data-testid="pane"]:has([data-
 //    Letting that Box overflow lets the bar stick to the pane that really scrolls.
 const TABLE_BOX = `[data-si-shell]:not([data-wide]) [data-ui="Box"]:has(> .ncs-ui > .ct)`;
 
+// 9. Sanity's Published / Draft chips say what the bar's one status pill already says, and the
+//    footer's Publish is the bar's Publish again. The chips go. On a wide screen the footer button
+//    keeps its place but is not seen (FocusBar.tsx reads and presses it, and Sanity hangs its
+//    confirm boxes on it). On a phone it is the other way round: the footer's Publish stays,
+//    under the thumb, and the bar's is not drawn.
+const VERSION_CHIPS = `[data-si-shell] [data-testid="document-pane"]:has(.fb) [data-testid="document-perspective-list"]`;
+const FOOT_PUBLISH = `[data-si-shell][data-wide] [data-testid="document-pane"]:has(.fb-publish:not([data-pending])) [data-testid="pane-footer"] button[data-testid^="action-publish"]`;
+
 export const FOCUS_CSS = `
+[data-si-shell]:not([data-wide]) .fb-publish{display:none}
+[data-si-shell]:not([data-wide]) .fb{position:static;min-height:0}
+[data-si-shell]:not([data-wide]) .fb-go{margin-left:0}
 ${ROOT},
 ${ROOT} + [data-ui="Layer"],
 ${FOLDER},
@@ -58,7 +69,9 @@ ${FOLDER} + [data-ui="Layer"],
 ${SANITY_CRUMB},
 ${CRUMB_STRIP},
 ${FORM_TITLE},
+${VERSION_CHIPS},
 ${TABLE_HEADER}{display:none !important}
+${FOOT_PUBLISH}{visibility:hidden !important}
 ${FORM_TOP}{padding-top:8px !important}
 ${TABLE_BOX}{overflow:visible !important}
 /* 7. The permanent Delete is last in a document's actions menu, under a divider. Sanity's menu
