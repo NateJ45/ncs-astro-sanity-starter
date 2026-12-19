@@ -23,7 +23,7 @@
 // in plain Node.
 // =============================================================================
 
-import type { LocaleResourceBundle } from 'sanity';
+import type { LocaleResourceBundle } from 'sanity/i18n';
 
 /** The keys this file rewords, all in Sanity's "studio" namespace. */
 export const STUDIO_WORD_KEYS = [

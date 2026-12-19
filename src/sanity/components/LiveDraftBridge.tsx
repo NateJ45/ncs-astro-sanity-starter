@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { useEditState } from 'sanity';
+import { useEditState } from 'sanity/_dangerously_use_private_internals_that_do_not_follow_semver/lazy';
 import { LIVE_DRAFT_MESSAGE } from '../../lib/preview-live-draft';
 
 // =============================================================================

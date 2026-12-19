@@ -19,7 +19,7 @@ TODO(Nathan): decide whether forks should be required to fill this file in durin
 
 ## Product Purpose
 
-The starter is an Astro 7, Sanity v6 and Cloudflare Workers site template, page-builder first: the home, about, services and process pages render from Sanity `pageBuilder` arrays through `SectionRenderer`, and any page created in the Studio gets a `/[slug]` route. A project pours in a brand (`brand/brand.config.json`, then `npm run apply-brand`) and its content.
+The starter is an Astro 7, Sanity v7 and Cloudflare Workers site template, page-builder first: the home, about, services and process pages render from Sanity `pageBuilder` arrays through `SectionRenderer`, and any page created in the Studio gets a `/[slug]` route. A project pours in a brand (`brand/brand.config.json`, then `npm run apply-brand`) and its content.
 
 [PLACEHOLDER: what this specific site is for, and what a good visit leads to (a booking, an enquiry, a registration, a read). One or two sentences, and the one conversion that matters.]
 

@@ -10,7 +10,7 @@
 
 [![CI](https://github.com/NateJ45/ncs-astro-sanity-starter/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/NateJ45/ncs-astro-sanity-starter/actions/workflows/ci.yml)
 ![Astro 7](https://img.shields.io/badge/Astro-7-BC52EE?logo=astro&logoColor=white)
-![Sanity v6](https://img.shields.io/badge/Sanity-v6-F36458?logo=sanity&logoColor=white)
+![Sanity v7](https://img.shields.io/badge/Sanity-v7-F36458?logo=sanity&logoColor=white)
 ![Tailwind 4](https://img.shields.io/badge/Tailwind-4-06B6D4?logo=tailwindcss&logoColor=white)
 ![React 19](https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white)
 ![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers-F38020?logo=cloudflare&logoColor=white)
@@ -57,7 +57,7 @@ Extracted and genericized from a finished client build, and hardened across ever
 ## Stack
 
 - **Astro 7** (static output plus a few SSR preview routes) + TypeScript strict mode
-- **Sanity v6** headless CMS, Studio embedded at `/studio` (schemas in `src/sanity/schemaTypes/`)
+- **Sanity v7** headless CMS, Studio embedded at `/studio` (schemas in `src/sanity/schemaTypes/`)
 - **Tailwind 4** via `@tailwindcss/vite` (brand tokens in `src/styles/globals.css`)
 - **React 19** islands for interactivity; Astro components for everything static
 - **shadcn/ui** primitives; **Cloudflare Workers** hosting via `npm run deploy`

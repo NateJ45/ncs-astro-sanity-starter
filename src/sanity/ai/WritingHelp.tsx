@@ -33,12 +33,12 @@ import {
   set,
   unset,
   useClient,
-  useFormCallbacks,
   useFormValue,
   type BlockProps,
   type InputProps,
   type Path,
 } from 'sanity';
+import { useFormCallbacks } from 'sanity/_dangerously_use_private_internals_that_do_not_follow_semver/lazy';
 import { Box, Button, Dialog, Flex, Stack, Text, TextArea } from '@sanity/ui';
 import { KitLoading, KitNotice, KitScope } from '../kit/ui';
 import { AI_PATH, documentText, type AiInput, type AiTask } from '../../lib/studio-ai';

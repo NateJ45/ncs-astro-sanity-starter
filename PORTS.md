@@ -369,6 +369,7 @@ has no column" or "fbcm is not a column" describe the matrix as it was when they
 | 237  | Contrast photo pass validates its capture: videos paused, images decoded, 1:1 retaken     | n/a         | yes      | n/a              | n/a           | n/a                 | n/a            | yes        | n/a     |
 | 238  | Studio service worker re-checks kept icons with the server, so a new mark shows next load | yes         | yes      | yes              | yes           | n/a                 | yes            | yes        | yes     |
 | 239  | Cloudflare beacon skips test browsers and local builds (CSP lists its origin)             | staged      | yes      | staged           | staged        | n/a                 | staged         | staged     | staged  |
+| 240  | Sanity 7.1, astro 7.5.2, adapter 14.4.11, wrangler 4.176                                  | no          | yes      | no               | no            | n/a                 | no             | no         | no      |
 
 Rows 106 to 135 (2026-10-19) are recorded from the five-site rollout report. fbcm is not a column, so its rollout is on the card status lines only. A cell becomes `yes` only where the report names that card for that site. A broad round or a sync alone leaves the cell as it was, and the card says "synced, not individually verified". Rows 132 and 133 were missing from the matrix and are added here. PRs: fbcm #74 to #81, presacademy #107 to #116, reid-design-site #157 to #165, mas-monograms #117 to #126, stonesteps-50k #131 to #140 (#136 is its design-language PR).
 
@@ -13696,3 +13697,61 @@ Two changes survived measurement against the last five successful runs per workf
 **Applied (card 239):** starter.
 
 ---
+
+## Card 240: Sanity 7.1, astro 7.5.2, adapter 14.4.11, wrangler 4.176 (2026-12-18)
+
+**Origin:** starter, a planned stack session (rule 8). **Canonical:** `package.json`,
+`package-lock.json`, and the nine Studio files below.
+
+**The move.**
+
+| Package                               | Was      | Now      |
+| ------------------------------------- | -------- | -------- |
+| `sanity`, `@sanity/vision`            | 6.21.0   | 7.1.0    |
+| `@sanity/astro`                       | 3.6.0    | 4.1.2    |
+| `@sanity/client`                      | 8.14.1   | 8.18.0   |
+| `@sanity/ui`                          | 4.4.10   | 4.4.16   |
+| `@sanity/icons`                       | 5.2.3    | 5.4.1    |
+| `@sanity/visual-editing` (+overrides) | 6.2.0    | 6.2.1    |
+| `@sanity/themer`                      | 0.10.6   | 2.0.2    |
+| `@sanity/orderable-document-list`     | 2.0.28   | 3.0.3    |
+| `sanity-plugin-media`                 | 6.6.2    | 7.1.2    |
+| `sanity-plugin-asset-source-unsplash` | 7.0.30   | 8.0.2    |
+| `sanity-plugin-utils` (override)      | 2.0.22   | 3.0.2    |
+| `styled-components`                   | 6.6.0    | 6.7.0    |
+| `astro`                               | ^7.4.4   | ^7.5.2   |
+| `@astrojs/cloudflare`                 | 14.4.3   | 14.4.11  |
+| `wrangler`                            | ~4.129.0 | ~4.176.0 |
+
+The `minimatch` override moves to 11.0.18 for everything from 7 up to 11.0.8 (11.0.5 was itself flagged).
+
+**npm trap.** Raising the Sanity versions in place fails with ERESOLVE. Remove `sanity`, every
+`@sanity/*`, `sanity-plugin-*`, `styled-components` and the two Sanity overrides, `npm install`, put
+them back at the new versions, `npm install`, then `npx -y npm@10 install` and
+`npx -y npm@10 ci --dry-run`. Never delete the lockfile.
+
+**Code.** Sanity 7 moved names out of the root export:
+
+- `defineLocaleResourceBundle` and `LocaleResourceBundle` come from `sanity/i18n`.
+- `createMockAuthStore`, `useDocumentOperation`, `useEditState`, `useFormCallbacks` and
+  `useValidationStatus` come from
+  `sanity/_dangerously_use_private_internals_that_do_not_follow_semver/lazy`. The path says it: recheck
+  these on every Sanity minor. `npm run check` catches a name that has gone.
+
+Files: `ai/WritingHelp.tsx`, `components/LiveDraftBridge.tsx`, `studioWording.ts` and, under `kit/`,
+`EarlierVersions`, `HelpPanel`, `HomeTool`, `PublishPanel`, `emptyList` and `harness/Harness`, all in
+`src/sanity/`. Run `npm run typegen`: it adds the two release types.
+
+**Expected, not a fault.** Sanity's `sdk-react` nests its own `@sanity/ui` 5.0.0 alpha. Leave it.
+
+**Held back.** `typescript` 7 (`@astrojs/check` and typescript-eslint do not accept it).
+`@astrojs/cloudflare` 15 (replaces the wrangler config with `cloudflare.config.ts` and the `cf` CLI).
+`fixSanityDedupeAlias()` (card 60) is no longer needed, because `@sanity/astro` 4 handles Windows paths;
+it is harmless, so it can go in a later cleanup.
+
+**Verified.** `format:check`, `typegen`, `check`, `test:unit`, the snapshot build, the Studio browser
+tests, one `errors.md#` chunk, no `legacy_env`. A real `wrangler deploy` to a throwaway Worker (since
+deleted) served the site and mounted `/studio`; `astro dev` on Windows mounted it too. The starter has no
+Sanity project, so signed-in editing is checked on the first site that takes this card.
+
+**Applied:** starter (this card).
