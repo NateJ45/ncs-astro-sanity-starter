@@ -10,9 +10,11 @@
 
 import { createContext, Fragment, useContext, type MouseEvent, type ReactNode } from 'react';
 import { inlineParts } from '../../../lib/studio-look';
+import { GLOSSARY_SLUG, termPieces } from '../../../lib/guide-glossary';
 import { parseGuideLink } from '../../../lib/guide-wiki';
 import type { StudioTarget } from '../../../lib/studio-kit';
 import { UiChip } from '../ui';
+import { GuideTerm } from './GuideTerm';
 
 export type LinkMaker = (target: StudioTarget) => {
   href: string;
@@ -24,13 +26,24 @@ export interface GuideLinking {
   onOpen?: (slug: string, section?: string) => void;
   /** Turns a place in the Studio into a router link. */
   linkTo?: LinkMaker;
+  /** The whole Site Guide is round this page, so the glossary opens in it (card 243). */
+  wiki?: boolean;
 }
+
+/**
+ * Beside a form there is no glossary page to turn to, and leaving the form would be worse, so
+ * there it opens in a new tab.
+ */
+export const opensNewTab = ({ wiki }: GuideLinking, slug: string): boolean =>
+  slug === GLOSSARY_SLUG && !wiki;
 
 export const GuideLinks = createContext<GuideLinking>({});
 
 /** What to put on an <a> that opens a guide. */
-export function guideHref({ onOpen, linkTo }: GuideLinking, slug: string, section?: string) {
+export function guideHref(links: GuideLinking, slug: string, section?: string) {
+  const { onOpen, linkTo } = links;
   const link = linkTo?.({ tool: 'site-guide', guide: slug, section });
+  if (opensNewTab(links, slug)) return { href: link?.href ?? '#', onClick: () => {} };
   if (!onOpen) return link ?? { href: '#', onClick: (e: MouseEvent) => e.preventDefault() };
   return {
     href: link?.href ?? '#',
@@ -56,16 +69,27 @@ export function GuideAnchor({
   current?: boolean;
   children: ReactNode;
 }) {
-  const { href, onClick } = guideHref(useContext(GuideLinks), slug, section);
+  const links = useContext(GuideLinks);
+  const { href, onClick } = guideHref(links, slug, section);
+  const away = opensNewTab(links, slug);
   return (
     <a
+      {...(away ? { target: '_blank', rel: 'noopener' } : {})}
       className={className}
       href={href}
       onClick={onClick}
       aria-current={current ? 'page' : undefined}
     >
       {children}
+      {away && <span className="ui-sr"> (opens in a new tab)</span>}
     </a>
+  );
+}
+
+/** Words with the glossary's ones marked (markGuide() in src/lib/guide-glossary.ts). */
+function Words({ text }: { text: string }) {
+  return termPieces(text).map((p, i) =>
+    p.id ? <GuideTerm key={i} id={p.id} text={p.text} /> : <Fragment key={i}>{p.text}</Fragment>,
   );
 }
 
@@ -76,11 +100,19 @@ export function GuideText({ text }: { text: string }) {
       {inlineParts(text).map((p, i) => {
         switch (p.kind) {
           case 'bold':
-            return <strong key={i}>{p.text}</strong>;
+            return (
+              <strong key={i}>
+                <Words text={p.text} />
+              </strong>
+            );
           case 'button':
             return <UiChip key={i} name={p.text} />;
           case 'aside':
-            return <em key={i}>{p.text}</em>;
+            return (
+              <em key={i}>
+                <Words text={p.text} />
+              </em>
+            );
           case 'link': {
             const to = parseGuideLink(p.href);
             if (to?.to === 'guide')
@@ -98,7 +130,7 @@ export function GuideText({ text }: { text: string }) {
             );
           }
           default:
-            return <Fragment key={i}>{p.text}</Fragment>;
+            return <Words key={i} text={p.text} />;
         }
       })}
     </>
