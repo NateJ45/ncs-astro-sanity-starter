@@ -21,6 +21,7 @@ import { getSectionVisibility } from '@/lib/sectionVisibility';
 import { breadcrumbSchema, blogPostingSchema } from '@/lib/schemas';
 import { readingTimeFromPortableText, formatReadingTime } from '@/lib/reading-time';
 import { extractHeadings } from '@/lib/portable-text-headings';
+import { firstText } from '@/lib/page-title';
 import { site } from '@/data/site';
 import { urlFor } from '@/lib/sanity';
 
@@ -89,7 +90,9 @@ if (!entry) {
 }
 
 // Meta
-const title = entry.seoTitle ?? `${entry.title} · Studio Journal`;
+// A post can be published with its title empty; it still needs a name on the page.
+const name = firstText(entry.title) ?? 'Journal post';
+const title = firstText(entry.seoTitle) ?? `${name} · Studio Journal`;
 const description = entry.seoDescription ?? entry.excerpt ?? 'A post from the journal.';
 const coverOg = entry.coverImage?.asset
   ? urlFor(entry.coverImage).width(1200).height(630).fit('crop').quality(80).format('webp').url()
@@ -110,9 +113,9 @@ const schemas = [
   breadcrumbSchema([
     { name: 'Home', url: site.url },
     { name: 'Journal', url: `${site.url}/journal/` },
-    { name: entry.title ?? slug, url: `${site.url}/journal/${slug}/` },
+    { name, url: `${site.url}/journal/${slug}/` },
   ]),
-  blogPostingSchema(entry, coverOg ?? null),
+  blogPostingSchema({ ...entry, title: name }, coverOg ?? null),
 ];
 ---
 
@@ -144,7 +147,7 @@ const schemas = [
           {readMinutes > 0 && <span class="mx-xs">·</span>}
           {readMinutes > 0 && <span>{formatReadingTime(readMinutes)}</span>}
         </p>
-        <h1 class="font-display text-h1 leading-tight text-foreground">{entry.title}</h1>
+        <h1 class="font-display text-h1 leading-tight text-foreground">{name}</h1>
         {entry.excerpt && (
           <p class="mt-m text-xl leading-relaxed text-foreground/80">{entry.excerpt}</p>
         )}
@@ -217,7 +220,7 @@ const schemas = [
 
         {/* Share this post (card 126): plain links, no third-party scripts. */}
         <ShareButtons
-          title={entry.title ?? title}
+          title={name}
           path={`/journal/${slug}/`}
           class="mt-section-md border-t border-border-soft pt-l"
         />
@@ -279,7 +282,7 @@ const schemas = [
           <a href={`/journal/${prev.slug}`} class="group">
             <p class="mb-xs text-xs tracking-widest text-foreground/80 uppercase">Newer post</p>
             <p class="font-display text-h4 text-foreground transition-colors group-hover:text-primary-dark">
-              ← {prev.title}
+              ← {firstText(prev.title) ?? 'Journal post'}
             </p>
           </a>
         ) : (
@@ -289,7 +292,7 @@ const schemas = [
           <a href={`/journal/${next.slug}`} class="group md:text-right">
             <p class="mb-xs text-xs tracking-widest text-foreground/80 uppercase">Older post</p>
             <p class="font-display text-h4 text-foreground transition-colors group-hover:text-primary-dark">
-              {next.title} →
+              {firstText(next.title) ?? 'Journal post'} →
             </p>
           </a>
         ) : (

@@ -165,6 +165,9 @@ stops Astro, so each `getStaticPaths` that reads an address from Sanity filters 
 `buildableAddress()` and leaves that one page out; and a link to a deleted or unpublished document
 leaves a `null` in a list, so `sanityFetch()` takes those out (`src/lib/sanity-gaps.ts`).
 
+An entry with no title: `BaseLayout` builds every title with `pageTitle()` (`src/lib/page-title.ts`, card 246),
+which falls back to the site's name. A page that shows the title itself uses `firstText(entry.title) ?? '...'`.
+
 A destination must be `https://` or a path: Cloudflare refuses plain `http://`.
 
 `npm run test:awkward` builds the site from content made to be awkward (odd addresses, empty

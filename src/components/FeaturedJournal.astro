@@ -19,6 +19,7 @@ import SectionHeading from '@/components/SectionHeading.astro';
 import CtaLink from '@/components/CtaLink.astro';
 import JournalCategoryChip from '@/components/JournalCategoryChip.astro';
 import { formatDate } from '@/lib/format-date';
+import { firstText } from '@/lib/page-title';
 
 interface JournalLite {
   _id?: string;
@@ -166,7 +167,7 @@ const heroDate = formatDate(hero?.publishedAt);
                   is a safety net so unusually long titles never blow out
                   the overlay area on small viewports. */}
               <h3 class="mt-s line-clamp-3 max-w-2xl font-display text-h3 leading-tight text-white drop-shadow-sm md:text-h2">
-                {hero?.title}
+                {firstText(hero?.title) ?? 'Journal post'}
               </h3>
 
               {hero?.excerpt && (
@@ -231,7 +232,7 @@ const heroDate = formatDate(hero?.publishedAt);
                       </p>
                     )}
                     <h4 class="mt-1 line-clamp-2 font-display text-h4 leading-tight text-foreground transition-colors group-hover/row:text-primary-dark">
-                      {p.title}
+                      {firstText(p.title) ?? 'Journal post'}
                     </h4>
                     {cDate && (
                       <p class="mt-1 truncate text-xs tracking-widest text-foreground/80 uppercase">

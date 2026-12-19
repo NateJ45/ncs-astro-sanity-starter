@@ -13946,7 +13946,7 @@ What each site has of its own, read from its `main` on 2026-12-19:
 ## Card 246: Small Studio faults found while the sites wrote their guides (2026-12-19)
 
 **What it is.** Small things the site sessions found in the shared Studio. Install: copy the files
-(`node tools/studio-interface/copy.mjs <site> --apply`), then the step below.
+(`node tools/studio-interface/copy.mjs <site> --apply`), then the two steps below.
 
 1. **"Publish automatically at" promised half an hour.** GitHub skips most runs of a frequent schedule. Over the last 100
    runs on each of five sites the usual gap was about 8 hours, 1 in 10 was over 15, and the longest was 26. The field, its
@@ -13965,9 +13965,16 @@ What each site has of its own, read from its `main` on 2026-12-19:
 9. **The guide to sharing a draft** sent people to the first icon at the top. `Share a preview` is behind the three dots
    beside the lower `Publish`. `guide-wording.test.ts` now fails when a guide looks for a menu item in the row of icons.
 10. Card 245's note named one site for removing `redirect-spaces.ts`; every site that has it removes it.
+11. **A post with no title could stop the whole site.** `BaseLayout.astro` called `title.endsWith()` on an empty title; on
+    fbc-auburn that ended the build. In the starter the tab read "null · Studio Journal". `src/lib/page-title.ts` (PORTABLE,
+    with a test) now gives the site's name when there is no title, and the awkward build fails on an empty or "null" one.
 
 **Install in a site, after the copy**
 
+- **`src/layouts/BaseLayout.astro` (the site's own):** replace the lines that work out `cleanTitle` and `fullTitle` with
+  `const { clean: cleanTitle, full: fullTitle } = pageTitle(title, site.name);`, adding `'|'` as a third argument where the
+  site joins its titles with a bar (fbcm, fbc-auburn, reid-design-site, stonesteps-50k, erin). The copied test fails until it is done. In
+  each page that shows an entry's title, use `firstText(entry.title) ?? 'some words'`. `npm run test:awkward` names any page left.
 - Take `'Your pages'` out of `src/sanity/guides/outside.ts` if it was put there to get past the test.
 
 **Applied (card 246):** starter.
