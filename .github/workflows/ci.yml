@@ -130,6 +130,13 @@ jobs:
       - name: Unit tests
         run: npm run test:unit
 
+      # One build from deliberately awkward content (PORTS.md card 245): odd addresses, empty
+      # sections, deleted photos, a redirect loop. Every other check here builds from tidy
+      # content, so none of them could see one bad entry stop a real deploy. Last in this job
+      # because it overwrites dist/, and here because the e2e jobs take longer anyway.
+      - name: A build from awkward content
+        run: npm run test:awkward
+
   # Builds the site ONCE. Everything downstream reuses what this uploads.
   site:
     name: Build and links

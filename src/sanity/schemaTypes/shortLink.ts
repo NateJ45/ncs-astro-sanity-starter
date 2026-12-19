@@ -161,7 +161,8 @@ export const shortLink = defineType({
       description:
         'Paste the whole address, starting with https://, such as a sign-up form or a booking page.',
       validation: (Rule) => [
-        Rule.uri({ scheme: ['http', 'https'] }),
+        // https only: Cloudflare refuses a plain http:// destination (card 245).
+        Rule.uri({ scheme: ['https'] }).error('Paste a whole address starting with https://.'),
         Rule.custom((value, context) => {
           const kind = (context.parent as { linkKind?: string } | undefined)?.linkKind;
           if (kind === 'url' && !value) return 'Paste the web address it should open.';

@@ -122,7 +122,18 @@ lines[at] = `  Content-Security-Policy: ${policy}`;
 // astro.config.mjs ships them as files. Fail here, not at deploy; warn near it.
 const LINE_LIMIT = 2000;
 const lineLength = lines[at].length;
-if (lineLength > LINE_LIMIT) {
+// Except in a build from live content (card 245): there, what an editor added (an embed) tipped
+// it over, and the website must still update. The same policy without the per-script hashes
+// is shorter. A build from fixed content (CI, a clone with no project) fails as before.
+const liveContent = process.env.PUBLIC_SANITY_PROJECT_ID && !process.env.SANITY_SNAPSHOT_URL;
+const short = `  Content-Security-Policy: frame-ancestors 'self'; object-src 'none'; base-uri 'self'; script-src ${scriptSrc({ ...all, inline: new Set(), handlers: new Set() }, extra)}`;
+const useShort = lineLength > LINE_LIMIT && liveContent && short.length <= LINE_LIMIT;
+if (useShort) {
+  lines[at] = short;
+  console.warn(
+    `${process.env.GITHUB_ACTIONS ? '::warning::' : '[csp] '}The Content-Security-Policy line was ${lineLength} characters (limit ${LINE_LIMIT}), so it lists no script hashes and allows any inline script. Look for new embeds or inline scripts.`,
+  );
+} else if (lineLength > LINE_LIMIT) {
   console.error(
     `[csp] The Content-Security-Policy line is ${lineLength} characters; Cloudflare's _headers limit is ${LINE_LIMIT}. ` +
       `Check vite.build.assetsInlineLimit is 0 and look for new inline scripts.` +
@@ -130,7 +141,7 @@ if (lineLength > LINE_LIMIT) {
   );
   process.exit(1);
 }
-if (lineLength > LINE_LIMIT - 100) {
+if (!useShort && lineLength > LINE_LIMIT - 100) {
   console.warn(
     `[csp] The Content-Security-Policy line is ${lineLength} of ${LINE_LIMIT} characters.`,
   );

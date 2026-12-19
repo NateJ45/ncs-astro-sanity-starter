@@ -22,6 +22,7 @@ import { PUBLISH_AT_GROUP, publishAtField } from './_publishAt';
 import { seoFields } from './_seoFields';
 import { RESERVED_SLUGS } from '../../lib/reservedSlugs';
 import { pageBuilderAuthoring } from '../pageBuilderAuthoring';
+import { addressRule } from '../addressRule';
 
 export const page = defineType({
   name: 'page',
@@ -53,15 +54,7 @@ export const page = defineType({
       description:
         'The end of the address, like "studio-tour" for example.com/studio-tour. Click Generate to make one from the title.',
       options: { source: 'title', maxLength: 96 },
-      validation: (Rule) =>
-        Rule.required().custom((slug) => {
-          const v = slug?.current;
-          if (!v) return 'Add a web address (click Generate).';
-          if (RESERVED_SLUGS.has(v))
-            return `"${v}" is already used by a built-in page. Pick a different address.`;
-          if (!/^[a-z0-9-]+$/.test(v)) return 'Use only lowercase letters, numbers, and dashes.';
-          return true;
-        }),
+      validation: addressRule({ reserved: RESERVED_SLUGS }),
     }),
     defineField({
       name: 'pageBuilder',

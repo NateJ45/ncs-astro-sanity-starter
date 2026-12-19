@@ -23,6 +23,7 @@ import { SECTION_TYPES, sectionArrayOptions } from './sections';
 import { pageBuilderAuthoring } from '../pageBuilderAuthoring';
 import { PrivatePasswordInput } from '../components/PrivatePasswordInput';
 import { isPasswordRecord } from '../../lib/private-pages';
+import { addressRule } from '../addressRule';
 
 export const privatePage = defineType({
   // The literal, not PRIVATE_TYPE: studio-icons.test.ts reads type names off disk.
@@ -52,13 +53,7 @@ export const privatePage = defineType({
       description:
         'The end of the address. "members" makes the page /private/members/. Click Generate to make one from the title.',
       options: { source: 'title', maxLength: 96 },
-      validation: (Rule) =>
-        Rule.required().custom((slug) => {
-          const v = slug?.current;
-          if (!v) return 'Add a web address (click Generate).';
-          if (!/^[a-z0-9-]+$/.test(v)) return 'Use only lowercase letters, numbers, and dashes.';
-          return true;
-        }),
+      validation: addressRule(),
     }),
     defineField({
       name: 'password',

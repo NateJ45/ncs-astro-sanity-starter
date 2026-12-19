@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "node scripts/with-workerd.mjs astro build && node scripts/purge-page-css.mjs && node scripts/build-brand-icons.mjs && node scripts/build-og-cards.mjs && node scripts/finish-share-cards.mjs && node --experimental-strip-types scripts/build-csp.mjs && node scripts/build-search-index.mjs",
+    "build": "node scripts/with-workerd.mjs astro build && node scripts/purge-page-css.mjs && node scripts/build-brand-icons.mjs && node scripts/build-og-cards.mjs && node scripts/finish-share-cards.mjs && node --experimental-strip-types scripts/build-csp.mjs && node scripts/build-search-index.mjs && node --experimental-strip-types scripts/check-deploy-files.mjs",
     "build:full": "npm run typegen && npm run build",
     "preview": "wrangler dev -c dist/server/wrangler.json",
     "astro": "astro",
@@ -42,6 +42,7 @@
     "test": "playwright test",
     "test:ui": "playwright test --ui",
     "test:unit": "node --experimental-strip-types --test src/lib/*.test.ts && npm run test:scripts",
+    "test:awkward": "node --experimental-strip-types scripts/awkward-build.mjs",
     "test:scripts": "node --test scripts/lib/*.test.mjs",
     "thumbnails": "node scripts/shoot-section-thumbnails.mjs",
     "test:visual": "playwright test -c playwright.visual.config.ts",

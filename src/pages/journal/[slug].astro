@@ -36,6 +36,7 @@ import Lightbox from '@/components/Lightbox.astro';
 import { formatDate } from '@/lib/format-date';
 import ShareButtons from '@/components/ShareButtons.astro';
 import SearchMeta from '@/components/search/SearchMeta.astro';
+import { buildableAddress } from '@/lib/web-address';
 
 // Enumerate slugs + carry prev/next refs (newest-first iteration).
 // Returns [] when journal is off — no detail pages build and they 404.
@@ -58,7 +59,7 @@ export async function getStaticPaths() {
         },
       };
     })
-    .filter((entry) => entry.params.slug);
+    .filter((entry) => buildableAddress(entry.params.slug)); // one odd address never stops the build (card 245)
 }
 
 const { slug } = Astro.params;

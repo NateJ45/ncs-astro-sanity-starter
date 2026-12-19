@@ -30,12 +30,22 @@ export const PHONE_OUTSIDE_NAMES = [
 
 const CHECKED = '2026-12-19';
 
+/** The starter's guide sections these three sit in. */
+type PhoneSection = 'Start here' | 'Pictures' | 'Housekeeping';
+
 /**
  * `skip` leaves out a guide this Studio has no use for: 'post-a-photo' with no `postPhoto` in
  * kit.config.ts, 'earlier-versions' with no nightly backup to look in.
+ *
+ * `sections` is for a site whose guide has other sections (card 245): which of its own each
+ * of these goes in, such as `{ Pictures: 'Photos', Housekeeping: 'Looking after the site' }`.
  */
-export function phoneGuides(contactName: string, skip: string[] = []): Guide[] {
-  const all: Guide[] = [
+export function phoneGuides(
+  contactName: string,
+  skip: string[] = [],
+  sections: Partial<Record<PhoneSection, Guide['category']>> = {},
+): Guide[] {
+  const all: (Omit<Guide, 'category'> & { category: PhoneSection })[] = [
     {
       slug: 'studio-on-your-phone',
       category: 'Start here',
@@ -185,6 +195,7 @@ export function phoneGuides(contactName: string, skip: string[] = []): Guide[] {
     .filter((g) => !skip.includes(g.slug))
     .map((g) => ({
       ...g,
+      category: (sections[g.category] ?? g.category) as string as Guide['category'],
       body: g.body
         .map((b) =>
           b.kind === 'seealso' ? { ...b, items: b.items.filter((i) => !skip.includes(i)) } : b,

@@ -372,6 +372,7 @@ has no column" or "fbcm is not a column" describe the matrix as it was when they
 | 240  | Sanity 7.1, astro 7.5.2, adapter 14.4.11, wrangler 4.176                                  | yes         | yes      | yes              | yes           | n/a                 | yes            | yes        | yes     |
 | 241  | The Studio interface: side menu, Home, tables, editor, one config per site                | no          | yes      | no               | no            | n/a                 | no             | no         | origin  |
 | 243  | A glossary in the Site Guide, with meanings on hover                                      | no          | yes      | no               | no            | n/a                 | no             | no         | no      |
+| 245  | One bad address or redirect can never stop a site updating                                | no          | yes      | no               | no            | n/a                 | no             | no         | no      |
 | 242  | The Site Guide as a wiki; guide videos removed; a test on button names in guides          | no          | yes      | no               | no            | n/a                 | no             | no         | no      |
 
 Rows 106 to 135 (2026-10-19) are recorded from the five-site rollout report. fbcm is not a column, so its rollout is on the card status lines only. A cell becomes `yes` only where the report names that card for that site. A broad round or a sync alone leaves the cell as it was, and the card says "synced, not individually verified". Rows 132 and 133 were missing from the matrix and are added here. PRs: fbcm #74 to #81, presacademy #107 to #116, reid-design-site #157 to #165, mas-monograms #117 to #126, stonesteps-50k #131 to #140 (#136 is its design-language PR).
@@ -13871,6 +13872,55 @@ outline beside the live preview. Sanity writes the place of an added item as one
 parts, so a check that reads `path[0]` misses it.
 
 **Applied (card 241):** starter. fbc-auburn is the origin and keeps its own copy for now.
+
+## Card 245: One bad entry can never stop a site updating (2026-12-19)
+
+**What it is.** An address rule on every slug field, the same rules on the redirect a rename files by itself, and a last
+build step that takes out any line Cloudflare would refuse. What is left out is named in the build log and in the
+Studio's Checkup. CI builds the site once from deliberately awkward content.
+
+**Why.** On fbcm a post was published at "Christmas Eve 2026" and its address then corrected. The Studio filed the old one
+as a redirect without the Redirect form's checks. The space made its `_redirects` line unreadable, and Cloudflare refused
+that upload and every one after it. CI could not see it coming, because it builds from a saved copy of the content. The
+vault gotcha is `redirect-with-a-space-blocks-every-deploy`.
+
+**What the awkward build found.** A redirect from an address with a stray percent sign (`/50%`) stopped the build; so
+did a page address with a slash in it or 300 letters long, and a list that linked to a deleted document. All three are fixed below.
+
+**Canonical copies (PORTABLE).** `src/lib/web-address.ts`, `src/lib/deploy-files.ts`, `src/lib/studio-checkup-addresses.ts`, `src/lib/sanity-gaps.ts`
+(each with its test), `src/sanity/addressRule.ts`, `scripts/check-deploy-files.mjs`, `scripts/awkward-build.mjs`,
+`scripts/lib/address-rule.test.mjs`. Changed: `redirects.ts`, `short-links.ts`, `build-csp.mjs`, `slugRedirect.tsx`,
+`pageOps.ts`, `phoneGuides.ts`.
+
+**Install in a site**
+
+1. Run `node tools/studio-interface/copy.mjs <site> --apply`. It brings these files too. Shared files the site keeps its
+   own version of are left alone and listed, for you to merge by hand.
+2. Give every slug field `validation: addressRule()`: `{ reserved: RESERVED_SLUGS }` on the custom page,
+   `{ optional: true }` where it may be empty. `address-rule.test.mjs` names any field without it.
+3. Use `redirectFromProblem` and `redirectToProblem` in `schemaTypes/redirect.ts`, and `['https']` in `shortLink.ts`.
+4. In `astro.config.mjs`, pass `buildRedirectMap` its second argument so skipped entries are named, read
+   `SANITY_SNAPSHOT_URL` in `cmsQuery`, and turn the "too many rules" error into a warning.
+5. In `package.json`, make `node --experimental-strip-types scripts/check-deploy-files.mjs` the LAST step of `build` and
+   add `test:awkward`. In `ci.yml`, run it at the end of the Static checks job.
+6. Register `...addressRules({...})` in `src/sanity/kit.config.ts`, with a route for EVERY type that has a page.
+7. In every `getStaticPaths` that reads an address from Sanity, filter with `buildableAddress`. In `sanityFetch`, return
+   `withoutGaps(...)`.
+8. Run `npm run test:awkward` and fix what it finds in the site's own pages. `-- --only <type>` narrows it down.
+9. fbcm: delete `src/lib/redirect-spaces.ts` and its use; this replaces it.
+
+**Choices**
+
+- An untidy address that is already live still publishes, with a warning. Refusing it would trap the page.
+- A redirect to plain `http://` is refused. Cloudflare accepts only a path or `https://`.
+- When an editor's embeds or pasted scripts push the script policy past 2,000 characters, a live build sends it without
+  the per-script hashes and warns. The website updates, but inline scripts are not checked until somebody trims it.
+- `phoneGuides()` takes a third argument, the site's own guide section for each guide, so a site with other section names
+  passes its type check (found by reid-design-site).
+
+**Verified:** VERIFIED
+
+**Applied (card 245):** starter.
 
 ## Card 243: A glossary in the Site Guide, with meanings on hover (2026-12-19)
 

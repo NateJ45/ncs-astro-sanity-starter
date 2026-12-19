@@ -34,6 +34,7 @@ import { createImageUrlBuilder } from '@sanity/image-url';
 // `./package.json`, so the deep import resolves at runtime through bundler
 // leniency while `astro check` reports it as a missing module.
 import type { SanityImageSource } from '@sanity/image-url';
+import { withoutGaps } from './sanity-gaps';
 
 const projectId = import.meta.env.PUBLIC_SANITY_PROJECT_ID;
 const dataset = import.meta.env.PUBLIC_SANITY_DATASET ?? 'production';
@@ -155,7 +156,8 @@ export async function sanityFetch<T>(
     return fallback;
   }
   try {
-    return await fetchWithRetry<T>(query, params);
+    // A link to a deleted document leaves a null in a list; one of those stops a build (card 245).
+    return withoutGaps(await fetchWithRetry<T>(query, params));
   } catch (err) {
     // A production build must not quietly ship placeholder content: if Sanity
     // is unreachable or refusing requests (a quota block, an outage), fail the
