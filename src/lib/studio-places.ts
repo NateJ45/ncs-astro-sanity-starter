@@ -71,8 +71,10 @@ export function placeFor(ids: string[], places: Place[]): Place | undefined {
 const RARE = /(category|categories|group|preset|redirect|link|form|popup|private)/i;
 
 /** What New makes when the site does not say: the document types with a list, main lists first. */
-export function newTypes(model: DeskModel, limit = 6): string[] {
-  const lists = flatItems(model).filter((i) => i.kind === 'list' && i.type && !RARE.test(i.type));
+export function newTypes(model: DeskModel, limit = 6, hidden: string[] = []): string[] {
+  const lists = flatItems(model).filter(
+    (i) => i.kind === 'list' && i.type && !RARE.test(i.type) && !hidden.includes(i.type),
+  );
   const main = lists.filter((i) => i.folder && model.homes[i.folder.id] === i.id);
   return [...new Set([...main, ...lists].map((i) => i.type as string))].slice(0, limit);
 }

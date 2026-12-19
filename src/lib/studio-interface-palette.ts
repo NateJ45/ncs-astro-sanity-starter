@@ -191,15 +191,26 @@ export const TONE_COLORS: Record<Scheme, Record<string, { fg: string; bg: string
   },
 };
 
+export type ToneOverrides = Partial<
+  Record<Scheme, Record<string, Partial<{ fg: string; bg: string; bd: string }>>>
+>;
+
 const kebab = (s: string) => s.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
 
 /** One scheme's declarations: `--si-ground:#fff;...` */
-export function paletteDeclarations(colors: InterfaceColors, scheme: Scheme): string {
-  const tones = Object.entries(TONE_COLORS[scheme]).flatMap(([tone, c]) => [
-    `--si-${tone}-fg:${c.fg}`,
-    `--si-${tone}-bg:${c.bg}`,
-    `--si-${tone}-bd:${c.bd}`,
-  ]);
+export function paletteDeclarations(
+  colors: InterfaceColors,
+  scheme: Scheme,
+  own: ToneOverrides = {},
+): string {
+  const tones = Object.entries(TONE_COLORS[scheme]).flatMap(([tone, base]) => {
+    const c = { ...base, ...own[scheme]?.[tone] };
+    return [
+      `--si-${tone}-fg:${readable(c.fg, [c.bg])}`,
+      `--si-${tone}-bg:${c.bg}`,
+      `--si-${tone}-bd:${c.bd}`,
+    ];
+  });
   return [...Object.entries(colors).map(([k, v]) => `--si-${kebab(k)}:${v}`), ...tones].join(';');
 }
 
@@ -207,12 +218,16 @@ export function paletteDeclarations(colors: InterfaceColors, scheme: Scheme): st
 export function paletteCss(
   input: PaletteInput,
   treatment: MenuTreatment,
-  overrides: { light?: Partial<InterfaceColors>; dark?: Partial<InterfaceColors> } = {},
+  overrides: {
+    light?: Partial<InterfaceColors>;
+    dark?: Partial<InterfaceColors>;
+    tones?: ToneOverrides;
+  } = {},
 ): string {
   const light = interfaceColors(input, 'light', treatment, overrides.light);
   const dark = interfaceColors(input, 'dark', treatment, overrides.dark);
   return (
-    `:root{${paletteDeclarations(light, 'light')}}\n` +
-    `:root[data-si-scheme="dark"]{${paletteDeclarations(dark, 'dark')}}`
+    `:root{${paletteDeclarations(light, 'light', overrides.tones)}}\n` +
+    `:root[data-si-scheme="dark"]{${paletteDeclarations(dark, 'dark', overrides.tones)}}`
   );
 }

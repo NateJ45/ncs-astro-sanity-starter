@@ -13785,6 +13785,9 @@ the stone and the colors taken out, and every choice moved into one file a site 
 with bulk actions, a wide editor with cards and "Ready to publish", section windows, and an outline beside the Live
 preview. An empty config gives a complete Studio, worked out from `structure.ts`, the schema and `brand.config.json`.
 The config changes structure, not only color: three menu treatments, five Homes, the groups, the cards and their order.
+The menu mixes tools with links to a list, a document or one field; Home takes the site's own cards; a table takes the
+site's own tabs and order, or is read-only; types can be hidden or named from any field. These came from what the six
+sites asked for before the first copy.
 
 **Files to copy:** `node tools/studio-interface/copy.mjs <site folder> --apply` from an up-to-date starter. It prints
 anything the site lacks. The list, the `sanity.config.ts` wiring and the config reference are in

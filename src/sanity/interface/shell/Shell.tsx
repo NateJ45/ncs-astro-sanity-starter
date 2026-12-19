@@ -72,17 +72,19 @@ import { useStudioLink } from '../../kit/shared';
 import { cx } from '../ui/cx';
 import { todayLine } from '../../../lib/studio-home';
 import { deskPaneIcon, deskTypeIcon } from './deskIcons';
-import { contentPlaces, placeFor } from '../../../lib/studio-places';
+import { contentPlaces, placeFor, type Place } from '../../../lib/studio-places';
 import {
   DEFAULT_HINTS,
   groupTools,
   homeSettings,
   interfaceOn,
+  menuLinks,
   menuSettings,
   nameLines,
   ui,
+  type MenuLink,
 } from '../../../lib/studio-interface';
-import { interfaceVars } from '../ui/vars';
+import { atScale, interfaceVars } from '../ui/vars';
 import { useDeskModel, type DeskResolver } from '../desk/readDesk';
 import {
   deskGroups,
@@ -137,6 +139,12 @@ const toolHint = (name: string): string | undefined =>
 /** Content's lists for this site, from its desk or its config. */
 export const places = () => contentPlaces(getDeskModel(), ui().menu?.listItems);
 
+/** The lists the site put in its groups by name ({ pane } links), as places. */
+const linkPlaces = () =>
+  menuLinks(menuSettings().groups).flatMap((l) =>
+    'pane' in l.to ? contentPlaces(getDeskModel(), [{ pane: l.to.pane, title: l.title }]) : [],
+  );
+
 /** Sanity draws its tool tabs in the top bar from media index 3; so does the rail. */
 function useWide() {
   return useMediaIndex() >= 3;
@@ -172,7 +180,9 @@ function useWhere() {
     tool: state?.tool,
     /** The first pane of the address. */
     pane: ids[0] as string | undefined,
-    place: placeFor(ids, places()),
+    // A list the site put in the menu by name wins over its place under Content.
+    place: placeFor(ids, linkPlaces()) ?? placeFor(ids, places()),
+    ids,
     doc: last || intent?.id || undefined,
     /** Opened by intent: no list before it in the address, so it may have no title yet. */
     intent: Boolean(table),
@@ -307,9 +317,11 @@ function ToolList({
   const drafts = useDraftCount();
   const messages = useNewMessages(tools.some((t) => t.name === 'messages'));
   const menu = menuSettings();
-  const lists = places();
+  const named = linkPlaces();
+  // A list with a row of its own is not repeated under Content.
+  const lists = places().filter((p) => !named.some((n) => n.pane === p.pane));
   const counts = useContentCounts(
-    Object.fromEntries(lists.flatMap((p) => (p.type ? [[p.pane, p.type]] : []))),
+    Object.fromEntries([...named, ...lists].flatMap((p) => (p.type ? [[p.pane, p.type]] : []))),
   );
   const badges: Record<string, NonNullable<Parameters<typeof NavItem>[0]['badge']>> = {
     structure: {
@@ -322,36 +334,66 @@ function ToolList({
       tone: 'alert',
     },
   };
+  const onDoc = (id: string) =>
+    where.tool === 'structure' && (where.doc === id || where.ids.includes(id));
+  const onOwnDoc = menuLinks(menu.groups).some((l) => 'doc' in l.to && onDoc(l.to.doc));
   const go = (link: ReturnType<typeof linkTo>) => (e: MouseEvent) => {
     link.onClick(e);
     onNavigate?.();
   };
 
-  const listLinks = (sub: boolean) =>
-    lists.map((item) => {
-      // Straight to the folder's table, not the folder's own thin list (studio-places.ts).
-      const link = linkTo({ pane: item.open });
-      const count = counts?.[item.pane];
-      return (
-        <NavItem
-          key={item.pane}
-          sub={sub}
-          Icon={sub ? undefined : (deskPaneIcon(item.pane, item.type) as ComponentType)}
-          href={link.href}
-          onClick={go(link)}
-          current={where.tool === 'structure' && where.place?.pane === item.pane}
-          trail={count ? String(count.total) : undefined}
-          hint={
-            count
-              ? `${count.total} on the website${count.drafts ? `, ${count.drafts} waiting to publish` : ''}`
-              : undefined
-          }
-          badge={{ count: count?.drafts ?? null, label: 'waiting to publish' }}
-        >
-          {item.title}
-        </NavItem>
-      );
-    });
+  const listLink = (item: Place, sub: boolean, Own?: ComponentType, own?: string) => {
+    // Straight to the folder's table, not the folder's own thin list (studio-places.ts).
+    const link = linkTo({ pane: item.open });
+    const count = counts?.[item.pane];
+    return (
+      <NavItem
+        key={item.pane}
+        sub={sub}
+        Icon={sub ? undefined : (Own ?? (deskPaneIcon(item.pane, item.type) as ComponentType))}
+        href={link.href}
+        onClick={go(link)}
+        current={where.tool === 'structure' && where.place?.pane === item.pane}
+        trail={count ? String(count.total) : undefined}
+        hint={
+          count
+            ? `${count.total} on the website${count.drafts ? `, ${count.drafts} waiting to publish` : ''}`
+            : own
+        }
+        badge={{ count: count?.drafts ?? null, label: 'waiting to publish' }}
+      >
+        {item.title}
+      </NavItem>
+    );
+  };
+  const listLinks = (sub: boolean) => lists.map((item) => listLink(item, sub));
+
+  /** A row the site wrote itself: a list, a document, a field, something new, or a tool. */
+  const ownLink = (row: MenuLink) => {
+    const { to, title, icon, hint } = row;
+    if ('pane' in to) {
+      const item = named.find((p) => p.pane === to.pane);
+      return item ? listLink(item, false, icon, hint) : null;
+    }
+    const link = linkTo(to);
+    return (
+      <NavItem
+        key={title}
+        href={link.href}
+        onClick={go(link)}
+        current={'doc' in to ? onDoc(to.doc) : 'tool' in to && where.tool === to.tool}
+        Icon={
+          icon ??
+          ('tool' in to
+            ? toolIcon(to.tool)
+            : (deskTypeIcon('doc' in to ? (to.type ?? to.doc) : to.create) as ComponentType))
+        }
+        hint={hint}
+      >
+        {title}
+      </NavItem>
+    );
+  };
 
   return (
     <nav aria-label="Studio" className={`ash-nav ash-nav--${variant}`}>
@@ -360,6 +402,7 @@ function ToolList({
           <div className="ash-group">
             {group.title ? <div className="ash-group__title">{group.title}</div> : null}
             {group.tools.map((tool) => {
+              if ('to' in tool) return ownLink(tool);
               const link = linkTo({ tool: tool.name });
               const isContent = tool.name === 'structure';
               const subs =
@@ -370,7 +413,7 @@ function ToolList({
                   <NavItem
                     href={link.href}
                     onClick={go(link)}
-                    current={where.tool === tool.name && !(isContent && where.place)}
+                    current={where.tool === tool.name && !(isContent && (where.place || onOwnDoc))}
                     Icon={toolIcon(tool.name)}
                     hint={toolHint(tool.name)}
                     badge={badges[tool.name]}
@@ -383,7 +426,8 @@ function ToolList({
               );
             })}
           </div>
-          {menu.lists === 'group' && group.tools.some((t) => t.name === 'structure') ? (
+          {menu.lists === 'group' &&
+          group.tools.some((t) => 'name' in t && t.name === 'structure') ? (
             <div className="ash-group">
               <div className="ash-group__title">On the website</div>
               {listLinks(false)}
@@ -510,22 +554,30 @@ function Rail({ collapsed, onToggle }: { collapsed: boolean; onToggle: () => voi
   const home = linkTo({ tool: 'home' });
   const words = nameLines(brand.name);
   const { markShape } = menuSettings();
+  const Own = ui().menu?.brand;
 
   return (
     <aside className="ash-rail" aria-label="Studio menu" data-tour="shell-rail">
       <a
         href={home.href}
         onClick={home.onClick}
-        className="ash-brand"
+        className={cx('ash-brand', Own && 'ash-brand--own')}
+        aria-label={Own ? `${words.full}: Home` : undefined}
         title={collapsed ? `${words.full}: Home` : undefined}
       >
-        <span className={cx('ash-brand__mark', `ash-brand__mark--${markShape}`)} aria-hidden>
-          <img src={ui().menu?.mark ?? '/favicon.svg'} alt="" draggable={false} />
-        </span>
-        <span className="ash-brand__words">
-          {words.lead && <span className="ash-brand__lead">{words.lead}</span>}
-          <span className="ash-brand__name">{words.name}</span>
-        </span>
+        {Own && !collapsed ? (
+          <Own />
+        ) : (
+          <>
+            <span className={cx('ash-brand__mark', `ash-brand__mark--${markShape}`)} aria-hidden>
+              <img src={ui().menu?.mark ?? '/favicon.svg'} alt="" draggable={false} />
+            </span>
+            <span className="ash-brand__words">
+              {words.lead && <span className="ash-brand__lead">{words.lead}</span>}
+              <span className="ash-brand__name">{words.name}</span>
+            </span>
+          </>
+        )}
       </a>
       <div className="ash-rail__scroll">
         <ToolList tools={tools} variant="rail" />
@@ -748,8 +800,9 @@ export const interfaceShell = definePlugin<ShellOptions>((options) => {
         data-marker={menu.marker}
         data-headings={menu.headings}
         data-density={menu.density}
+        data-icons={ui().menu?.showIcons === false ? 'off' : undefined}
       >
-        <style>{interfaceVars() + SHELL_CSS}</style>
+        <style>{interfaceVars() + atScale(SHELL_CSS)}</style>
         <CommandPalette />
         <ShortcutsSheet />
         {!wide && <PhonePreviewOpener />}

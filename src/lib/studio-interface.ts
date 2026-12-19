@@ -19,7 +19,7 @@
 import type { ComponentType, ReactNode } from 'react';
 import type { StudioTarget } from './studio-kit.ts';
 import type { CollectionOverride } from './studio-collections.ts';
-import type { InterfaceColors, MenuTreatment } from './studio-interface-palette.ts';
+import type { InterfaceColors, MenuTreatment, ToneOverrides } from './studio-interface-palette.ts';
 import type { LaunchStep } from './studio-launch.ts';
 import type { ReadyRule } from './studio-ready.ts';
 import type { EditorLayoutOverride } from './editor-layout.ts';
@@ -53,6 +53,9 @@ export type HomeCardId =
   | 'videos'
   | 'rail';
 
+/** A built-in card by name, or a component of the site's own. */
+export type HomeCard = HomeCardId | ComponentType;
+
 /**
  * How Home is laid out. Different layouts, not different colors:
  *   columns  a greeting band, then two or three columns of cards
@@ -63,12 +66,29 @@ export type HomeCardId =
  */
 export type HomeArrangement = 'columns' | 'focus' | 'board' | 'split' | 'kit';
 
+/**
+ * A menu row that is not a whole tool: a list ({ pane: 'journal;journalEntry' }), a document
+ * ({ doc: 'siteSettings' }), one field of it ({ doc: 'homePage', field: 'gallery' }), a new
+ * document ({ create: 'event' }) or a tool under another name.
+ */
+export interface MenuLink {
+  title: string;
+  to: StudioTarget;
+  icon?: ComponentType;
+  hint?: string;
+}
+
 export interface MenuGroup {
   /** The small heading. Empty: no heading. */
   title: string;
-  /** Tool names, in order. A tool this person does not have is skipped. */
-  tools: string[];
+  /** Tool names and links, in order. What this person cannot open is skipped. */
+  tools: (string | MenuLink)[];
 }
+
+/** One row of the New menu: a document type, or anywhere else with a name. */
+export type NewItemConfig =
+  | { type: string; title?: string; icon?: ComponentType }
+  | { title: string; to: StudioTarget; icon?: ComponentType };
 
 /** One thing the bell can say, from a site's own source. */
 export interface BellItem {
@@ -105,6 +125,8 @@ export interface StudioInterfaceConfig {
     layouts?: Record<string, EditorLayoutOverride>;
     /** Types that keep Sanity's plain form. */
     plain?: string[];
+    /** `false`: no "Take off the website" action. */
+    takeOff?: boolean;
   };
 
   menu?: {
@@ -125,6 +147,8 @@ export interface StudioInterfaceConfig {
     /** Tools the menu and the palette never list (they still open from a link). */
     hidden?: string[];
     icons?: Record<string, ComponentType>;
+    /** `false`: words only while the menu is open. Folded, it always has icons. */
+    showIcons?: boolean;
     hints?: Record<string, string>;
     /** Content's lists: `open` shows them while Content is open, `always`, or as their own `group`. */
     lists?: 'open' | 'always' | 'group';
@@ -137,6 +161,8 @@ export interface StudioInterfaceConfig {
     mark?: string;
     /** `round` sits it on a pale disc, `plain` draws it as it is. */
     markShape?: 'round' | 'square' | 'plain';
+    /** The site's own lockup in place of the mark and the name. It may paint its own ground. */
+    brand?: ComponentType;
     /** How many recently edited documents to list; 0 for none. */
     recent?: number;
     /** A card of the site's own at the bottom of the menu (opening hours, a next event). */
@@ -144,7 +170,12 @@ export interface StudioInterfaceConfig {
   };
 
   /** Colors, per scheme. Each one is checked for contrast and nudged if it cannot be read. */
-  colors?: { light?: Partial<InterfaceColors>; dark?: Partial<InterfaceColors> };
+  colors?: {
+    light?: Partial<InterfaceColors>;
+    dark?: Partial<InterfaceColors>;
+    /** The status tones (ok, warn, alert, info, quiet, draft), each { fg, bg, bd }. */
+    tones?: ToneOverrides;
+  };
 
   type?: {
     /** CSS font stacks. Default: brand.config.json `studio.fonts`. */
@@ -154,14 +185,18 @@ export interface StudioInterfaceConfig {
     headingWeight?: number;
     /** Corner size in pixels for cards; buttons take two thirds of it. Default: the brand's radius. */
     corners?: number;
-    /** 1.1 makes every field and list a tenth larger. */
+    /** Corner size of buttons, when it is not two thirds of `corners`. 999 makes them round. */
+    buttonCorners?: number;
+    /** 1.1 makes every field, list and menu row a tenth larger. */
     scale?: number;
   };
 
   home?: {
     arrangement?: HomeArrangement;
     /** The cards, in order, in as many columns as you list. Default: per arrangement. */
-    cards?: HomeCardId[][];
+    cards?: HomeCard[][];
+    /** `false` drops the small live picture of the website, keeping its status. */
+    thumbnail?: boolean;
     /** Default: the kit's quickActions. */
     actions?: HomeAction[];
     /** A line under the greeting. */
@@ -183,7 +218,11 @@ export interface StudioInterfaceConfig {
     /** Types that keep Sanity's plain list. */
     plainLists?: string[];
     /** What the New menu makes, in order. Default: the types with a table that are added to often. */
-    newItems?: { type: string; title?: string; icon?: ComponentType }[];
+    newItems?: NewItemConfig[];
+    /** Types kept out of the overview, counts, search, New, Recently edited and Needs you. */
+    hiddenTypes?: string[];
+    /** Where a type keeps its name, in GROQ, when it is not a usual field: { photo: 'image.alt' }. */
+    names?: Record<string, string>;
     /** The overview's cards, by document type. Default: the menu's lists. */
     overview?: string[];
     /** A line icon per document type or desk id. */
@@ -195,6 +234,8 @@ export interface StudioInterfaceConfig {
     rules?: Record<string, ReadyRule[]>;
     /** Types that show no panel. */
     skip?: string[];
+    /** Leftover words of this site's own to catch, beside [Placeholder: ...] and the like. */
+    placeholder?: RegExp;
   };
 
   /** What "Needs you" calls out of date. Default: pages untouched for a year, ended notices. */
@@ -327,19 +368,27 @@ export function menuSettings(c: StudioInterfaceConfig = config): ResolvedMenu {
   };
 }
 
-/** The tools in the menu's groups; what no group names goes under "More", so nothing is lost. */
+/** The tool a target opens in: what decides whether this person sees the link. */
+export const toolOf = (to: StudioTarget): string => ('tool' in to ? to.tool : 'structure');
+
+/** The links a site put in its groups. */
+export const menuLinks = (groups: MenuGroup[]): MenuLink[] =>
+  groups.flatMap((g) => g.tools.filter((t): t is MenuLink => typeof t !== 'string'));
+
+/** The rows in the menu's groups; a tool no group names goes under "More", so nothing is lost. */
 export function groupTools<T extends { name: string }>(
   tools: T[],
   menu: Pick<ResolvedMenu, 'groups' | 'foot' | 'hidden'>,
-): { title: string; tools: T[] }[] {
+): { title: string; tools: (T | MenuLink)[] }[] {
   const byName = new Map(tools.map((t) => [t.name, t]));
   const placed = new Set<string>(menu.foot);
   const groups = menu.groups.map((g) => ({
     title: g.title,
-    tools: g.tools.flatMap((name) => {
-      const tool = byName.get(name);
-      if (!tool || placed.has(name)) return [];
-      placed.add(name);
+    tools: g.tools.flatMap((row): (T | MenuLink)[] => {
+      if (typeof row !== 'string') return byName.has(toolOf(row.to)) ? [row] : [];
+      const tool = byName.get(row);
+      if (!tool || placed.has(row)) return [];
+      placed.add(row);
       return [tool];
     }),
   }));
@@ -396,7 +445,7 @@ const HOME_COLUMNS: Record<Exclude<HomeArrangement, 'kit'>, HomeCardId[][]> = {
 
 export interface ResolvedHome {
   arrangement: HomeArrangement;
-  cards: HomeCardId[][];
+  cards: HomeCard[][];
   greeting: 'band' | 'plain' | 'filled';
 }
 

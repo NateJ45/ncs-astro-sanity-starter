@@ -40,6 +40,10 @@ export const SHELL_CSS = `
 .ash-brand__mark--square{border-radius:8px}
 .ash-brand__mark--plain{border-radius:0;background:none}
 .ash-brand__mark--plain img{width:40px;height:40px}
+/* The site's own lockup (menu.brand) brings its own space and ground. */
+.ash-brand--own{display:block;padding:0}
+[data-collapsed] .ash-brand--own{display:flex;padding:18px 0 16px}
+[data-wide][data-icons="off"]:not([data-collapsed]) .ash-rail__scroll .ash-item__icon{display:none}
 .ash-brand__words{display:grid;gap:4px;min-width:0}
 .ash-brand__name{font-family:var(--si-display);font-size:clamp(18px,calc(var(--si-menu-width) / 11),25px);font-weight:var(--si-heading-weight);line-height:1.1;overflow-wrap:anywhere;color:var(--ash-ink)}
 .ash-brand__lead{font-family:var(--si-display);font-size:9.5px;line-height:1;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;color:var(--ash-title)}

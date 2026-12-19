@@ -46,7 +46,7 @@ import { EditIcon } from '@sanity/icons/Edit';
 import { WarningOutlineIcon } from '@sanity/icons/WarningOutline';
 import type { KitConfig } from '../../kit/types';
 import { useScheduledTypes } from '../../kit/HomeCards';
-import { homeSettings, ui, type HomeAction, type HomeCardId } from '../../../lib/studio-interface';
+import { homeSettings, ui, type HomeAction, type HomeCard } from '../../../lib/studio-interface';
 import { getDeskModel } from '../../../lib/studio-desk-nav';
 import { contentPlaces } from '../../../lib/studio-places';
 import { NewsCard, PagesCard, RailCards, VideosCard, WeekCard } from './KitCards';
@@ -99,12 +99,13 @@ import { NeedPill, StatusPill, TonePill, type PillTone } from '../ui/status';
 import { EmptyState, Skeleton } from '../ui/EmptyState';
 import { studioApi, WORKFLOW_API_VERSION } from '../../workflow/studioApi';
 import { useRsvpOverview } from '../../mail/rsvpData';
-import { useRecentDocsState, CONTENT_DOCS, NAME } from '../shell/shellData';
+import { useRecentDocsState, contentDocs, nameOf } from '../shell/shellData';
 import { deskTypeIcon } from '../shell/deskIcons';
 import { useQueue, type QueueState } from './useQueue';
 import { HOME_CSS } from './home.css';
 import { DELIGHT_CSS, MOMENTS, ms, play, useOncePerSession, WordReveal } from '../ui/delight';
 import { MOTION } from '../ui/surface';
+import { atScale } from '../ui/vars';
 import { cx } from '../ui/cx';
 
 const SHOWN = 6;
@@ -368,7 +369,7 @@ function SiteCard({ config }: { config: KitConfig }) {
         )
       }
     >
-      <SiteShot />
+      {ui().home?.thumbnail === false ? null : <SiteShot />}
       <div className="ahm-site__row">
         <p className="ahm-site__when">
           {!live ? (
@@ -698,13 +699,14 @@ interface DraftDoc {
   publishAt: string | null;
 }
 
-const DRAFTS_QUERY = `*[_id in path("drafts.**") && ${CONTENT_DOCS}] | order(_updatedAt desc)[0...60]{
+const draftsQuery =
+  () => `*[_id in path("drafts.**") && ${contentDocs()}] | order(_updatedAt desc)[0...60]{
   "id": _id, "type": _type, "updatedAt": _updatedAt, publishAt,
-  "name": ${NAME},
+  "name": ${nameOf()},
   "published": count(*[_id == string::split(^._id, "drafts.")[1]]) > 0
 }`;
 
-const fetchDrafts = (client: SanityClient) => client.fetch<DraftDoc[]>(DRAFTS_QUERY);
+const fetchDrafts = (client: SanityClient) => client.fetch<DraftDoc[]>(draftsQuery());
 
 /** A singleton (id = type) goes by its type's name, never a stray title. */
 function draftName(d: DraftDoc, typeTitle: string): string {
@@ -1237,7 +1239,7 @@ export function makeHome(config: KitConfig) {
     const content = has(tools, 'structure');
     return (
       <div className="ahm-scroll">
-        <style>{HOME_CSS + DELIGHT_CSS}</style>
+        <style>{atScale(HOME_CSS) + DELIGHT_CSS}</style>
         <div className="ahm">
           <div className="ahm__in" data-arrangement={homeSettings().arrangement}>
             <Greeting config={config} />
@@ -1265,7 +1267,11 @@ function Cards({ config, drafts }: { config: KitConfig; drafts: QueueState<Draft
   const { arrangement, cards } = homeSettings();
   const content = has(tools, 'structure');
 
-  const card = (id: HomeCardId): ReactNode => {
+  const card = (id: HomeCard): ReactNode => {
+    if (typeof id !== 'string') {
+      const Own = id;
+      return <Own />;
+    }
     switch (id) {
       case 'website':
         return <SiteCard config={config} />;
@@ -1300,10 +1306,10 @@ function Cards({ config, drafts }: { config: KitConfig; drafts: QueueState<Draft
   };
   const columns = cards.filter((c) => c.length > 0);
   const extra = ui().home?.extra ?? [];
-  const column = (ids: HomeCardId[], n: number) => (
+  const column = (ids: HomeCard[], n: number) => (
     <div className="ahm-col" key={n}>
-      {ids.map((id) => (
-        <Fragment key={id}>{card(id)}</Fragment>
+      {ids.map((id, i) => (
+        <Fragment key={typeof id === 'string' ? id : `own-${i}`}>{card(id)}</Fragment>
       ))}
       {n === columns.length - 1 ? extra.map((Extra, i) => <Extra key={i} />) : null}
     </div>

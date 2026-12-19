@@ -23,6 +23,7 @@ import { ui } from '../../../lib/studio-interface';
 import { flatItems, getDeskModel, shortTitle, type DeskModel } from '../../../lib/studio-desk-nav';
 import { contentPlaces, type Place } from '../../../lib/studio-places';
 import { collectionFor } from '../collections/defs';
+import { atScale } from '../ui/vars';
 
 /** More single documents than this in a folder read better behind one link. */
 const MANY = 10;
@@ -37,7 +38,9 @@ function arrange(model: DeskModel): { cards: Place[]; more: Link[] } {
   const root = (i: (typeof flat)[number]) => (i.path.length > 1 ? i.path[0] : undefined);
   const long = (id: string) =>
     flat.filter((i) => root(i) === id && i.kind !== 'list').length > MANY;
+  const hidden = ui().content?.hiddenTypes ?? [];
   const all: Link[] = flat.flatMap((i) => {
+    if (i.type && hidden.includes(i.type)) return [];
     const top = root(i);
     if (top && i.kind !== 'list' && long(top)) {
       const folder = model.items.find((x) => x.id === top);
@@ -52,7 +55,7 @@ function arrange(model: DeskModel): { cards: Place[]; more: Link[] } {
         const hit = all.find((l) => l.type === type);
         return hit ? [{ pane: hit.open, open: hit.open, title: hit.title, type }] : [];
       })
-    : places.filter((p) => p.type);
+    : places.filter((p) => p.type && !hidden.includes(p.type));
   const shown = new Set(cards.map((c) => c.open));
   const folders = new Set(flatItems(model).flatMap((i) => (i.folder ? [i.folder.id] : [])));
   return {
@@ -125,7 +128,7 @@ export function ContentOverview() {
 
   return (
     <KitScope>
-      <style>{CSS}</style>
+      <style>{atScale(CSS)}</style>
       <div className="co">
         <div className="co-head">
           <h1 className="co-title">Content</h1>
@@ -153,14 +156,16 @@ export function ContentOverview() {
                   <span className="co-open" aria-hidden>
                     Open <ArrowRightIcon />
                   </span>
-                  <button
-                    type="button"
-                    className="co-new"
-                    onClick={() => router.navigateIntent('create', { type })}
-                  >
-                    <AddIcon aria-hidden />
-                    {def?.newLabel}
-                  </button>
+                  {def?.readOnly ? null : (
+                    <button
+                      type="button"
+                      className="co-new"
+                      onClick={() => router.navigateIntent('create', { type })}
+                    >
+                      <AddIcon aria-hidden />
+                      {def?.newLabel}
+                    </button>
+                  )}
                 </div>
               </li>
             );

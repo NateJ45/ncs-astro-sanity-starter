@@ -44,9 +44,20 @@ describe('the menu', () => {
   it('never loses a tool: one no group names goes under More', () => {
     const tools = ['home', 'structure', 'brand-kit', 'site-guide', 'releases'].map(tool);
     const groups = groupTools(tools, menuSettings({}));
-    const shown = groups.flatMap((g) => g.tools.map((t) => t.name));
+    const shown = groups.flatMap((g) => g.tools.map((t) => ('name' in t ? t.name : t.title)));
     assert.deepEqual(shown, ['home', 'structure', 'brand-kit']); // the guide is in the foot
     assert.equal(groups.at(-1)?.title, 'More');
+  });
+  it('mixes tools with lists, documents and fields, and hides what a person cannot open', () => {
+    const row = { title: 'Stories', to: { pane: 'journal;journalEntry' } };
+    const field = { title: 'Gallery', to: { doc: 'homePage', field: 'gallery' } };
+    const menu = menuSettings({
+      menu: { groups: [{ title: 'Work', tools: [row, 'media', field] }] },
+    });
+    const all = groupTools(['structure', 'media'].map(tool), menu);
+    assert.deepEqual(all[0].tools, [row, tool('media'), field]);
+    const some = groupTools([tool('media')], menu);
+    assert.deepEqual(some[0].tools, [tool('media')]);
   });
   it('skips a group whose tools this person does not have', () => {
     const groups = groupTools([tool('home')], menuSettings({}));

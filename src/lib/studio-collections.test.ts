@@ -312,3 +312,53 @@ test('empty copy: a bare list offers create, a filtered tab is calm with no butt
     }
   }
 });
+
+test('a drag order is the first sort, and a site can add its own tabs and make a list read-only', () => {
+  const def = deriveCollection(
+    {
+      name: 'tier',
+      title: 'Tier',
+      fields: [
+        { name: 'title', type: 'string' },
+        { name: 'orderRank', type: 'string' },
+      ],
+    },
+    { tabs: ['all', { key: 'sold', label: 'Sold', filter: 'sold == true' }], readOnly: true },
+  );
+  assert.deepEqual(def.defaultSort, { key: 'rank', dir: 'asc' });
+  assert.equal(def.readOnly, true);
+  const query = collectionQuery(def);
+  assert.match(query, /"rank": orderRank/);
+  assert.match(query, /"marks": \{"sold": sold == true\}/);
+  const rows = rowsFromDocs(
+    [
+      { _id: 'b', title: 'B', rank: '0|b', marks: { sold: true } },
+      { _id: 'a', title: 'A', rank: '0|c', marks: { sold: null } },
+      { _id: 'z', title: 'Z' },
+    ],
+    def,
+  );
+  assert.deepEqual(
+    sortRows(rows, 'rank', 'asc').map((r) => r.id),
+    ['b', 'a', 'z'],
+  );
+  assert.deepEqual(tabCounts(rows, def), { all: 3, sold: 1 });
+  assert.deepEqual(
+    filterRows(rows, 'sold', '').map((r) => r.id),
+    ['b'],
+  );
+  assert.equal(tabsFor(def)[1].label, 'Sold');
+});
+
+test('archived documents wait in their own tab, not under All', () => {
+  const def = deriveCollection({ name: 'page', fields: [{ name: 'archived', type: 'boolean' }] });
+  const rows = rowsFromDocs([{ _id: 'a', archived: true }, { _id: 'b' }], def);
+  assert.deepEqual(
+    filterRows(rows, 'all', '').map((r) => r.id),
+    ['b'],
+  );
+  assert.deepEqual(
+    filterRows(rows, 'archived', '').map((r) => r.id),
+    ['a'],
+  );
+});

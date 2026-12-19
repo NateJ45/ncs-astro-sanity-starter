@@ -27,6 +27,7 @@ import {
 import { createPortal } from 'react-dom';
 import { useClient, useSchema, useWorkspace } from 'sanity';
 import { useRouter } from 'sanity/router';
+import { ArrowRightIcon } from '@sanity/icons/ArrowRight';
 import { BoltIcon } from '@sanity/icons/Bolt';
 import { EarthGlobeIcon } from '@sanity/icons/EarthGlobe';
 import { HelpCircleIcon } from '@sanity/icons/HelpCircle';
@@ -44,10 +45,10 @@ import {
   pushRecent,
   type PaletteItem,
 } from '../../../lib/studio-palette';
-import { menuSettings, ui } from '../../../lib/studio-interface';
+import { menuLinks, menuSettings, toolOf, ui } from '../../../lib/studio-interface';
 import { useNewItems } from './BarMenus';
 import { deskPaneIcon, deskTypeIcon } from './deskIcons';
-import { CONTENT_DOCS, NAME } from './shellData';
+import { contentDocs, nameOf } from './shellData';
 import { openShortcuts } from './ShortcutsSheet';
 import { places, toolIcon } from './Shell';
 
@@ -162,12 +163,28 @@ function PaletteDialog({ onClose }: { onClose: (restore?: boolean) => void }) {
         });
       }
       // "Add a page", "Add a post": what the New menu makes, in the words people type.
+      const types = makes.filter((m) => m.type);
       const made = createRows<Action>(
-        makes.map((m) => ({ type: m.type, one: m.one, noun: m.label })),
+        types.map((m) => ({ type: m.type as string, one: m.one, noun: m.label })),
         (type) => ({ kind: 'go', target: { create: type } }),
       );
-      made.forEach((row, i) => rows.push({ ...row, Icon: makes[i].Icon }));
+      made.forEach((row, i) => rows.push({ ...row, Icon: types[i].Icon }));
     }
+    // The rows the site wrote itself, in its menu and in New.
+    const own = [
+      ...menuLinks(menuSettings().groups).filter((l) => tools.some((t) => t.name === toolOf(l.to))),
+      ...makes.flatMap((m) => (m.type ? [] : [{ title: m.label, to: m.to, icon: m.Icon }])),
+    ];
+    own.forEach((l, i) => {
+      if (rows.some((r) => r.label === l.title)) return;
+      rows.push({
+        id: `own:${i}:${l.title}`,
+        section: 'Go to',
+        label: l.title,
+        action: { kind: 'go', target: l.to },
+        Icon: l.icon ?? ArrowRightIcon,
+      });
+    });
     // The site's own buttons on Home, findable by name.
     for (const a of ui().home?.actions ?? []) {
       rows.push({
@@ -230,7 +247,7 @@ function PaletteDialog({ onClose }: { onClose: (restore?: boolean) => void }) {
     const timer = window.setTimeout(() => {
       client
         .fetch<{ _id: string; _type: string; name?: string | null }[]>(
-          `*[${CONTENT_DOCS} && defined(${NAME}) && ${NAME} match $patterns][0...30]{_id, _type, "name": ${NAME}}`,
+          `*[${contentDocs()} && defined(${nameOf()}) && ${nameOf()} match $patterns][0...30]{_id, _type, "name": ${nameOf()}}`,
           { patterns: docMatchPatterns(query) },
         )
         .then((found) => {

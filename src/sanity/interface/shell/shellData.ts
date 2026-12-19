@@ -21,15 +21,23 @@ import { useClient, useSchema } from 'sanity';
 import { API_VERSION, PUBLISHED_EVENT } from '../../kit/shared';
 import { KIT_BOOKKEEPING_TYPES } from '../../../lib/studio-kit';
 import { isRecentWorthy } from '../../../lib/studio-needs';
+import { ui } from '../../../lib/studio-interface';
 import { studioApi } from '../../workflow/studioApi';
 
 /** Real content only: no Sanity system records, release versions or kit bookkeeping. */
-export const CONTENT_DOCS = `!(_type match "sanity.*") && !(_type match "system.*") && !(_type match "media.*") && !(_id in path("versions.**")) && !(_id match "_.**") && !(_type in ${JSON.stringify(
-  [...KIT_BOOKKEEPING_TYPES, 'previewShare'],
-)})`;
+/** Read inside a function: the site's hidden types are known once its config is set. */
+export const contentDocs = () =>
+  `!(_type match "sanity.*") && !(_type match "system.*") && !(_type match "media.*") && !(_id in path("versions.**")) && !(_id match "_.**") && !(_type in ${JSON.stringify(
+    [...KIT_BOOKKEEPING_TYPES, 'previewShare', ...(ui().content?.hiddenTypes ?? [])],
+  )})`;
 
 /** The name a document goes by, whichever field its type uses. */
-export const NAME = `coalesce(title, name, heading, question, eventName, label, internalTitle)`;
+const NAME = `coalesce(title, name, heading, question, eventName, label, internalTitle)`;
+export function nameOf(): string {
+  const own = Object.entries(ui().content?.names ?? {});
+  if (!own.length) return NAME;
+  return `select(${own.map(([t, groq]) => `_type == ${JSON.stringify(t)} => ${groq}`).join(', ')}, ${nameOf()})`;
+}
 
 /** Types the kit's config keeps out of every "recently edited" list (set by ../index.ts). */
 let notRecent: string[] = [];
@@ -53,7 +61,7 @@ function useChangeFeed() {
     if (!stopListening) {
       let soon: number | undefined;
       const sub = client
-        .listen(`*[${CONTENT_DOCS}]`, {}, { includeResult: false, visibility: 'query' })
+        .listen(`*[${contentDocs()}]`, {}, { includeResult: false, visibility: 'query' })
         .subscribe({
           next: () => {
             window.clearTimeout(soon);
@@ -110,7 +118,7 @@ export function useDraftCount(): number | null {
   const [count, setCount] = useState<number | null>(null);
   const load = useCallback(() => {
     client
-      .fetch<number>(`count(*[_id in path("drafts.**") && ${CONTENT_DOCS}])`)
+      .fetch<number>(`count(*[_id in path("drafts.**") && ${contentDocs()}])`)
       .then((n) => setCount(typeof n === 'number' ? n : null))
       .catch(() => setCount(null));
   }, [client]);
@@ -168,7 +176,7 @@ export function useRecentDocsState(limit = 4): RecentDoc[] | null {
           published?: boolean;
         }[]
       >(
-        `*[${CONTENT_DOCS} && !(_type in $notRecent)] | order(_updatedAt desc)[0...${limit * 3}]{_id, _type, _updatedAt, "name": ${NAME}, "published": !(_id in path("drafts.**")) || defined(*[_id == string::split(^._id, "drafts.")[1]][0]._id)}`,
+        `*[${contentDocs()} && !(_type in $notRecent)] | order(_updatedAt desc)[0...${limit * 3}]{_id, _type, _updatedAt, "name": ${nameOf()}, "published": !(_id in path("drafts.**")) || defined(*[_id == string::split(^._id, "drafts.")[1]][0]._id)}`,
         { notRecent },
       )
       .then((docs) => {
@@ -216,7 +224,7 @@ export function useDocTitle(id: string | undefined): string | null {
     const load = () =>
       client
         .fetch<{ _type: string; name?: string | null } | null>(
-          `coalesce(*[_id == $draft][0], *[_id == $id][0]){_type, "name": ${NAME}}`,
+          `coalesce(*[_id == $draft][0], *[_id == $id][0]){_type, "name": ${nameOf()}}`,
           params,
         )
         .then((d) => {

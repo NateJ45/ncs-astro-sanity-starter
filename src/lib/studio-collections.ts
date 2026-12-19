@@ -18,9 +18,17 @@
 import { docStatus, type DocState } from './studio-status.ts';
 import { timeAgo } from './studio-kit.ts';
 
-export type SortKey = 'title' | 'date' | 'updated';
+export type SortKey = 'title' | 'date' | 'updated' | 'rank';
 export type SortDir = 'asc' | 'desc';
 export type TabKey = 'all' | 'live' | 'drafts' | 'scheduled' | 'coming' | 'past' | 'archived';
+
+/** A tab of the site's own: rows whose document passes a GROQ test ('featured == true'). */
+export interface CustomTab {
+  key: string;
+  label: string;
+  filter: string;
+}
+const isOwnTab = (t: TabKey | CustomTab): t is CustomTab => typeof t !== 'string';
 
 export interface CollectionDef {
   /** The document type this table shows. */
@@ -51,12 +59,22 @@ export interface CollectionDef {
   timed?: boolean;
   defaultSort: { key: SortKey; dir: SortDir };
   /** The tabs, in order (default All, Live, Drafts, Scheduled). */
-  tabs?: TabKey[];
+  tabs?: (TabKey | CustomTab)[];
   /** The tab it opens on (default the first), and a sort each tab switches to. */
-  defaultTab?: TabKey;
-  tabSort?: Partial<Record<TabKey, { key: SortKey; dir: SortDir }>>;
+  defaultTab?: string;
+  tabSort?: Partial<Record<string, { key: SortKey; dir: SortDir }>>;
   /** GROQ projection pieces; every one is evaluated per document. */
-  groq: { title: string; date: string; dateEnd: string; extra: string; thumb: string };
+  groq: {
+    title: string;
+    date: string;
+    dateEnd: string;
+    extra: string;
+    thumb: string;
+    /** The site's own order (the drag order, or any number or word that sorts). */
+    rank?: string;
+  };
+  /** Written by an import, not by people: no New, no ticks, no Publish or Trash from the list. */
+  readOnly?: boolean;
   /** What "ended" means for the status pill (the field holding an end date). */
   endsAtField: string | null;
   /** An extra GROQ condition, for a table that shows part of a type. */
@@ -213,11 +231,13 @@ export function deriveCollection(
     timed,
     defaultSort: timed
       ? { key: 'date', dir: 'asc' }
-      : date && !range
-        ? { key: 'date', dir: 'desc' }
-        : schema.name === 'page'
-          ? { key: 'updated', dir: 'desc' }
-          : { key: 'title', dir: 'asc' },
+      : byName.has('orderRank')
+        ? { key: 'rank', dir: 'asc' }
+        : date && !range
+          ? { key: 'date', dir: 'desc' }
+          : schema.name === 'page'
+            ? { key: 'updated', dir: 'desc' }
+            : { key: 'title', dir: 'asc' },
     tabs: [
       ...(timed
         ? (['coming', 'past', 'drafts'] as const)
@@ -241,6 +261,7 @@ export function deriveCollection(
       dateEnd: end?.name ?? NO,
       extra: extra ? (asText(extra) as string) : NO,
       thumb: thumb ? thumb.name + '.asset->url' : NO,
+      ...(byName.has('orderRank') ? { rank: 'orderRank' } : {}),
     },
     endsAtField: range && end ? end.name : null,
   };
@@ -255,6 +276,11 @@ export function deriveCollection(
 
 /** The one GROQ query for a collection. Run it in the raw perspective so drafts come back too. */
 export function collectionQuery(def: CollectionDef): string {
+  const marks = (def.tabs ?? []).filter(isOwnTab);
+  const own = marks.length
+    ? `,\n  "marks": {${marks.map((t) => `${JSON.stringify(t.key)}: ${t.filter}`).join(', ')}}`
+    : '';
+  const rank = def.groq.rank ? `,\n  "rank": ${def.groq.rank}` : '';
   const only = def.filter ? ` && (${def.filter})` : '';
   return `*[_type == $type && !(_id in path("versions.**"))${only}]{
   _id, _updatedAt, publishAt, archived, allDay, repeats, endsOn,
@@ -263,7 +289,7 @@ export function collectionQuery(def: CollectionDef): string {
   "date": ${def.groq.date},
   "dateEnd": ${def.groq.dateEnd},
   "extra": ${def.groq.extra},
-  "thumb": ${def.groq.thumb}
+  "thumb": ${def.groq.thumb}${rank}${own}
 }`;
 }
 
@@ -294,6 +320,9 @@ export interface RawDoc {
   dateEnd?: string | null;
   extra?: string | null;
   thumb?: string | null;
+  rank?: string | number | null;
+  /** The site's own tabs this document passes, by key. */
+  marks?: Record<string, boolean | null> | null;
 }
 
 export interface CollectionRow {
@@ -312,6 +341,8 @@ export interface CollectionRow {
   extra: string;
   updatedAt: string | null;
   updatedText: string;
+  rank?: string | number | null;
+  marks?: Record<string, boolean | null> | null;
 }
 
 const isDraftId = (id: string) => id.startsWith('drafts.');
@@ -437,6 +468,8 @@ export function rowsFromDocs(
       extra: d.extra?.trim() ?? '',
       updatedAt: updated,
       updatedText: updated ? timeAgo(updated, now) : '',
+      ...(d.rank == null ? {} : { rank: d.rank }),
+      ...(d.marks ? { marks: d.marks } : {}),
     });
   }
   return rows;
@@ -459,12 +492,16 @@ const TAB_LABELS: Record<TabKey, string> = {
 const DEFAULT_TABS: TabKey[] = ['all', 'live', 'drafts', 'scheduled'];
 
 /** The tabs a collection shows, in order. */
-export function tabsFor(def: Pick<CollectionDef, 'tabs'>): Array<{ key: TabKey; label: string }> {
-  return (def.tabs ?? DEFAULT_TABS).map((key) => ({ key, label: TAB_LABELS[key] }));
+export function tabsFor(def: Pick<CollectionDef, 'tabs'>): Array<{ key: string; label: string }> {
+  return (def.tabs ?? DEFAULT_TABS).map((t) =>
+    isOwnTab(t) ? { key: t.key, label: t.label } : { key: t, label: TAB_LABELS[t] },
+  );
 }
 
-const inTab = (r: Pick<CollectionRow, 'state' | 'upcoming'>, tab: TabKey): boolean => {
-  if (tab === 'all') return true;
+const inTab = (r: Pick<CollectionRow, 'state' | 'upcoming' | 'marks'>, tab: string): boolean => {
+  if (!(tab in TAB_LABELS)) return r.marks?.[tab] === true;
+  // Archived documents wait in their own tab, as Trash does.
+  if (tab === 'all') return !r.state.startsWith('archived');
   if (tab === 'coming') return r.upcoming;
   if (tab === 'past') return !r.upcoming;
   if (tab === 'live') return r.state === 'live' || r.state === 'changes' || r.state === 'ended';
@@ -483,7 +520,7 @@ export function tabCounts(
 }
 
 /** Rows in a tab whose title or web address contains every word typed. */
-export function filterRows(rows: CollectionRow[], tab: TabKey, query: string): CollectionRow[] {
+export function filterRows(rows: CollectionRow[], tab: string, query: string): CollectionRow[] {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   return rows.filter((r) => {
     if (!inTab(r, tab)) return false;
@@ -492,20 +529,27 @@ export function filterRows(rows: CollectionRow[], tab: TabKey, query: string): C
   });
 }
 
+const blank = (v: unknown) => v == null || v === '';
 const collator = new Intl.Collator('en', { sensitivity: 'base', numeric: true });
 
 /** Sorted copy. Rows without a date or update time always go last, whichever way it sorts. */
 export function sortRows(rows: CollectionRow[], key: SortKey, dir: SortDir): CollectionRow[] {
   const sign = dir === 'asc' ? 1 : -1;
   const value = (r: CollectionRow) =>
-    key === 'title' ? r.title : key === 'date' ? r.date : r.updatedAt;
+    key === 'title'
+      ? r.title
+      : key === 'date'
+        ? r.date
+        : key === 'rank'
+          ? (r.rank ?? null)
+          : r.updatedAt;
   return [...rows].sort((a, b) => {
     const x = value(a);
     const y = value(b);
-    if (!x && !y) return collator.compare(a.title, b.title);
-    if (!x) return 1;
-    if (!y) return -1;
-    const c = key === 'title' ? collator.compare(x, y) : x < y ? -1 : x > y ? 1 : 0;
+    if (blank(x) && blank(y)) return collator.compare(a.title, b.title);
+    if (x == null || blank(x)) return 1;
+    if (y == null || blank(y)) return -1;
+    const c = key === 'title' ? collator.compare(String(x), String(y)) : x < y ? -1 : x > y ? 1 : 0;
     return c === 0 ? collator.compare(a.title, b.title) : c * sign;
   });
 }
@@ -521,6 +565,7 @@ export function nextSort(
 
 /** The sort note a screen reader and the heading both use. */
 export function sortWords(key: SortKey, dir: SortDir): string {
+  if (key === 'rank') return 'in your own order';
   if (key === 'title') return dir === 'asc' ? 'A to Z' : 'Z to A';
   return dir === 'asc' ? 'oldest first' : 'newest first';
 }
@@ -542,7 +587,7 @@ export interface EmptyCopy {
  * button. An empty tab (Past, Drafts...) gets one calm line and no button. A search that matches
  * nothing is handled by the table itself (it has its own "Clear the search").
  */
-export function emptyCopy(def: CollectionDef, tab: TabKey | null): EmptyCopy {
+export function emptyCopy(def: CollectionDef, tab: string | null): EmptyCopy {
   if (tab === null || tab === 'all') {
     return { title: `No ${def.noun} yet.`, lead: def.emptyLead, create: true };
   }
@@ -554,5 +599,9 @@ export function emptyCopy(def: CollectionDef, tab: TabKey | null): EmptyCopy {
     past: `Nothing in the past yet.`,
     archived: `Nothing is archived. An archived page is off the website and waits here.`,
   };
-  return { title: lines[tab], lead: '', create: false };
+  return {
+    title: lines[tab as keyof typeof lines] ?? `No ${def.noun} here just now.`,
+    lead: '',
+    create: false,
+  };
 }

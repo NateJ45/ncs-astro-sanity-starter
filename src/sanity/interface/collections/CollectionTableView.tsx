@@ -36,6 +36,7 @@ import {
   useLookTokens,
 } from '../../kit/ui';
 import { StatusPill } from '../ui/status';
+import { atScale } from '../ui/vars';
 import {
   bulkChoices,
   headerCheck,
@@ -63,7 +64,6 @@ import {
   type CollectionRow,
   type SortDir,
   type SortKey,
-  type TabKey,
 } from '../../../lib/studio-collections';
 
 /** One link in the section row: a desk address, already turned into an href and a click. */
@@ -418,19 +418,21 @@ export function CollectionTableView({
   openId,
   renderLink,
   onNew,
-  bulk,
+  bulk: bulkActions,
   nav,
   siteUrl,
 }: CollectionTableViewProps) {
+  // A list an import writes is for reading: no ticks, no New, nothing to publish or bin from here.
+  const bulk = def.readOnly ? undefined : bulkActions;
   const t = useLookTokens();
   const [wrap, mode] = useMode();
-  const [tab, setTab] = useState<TabKey>(def.defaultTab ?? tabsFor(def)[0].key);
+  const [tab, setTab] = useState<string>(def.defaultTab ?? tabsFor(def)[0].key);
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState<{ key: SortKey; dir: SortDir }>(
     def.tabSort?.[def.defaultTab ?? 'all'] ?? def.defaultSort,
   );
   const tabs = tabsFor(def);
-  const pickTab = (key: TabKey) => {
+  const pickTab = (key: string) => {
     setTab(key);
     const next = def.tabSort?.[key];
     if (next) setSort(next);
@@ -596,7 +598,7 @@ export function CollectionTableView({
 
   return (
     <KitScope>
-      <style>{CSS}</style>
+      <style>{atScale(CSS)}</style>
       <div
         className="ct"
         data-mode={mode}
@@ -619,12 +621,14 @@ export function CollectionTableView({
               {countText}
             </span>
           )}
-          <span data-tour="table-new" style={{ display: 'inline-flex' }}>
-            <KitAction strong onClick={onNew}>
-              <AddIcon style={{ fontSize: 20, marginRight: 4 }} />
-              {def.newLabel}
-            </KitAction>
-          </span>
+          {def.readOnly ? null : (
+            <span data-tour="table-new" style={{ display: 'inline-flex' }}>
+              <KitAction strong onClick={onNew}>
+                <AddIcon style={{ fontSize: 20, marginRight: 4 }} />
+                {def.newLabel}
+              </KitAction>
+            </span>
+          )}
         </div>
         {nav && <SectionNav nav={nav} label={def.title} />}
 
@@ -638,11 +642,13 @@ export function CollectionTableView({
         {rows && total === 0 && (
           <EmptyState
             title={emptyCopy(def, null).title}
-            lead={emptyCopy(def, null).lead}
+            lead={def.readOnly ? '' : emptyCopy(def, null).lead}
             action={
-              <KitAction strong onClick={onNew}>
-                {`+ ${def.newLabel}`}
-              </KitAction>
+              def.readOnly ? undefined : (
+                <KitAction strong onClick={onNew}>
+                  {`+ ${def.newLabel}`}
+                </KitAction>
+              )
             }
           />
         )}
@@ -680,6 +686,7 @@ export function CollectionTableView({
                     setSort({ key, dir });
                   }}
                 >
+                  {def.groq.rank && <option value="rank:asc">Your own order</option>}
                   <option value="title:asc">Title, A to Z</option>
                   <option value="title:desc">Title, Z to A</option>
                   {def.dateLabel && <option value="date:desc">{def.dateLabel}, newest</option>}

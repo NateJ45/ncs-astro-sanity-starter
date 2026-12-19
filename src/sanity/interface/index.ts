@@ -50,6 +50,7 @@ import { studioSectionList } from './sectionPicker';
 import { withSectionLists } from './sectionPicker/withSectionLists';
 import { interfaceShell, makeShellNavbar } from './shell/Shell';
 import { keepOutOfRecent } from './shell/shellData';
+import { setPlaceholder } from '../../lib/studio-ready';
 import { recentEditsIgnore } from '../../lib/studio-signin';
 
 export interface StudioInterfaceParts {
@@ -110,6 +111,7 @@ export function studioInterface(config: StudioInterfaceConfig, parts: StudioInte
     ? { ...parts.kit, features: { ...parts.kit.features, publishNote: false } }
     : parts.kit;
   keepOutOfRecent(recentEditsIgnore(kit.checkup.ignoreTypes, kit.recentIgnoreTypes));
+  setPlaceholder(ui().ready?.placeholder);
   const takeOff = makeTakeOffAction(new Set(parts.singletons));
   const toTrash = makeMoveToTrash(kit.trashTypes, kit.helper.name);
 
@@ -170,7 +172,8 @@ export function studioInterface(config: StudioInterfaceConfig, parts: StudioInte
         return action;
       });
       const last = (a: DocumentActionComponent) => a === toTrash || a.action === 'delete';
-      return [...mapped.filter((a) => !last(a)), takeOff, ...mapped.filter(last)];
+      const off = ui().editor?.takeOff === false ? [] : [takeOff];
+      return [...mapped.filter((a) => !last(a)), ...off, ...mapped.filter(last)];
     },
   };
 }

@@ -69,6 +69,12 @@ const ALT_EXEMPT = new Set(['logo', 'favicon', 'icon', 'logoImage']);
 export const PLACEHOLDER_PATTERN =
   /\[\s*(placeholder|todo|to confirm|confirm|your [a-z ]+)\s*[:\]]/i;
 
+/** A site's own pattern, set once from its config (ready.placeholder). */
+let ownPattern: RegExp | undefined;
+export function setPlaceholder(pattern: RegExp | undefined): void {
+  ownPattern = pattern;
+}
+
 const text = (v: unknown): string => (typeof v === 'string' ? v.trim() : '');
 const slugOf = (v: unknown): string =>
   v && typeof v === 'object' ? text((v as { current?: unknown }).current) : '';
@@ -153,7 +159,9 @@ function pictures(doc: Doc): ReadyItem {
 }
 
 function placeholders(doc: Doc): ReadyItem {
-  const hit = firstMatchingString(doc, PLACEHOLDER_PATTERN);
+  const hit =
+    firstMatchingString(doc, PLACEHOLDER_PATTERN) ??
+    (ownPattern ? firstMatchingString(doc, ownPattern) : null);
   return {
     id: 'placeholders',
     title: hit

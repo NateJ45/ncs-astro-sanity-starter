@@ -28,6 +28,16 @@ function pixels(v: unknown): number {
   return m ? Number(m[1]) * (m[2] === 'px' ? 1 : 16) : 8;
 }
 
+/** The same CSS with its type a step larger (type.scale), for a site whose editors asked. */
+export function atScale(css: string): string {
+  const scale = ui().type?.scale ?? 1;
+  if (scale === 1) return css;
+  return css.replace(
+    /(font-size:|font:(?:italic )?\d+ )([\d.]+)px/g,
+    (_, before: string, n: string) => `${before}${Math.round(Number(n) * scale * 10) / 10}px`,
+  );
+}
+
 /** The whole stylesheet of variables, light and dark. */
 export function interfaceVars(): string {
   const b = brand as unknown as BrandParts;
@@ -55,6 +65,6 @@ export function interfaceVars(): string {
     `--ui-radius:var(--si-r-md)!important;--ui-display-weight:var(--si-heading-weight)!important}\n`;
   return (
     `${palette}\n:root{--si-body:${body};--si-display:${display};--si-heading-weight:${weight};` +
-    `--si-r-md:${corners}px;--si-r-sm:${Math.round((corners * 2) / 3)}px;--si-menu-width:${menu.width}px}\n${kit}`
+    `--si-r-md:${corners}px;--si-r-sm:${type.buttonCorners ?? Math.round((corners * 2) / 3)}px;--si-menu-width:${menu.width}px}\n${kit}`
   );
 }

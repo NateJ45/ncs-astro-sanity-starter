@@ -39,7 +39,8 @@ import { MoonIcon } from '@sanity/icons/Moon';
 import { SunIcon } from '@sanity/icons/Sun';
 import { useColorSchemeInternalValue, useColorSchemeSetValue } from '../internals';
 import { useStudioLink } from '../../kit/shared';
-import { ui } from '../../../lib/studio-interface';
+import { ui, type NewItemConfig } from '../../../lib/studio-interface';
+import type { StudioTarget } from '../../../lib/studio-kit';
 import { getDeskModel } from '../../../lib/studio-desk-nav';
 import { newTypes } from '../../../lib/studio-places';
 import { collectionFor } from '../collections/defs';
@@ -52,7 +53,9 @@ export { NotificationBell } from './NotificationBell';
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 export interface NewItem {
-  type: string;
+  /** The document type it makes; null when the row opens somewhere else. */
+  type: string | null;
+  to: StudioTarget;
   /** What a person calls one: "post". */
   one: string;
   label: string;
@@ -62,14 +65,20 @@ export interface NewItem {
 /** What "New" makes: the site's own list, else the types its desk lists. Missing types are skipped. */
 export function useNewItems(): NewItem[] {
   const schema = useSchema();
-  const own: { type: string; title?: string; icon?: ComponentType }[] =
-    ui().content?.newItems ?? newTypes(getDeskModel()).map((type) => ({ type }));
-  return own.flatMap((item) => {
+  const own: NewItemConfig[] =
+    ui().content?.newItems ??
+    newTypes(getDeskModel(), 6, ui().content?.hiddenTypes).map((type) => ({ type }));
+  return own.flatMap((item): NewItem[] => {
+    if ('to' in item) {
+      const { title, to, icon } = item;
+      return [{ type: null, to, one: title.toLowerCase(), label: title, Icon: icon ?? AddIcon }];
+    }
     const def = collectionFor(schema, item.type);
-    if (!def) return [];
+    if (!def || def.readOnly) return [];
     return [
       {
         type: item.type,
+        to: { create: item.type },
         one: item.title?.toLowerCase() ?? def.one,
         label: item.title ?? capital(def.one),
         Icon: item.icon ?? (deskTypeIcon(item.type) as ComponentType),
@@ -111,11 +120,11 @@ export function NewMenu({ compact }: { compact?: boolean }) {
       }
       menu={
         <Menu aria-label="Make something new" style={{ minWidth: 200 }}>
-          {items.map(({ type, label, Icon }) => {
-            const link = linkTo({ create: type });
+          {items.map(({ to, label, Icon }) => {
+            const link = linkTo(to);
             return (
               <MenuItem
-                key={type}
+                key={label}
                 as="a"
                 href={link.href}
                 onClick={link.onClick}

@@ -141,21 +141,44 @@ The types, with a comment on every key, are in `src/lib/studio-interface.ts`. Th
 
 ### The menu
 
-| Key                       | Values                                                                                                |
-| ------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `treatment`               | `dark` (the brand's deep color), `light` (paper), `accent` (the brand color)                          |
-| `marker`                  | `bar`, `fill` or `outline`: how the open screen is marked                                             |
-| `headings`, `density`     | `caps`, `plain` or `none`; `roomy` or `compact`                                                       |
-| `width`, `startCollapsed` | 200 to 320 pixels; start as icons only                                                                |
-| `groups`, `foot`          | `[{ title: 'Work', tools: ['structure', 'presentation'] }]`, then the tool names pinned at the bottom |
-| `hidden`                  | Tools the menu and search never list. They still open from a link                                     |
-| `lists`, `listItems`      | `open`, `always` or `group`; which lists, by desk id, in order, with the site's own names             |
-| `icons`, `hints`          | Per tool name                                                                                         |
-| `lead`, `name`, `mark`    | The words and mark at the top; `markShape` is `round`, `square` or `plain`                            |
-| `recent`                  | How many recently edited documents to list; 0 for none                                                |
-| `card`                    | A component of the site's own at the bottom: opening hours, a next event                              |
+| Key                       | Values                                                                                                           |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `treatment`               | `dark` (the brand's deep color), `light` (paper), `accent` (the brand color)                                     |
+| `marker`                  | `bar`, `fill` or `outline`: how the open screen is marked                                                        |
+| `headings`, `density`     | `caps`, `plain` or `none`; `roomy` or `compact`                                                                  |
+| `width`, `startCollapsed` | 200 to 320 pixels; start as icons only                                                                           |
+| `groups`, `foot`          | `[{ title: 'Work', tools: ['structure', 'presentation'] }]`, then the tool names pinned at the bottom            |
+| `showIcons`, `brand`      | `false` for words only; a component of the site's own in place of the mark and name. It may paint its own ground |
+| `hidden`                  | Tools the menu and search never list. They still open from a link                                                |
+| `lists`, `listItems`      | `open`, `always` or `group`; which lists, by desk id, in order, with the site's own names                        |
+| `icons`, `hints`          | Per tool name                                                                                                    |
+| `lead`, `name`, `mark`    | The words and mark at the top; `markShape` is `round`, `square` or `plain`                                       |
+| `recent`                  | How many recently edited documents to list; 0 for none                                                           |
+| `card`                    | A component of the site's own at the bottom: opening hours, a next event                                         |
 
 A tool in no group is never lost: it shows under "More". A tool someone's role does not have is skipped.
+
+**Rows that are not tools.** A group can mix tool names with links to a list, a document, one field of a document or
+something new, in any order:
+
+```ts
+groups: [
+  { title: '', tools: ['home'] },
+  {
+    title: 'The work',
+    tools: [
+      { title: 'Stories', to: { pane: 'journal' } }, // a folder opens on its main list
+      { title: 'Reviews', to: { pane: 'content;testimonial' } },
+      { title: 'Front page photos', to: { doc: 'homePage', field: 'gallery' } },
+      'media',
+    ],
+  },
+],
+hidden: ['structure', 'vision', 'schedules', 'releases'], // Content itself, once every list has a row
+```
+
+A list keeps its counts and is not repeated under Content. The desk ids are the ones in the Studio's address bar. Give
+`hidden` in full: it replaces the default (`schedules`, `releases`).
 
 ### Home
 
@@ -163,29 +186,43 @@ A tool in no group is never lost: it shows under "More". A tool someone's role d
 column), `board` (greeting beside the actions, then an even grid), `split` (a wide column and a slim one) or `kit` (the
 Studio kit's own Home, unchanged).
 
-`home.cards` is an array of columns, each an array of card names: `website`, `needs`, `coming`, `recent`, `visitors`,
+`home.cards` is an array of columns, each an array of card names or components of the site's own: `website`, `needs`, `coming`, `recent`, `visitors`,
 `checklist`, and the kit's `week`, `newsletter`, `pages`, `videos`, `rail` (the site's `homeRail` cards). Leave it out for
 the arrangement's own order. A card with nothing to say does not draw. Also `actions` (default: the kit's
 `quickActions`), `line` (a sentence under the greeting), `art`, `greeting` (`band`, `plain`, `filled`), `checklist` (a
-setup list with steps that tick themselves from a query) and `extra` (the site's own components).
+setup list with steps that tick themselves from a query), `thumbnail: false` (no live picture of the website) and `extra` (the site's own
+components, after the last card).
 
 ### Colors and type
 
 `colors.light` and `colors.dark` take any of `ground`, `card`, `ink`, `muted`, `rule`, `soft`, `tint`, `accent`,
 `accentDark`, `onAccent`, `link`, `ring`, `rail`, `railInk`, `railMark`, `railEdge`. Each is checked for contrast and
-nudged if it cannot be read. `type` takes `display`, `body`, `headingWeight`, `corners` (pixels) and `scale` (1.1 makes
-every field a tenth larger).
+nudged if it cannot be read. `colors.tones` sets the status pills (`ok`, `warn`, `alert`, `info`, `quiet`, `draft`, each `{ fg, bg, bd }`). `type` takes `display`, `body`, `headingWeight`, `corners` (pixels), `buttonCorners` (999 for round buttons) and `scale` (1.1 makes every
+field, list and menu row a tenth larger).
 
 ### Content and the editor
 
-- `content.newItems`: what the New menu makes, in order. Default: the types with a table.
+- `content.newItems`: what the New menu makes, in order: `{ type: 'page' }`, or `{ title: 'A quick change', to: { tool:
+'quick-update' } }` for a row that opens something else. Default: the types with a table.
+- `content.hiddenTypes`: types kept out of the overview, counts, search, New, Recently edited and Needs you. (Checkup has
+  its own list, `checkup.ignoreTypes` in `kit.config.ts`.)
+- `content.names`: where a type keeps its name when it is not a usual field, in GROQ: `{ photo: 'image.alt' }`. Give the
+  table the same one in `collections.photo.groq.title`.
 - `content.collections.<type>`: a table's `title`, `newLabel`, `noun`, `one`, `explain`, `emptyLead`, date and extra
   columns, sort, `tabs`, and the GROQ pieces behind them.
+- A table's `tabs` can hold the site's own: `['all', { key: 'sold', label: 'Sold', filter: 'sold == true' }]`. `filter` on
+  the table itself leaves documents out of it altogether.
+- `readOnly: true`: a list an import writes. No New, no ticks, nothing to publish or bin from the list.
+- **Order.** A type with an `orderRank` field starts in that order; `groq.rank` names any other. A table cannot be dragged:
+  a drag list (`orderableDocumentListDeskItem`) stays a drag list, in the menu and in the row of links over its folder.
+- **Very long lists** (thousands of rows): a table reads every row, so put the type in `content.plainLists` and Sanity's own
+  list, which loads as you scroll, stays.
 - `content.homes`, `content.overview`, `content.icons`.
 - `editor.layouts.<type>.cards`: which fields sit in the `status`, `web`, `image` and `organize` cards. A field in none of
   them stays in the main column, so a new field is never lost.
 - `ready.rules.<type>`: `[{ field: 'excerpt', kind: 'google', what: 'the summary', fallback: 'body' }]`; `ready.skip`.
-  These advise. They never block Publish.
+  These advise. They never block Publish. `ready.placeholder` is a pattern for a site's own
+  leftover words. `editor.takeOff: false` drops the "Take off the website" action.
 - `sections.words`, `sections.suggested`, `sections.tabs`, `sections.picture`, `sections.drawings`: the "Add a section"
   window and the section editor.
 - `stale`: what "Needs you" calls out of date. `bell.sources`: the site's own notices. `emptyArt`: drawings for empty
