@@ -44,6 +44,25 @@ export function sectionListTest(
     (!!f.name && names.has(f.name) && onlyNamedBlocks(f));
 }
 
+/** The names of every section type: `...Section` objects, and whatever a list of sections takes. */
+export function sectionTypeNames(
+  types: { name?: string; type?: string; fields?: ListField[] }[],
+  lists: string[] = [],
+): Set<string> {
+  const isList = sectionListTest(types, lists);
+  const out = new Set<string>();
+  for (const t of types) {
+    if (t.type === 'object' && t.name?.endsWith('Section')) out.add(t.name);
+    for (const f of Array.isArray(t.fields) ? t.fields : [])
+      if (isList(f))
+        for (const m of f.of ?? []) {
+          const name = m.name ?? m.type;
+          if (name && !PLAIN.has(name)) out.add(name);
+        }
+  }
+  return out;
+}
+
 /** The page a list belongs to, as `sections.allow` sees it. */
 export interface SectionPage {
   /** The document type: `page`, `homePage`. */

@@ -259,7 +259,7 @@ sections: {
 ```
 
 A list counts as a page's sections when it takes a `...Section` type, when it has the same field name as one that does, or
-when `lists` names it.
+when `lists` names it. Every block in one gets the section editor's tabs.
 
 For rules `allow` cannot say, keep them in a file of the site's own and wrap the shared types from the outside:
 `types: withSiteRules(studio.types(schemaTypes))`. **The site's rules go on last**: put inside `studio.types(...)` they are

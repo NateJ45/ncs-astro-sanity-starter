@@ -2,7 +2,12 @@
 // Tests for section-lists.ts. Run: npm run test:unit
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { offeredSections, sectionListTest, type ListField } from './section-lists.ts';
+import {
+  offeredSections,
+  sectionListTest,
+  sectionTypeNames,
+  type ListField,
+} from './section-lists.ts';
 
 const list = (name: string, ...of: string[]): ListField => ({
   name,
@@ -30,6 +35,21 @@ test('a same-named list of something else is left alone', () => {
   for (const other of ['block', 'object', 'reference', 'image'])
     assert.ok(!is(list('pageBuilder', 'aboutIntro', other)), other);
   assert.ok(!is({ name: 'pageBuilder', type: 'array', of: [] }));
+});
+
+test('a block in a sections list is a section type, whatever it is called', () => {
+  const about = {
+    name: 'aboutPage',
+    type: 'document',
+    fields: [list('pageBuilder', 'aboutIntro')],
+  };
+  const loose = { name: 'mapSection', type: 'object', fields: [] };
+  assert.deepEqual([...sectionTypeNames([page, about, loose])].sort(), [
+    'aboutIntro',
+    'heroSection',
+    'mapSection',
+    'quoteSection',
+  ]);
 });
 
 test("the site's limit cuts the offer and never adds to it", () => {
