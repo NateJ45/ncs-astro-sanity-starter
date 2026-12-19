@@ -28,6 +28,7 @@ import {
   CHECKUP_QUERY,
   defaultNameOf,
   publishedIdOf,
+  withoutIgnored,
   type Doc,
   type SiteFiles,
 } from '../../lib/studio-checkup';
@@ -54,14 +55,16 @@ export const PUBLISH_PANEL_NAME = 'ncs-before-publish';
 /** Everything the rules compare against: the rest of the site, read once per open. */
 function useSiteDocs(config: KitConfig) {
   const client = useClient({ apiVersion: API_VERSION });
-  const [state, setState] = useState<{ docs: Doc[]; site: SiteFiles } | null>(null);
+  const [state, setState] = useState<
+    (ReturnType<typeof withoutIgnored> & { site: SiteFiles }) | null
+  >(null);
   const [failed, setFailed] = useState(false);
   const load = useCallback(async () => {
     setFailed(false);
     try {
       const ignore = new Set([...config.checkup.ignoreTypes, ...KIT_BOOKKEEPING_TYPES]);
       const [all, site] = await Promise.all([client.fetch<Doc[]>(CHECKUP_QUERY), readSiteFiles()]);
-      setState({ docs: (all ?? []).filter((d) => !ignore.has(d._type)), site });
+      setState({ ...withoutIgnored(all ?? [], ignore), site });
     } catch {
       setFailed(true);
     }
@@ -125,6 +128,7 @@ export function makePublishPanel(config: KitConfig) {
             nameOf,
             typeTitle,
             site: state.site,
+            allPublished: state.allPublished,
           }),
         );
         if (check && current) {

@@ -1,5 +1,7 @@
 # Change history
 
+_2026-12-19: no more false "not on the website" (PORTS card 248)._ The Checkup and "Before you publish" treated a type the Checkup skips (`checkup.ignoreTypes`) as not there, so a link to a published form or a forwarded address read as broken, and "redirect not in use" could never show. Rules now look things up in `allPublished`. The site's addresses are in one list, `src/sanity/page-addresses.ts`, which `src/lib/page-addresses.test.ts` compares with `src/pages`. The awkward build asks for the good redirect only where there is a `redirect` type, and a site can list a name its own screens lack in `NOT_IN_THIS_STUDIO` (`guides/outside.ts`).
+
 _2026-12-19: scheduled publishing removed (PORTS card 247)._ The "Publish automatically at" field, its half-hourly job, the Scheduled pill and tab, Home's "Coming up" card, the `schedule` Quick update job and the guide about it are gone. GitHub ran the job about every eight hours, and no document on any site used it. `src/lib/no-scheduled-publishing.test.ts` keeps it out.
 
 _2026-12-19: the Studio interface (PORTS card 241)._ A side menu, top bar, command palette, Home, content tables, a wide editor, section windows and a preview outline around the existing kit, all PORTABLE in `src/sanity/interface/`, with one settings file per site (`src/sanity/studioInterface.config.ts`) and two off switches. `tools/studio-bench/` photographs the whole Studio with no sign-in. Detail: `docs/agent/studio-interface.md`.

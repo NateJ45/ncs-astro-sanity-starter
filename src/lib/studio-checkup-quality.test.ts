@@ -5,7 +5,13 @@
 
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { defaultNameOf, genericRules, runCheckup, type Doc } from './studio-checkup.ts';
+import {
+  defaultNameOf,
+  genericRules,
+  runCheckup,
+  withoutIgnored,
+  type Doc,
+} from './studio-checkup.ts';
 import {
   LINK_REPORT_ID,
   LINK_REPORT_TYPE,
@@ -120,6 +126,17 @@ describe('internal-link-missing', () => {
     assert.match(r.detail, /\/visti\//);
     assert.doesNotMatch(r.detail, /about|old-page|bulletin/);
     assert.equal(tgt(r, 0)?.field, 'pageBuilder[_key=="a"].href');
+  });
+
+  it('a link to an old address that forwards is good where the Checkup skips redirects (card 248)', () => {
+    const all = [
+      page('p1', 'visit', { pageBuilder: [{ _key: 'a', _type: 'x', href: '/old-page/' }] }),
+      { _id: 'r1', _type: 'redirect', from: '/old-page', to: '/visit/' },
+    ];
+    const { docs, allPublished } = withoutIgnored(all, new Set(['redirect']));
+    const ids = (o: object) => runCheckup(docs, rules, { ...opts, ...o }).map((x) => x.id);
+    assert.ok(!ids({ allPublished }).includes('internal-link-missing'));
+    assert.ok(ids({}).includes('internal-link-missing'));
   });
 
   it('a link to an archived page is missing', () => {

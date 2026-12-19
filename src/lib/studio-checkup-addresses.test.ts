@@ -2,12 +2,13 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { addressRules } from './studio-checkup-addresses.ts';
-import type { CheckupContext, Doc } from './studio-checkup.ts';
+import { runCheckup, withoutIgnored, type CheckupContext, type Doc } from './studio-checkup.ts';
 
 const rules = addressRules({ routes: { page: (s) => `/${s}` }, reserved: new Set(['contact']) });
 const run = (published: Doc[]) => {
   const ctx = {
     docs: published,
+    allPublished: published,
     published,
     drafts: [],
     reports: [],
@@ -62,6 +63,20 @@ describe('addressRules', () => {
     assert.ok(run([page('a'), redirect('/a/', '/b')])['redirect-left-out']);
     const f = run([redirect('/a', '/b'), redirect('/b', '/a'), redirect('/z', '/a')]);
     assert.equal(f['redirect-left-out']?.items?.length, 2);
+  });
+
+  it('still finds an idle redirect on a site whose Checkup skips redirects (card 248)', () => {
+    const all = [page('a'), redirect('/a/', '/b')];
+    const { docs, allPublished } = withoutIgnored(all, new Set(['redirect']));
+    const found = runCheckup(docs, rules, {
+      nameOf: (d) => d._id,
+      typeTitle: (t) => t,
+      allPublished,
+    });
+    assert.deepEqual(
+      found.map((x) => x.id),
+      ['redirect-left-out'],
+    );
   });
 
   it('finds a short link the build leaves out', () => {

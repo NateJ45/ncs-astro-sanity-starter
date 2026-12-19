@@ -161,9 +161,9 @@ export function qualityRules(opts: QualityRuleOptions = {}): CheckupRule[] {
   const live = (docs: Doc[]) => docs.filter((d) => d._type !== trashType && d.archived !== true);
 
   /** Every address the site answers, from the documents that have one. */
-  function knownPaths(published: Doc[]): Set<string> {
+  function knownPaths(everything: Doc[]): Set<string> {
     const known = new Set(fixed);
-    for (const d of live(published)) {
+    for (const d of live(everything)) {
       const route = routes[d._type];
       const slug = (d.slug as { current?: string } | undefined)?.current;
       if (route && typeof slug === 'string' && slug) known.add(route(slug));
@@ -224,8 +224,8 @@ export function qualityRules(opts: QualityRuleOptions = {}): CheckupRule[] {
     },
     {
       id: 'internal-link-missing',
-      run: ({ published, nameOf }) => {
-        const known = knownPaths(published);
+      run: ({ published, allPublished, nameOf }) => {
+        const known = knownPaths(allPublished);
         const hits = internalLinks(published).filter(
           (l) => !known.has(l.path) && !allowPrefixes.some((p) => l.path.startsWith(p)),
         );

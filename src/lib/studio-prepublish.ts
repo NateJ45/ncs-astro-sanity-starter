@@ -36,7 +36,7 @@ import {
   publishedIdOf,
   runCheckup,
   walk,
-  type CheckupContext,
+  type CheckupOptions,
   type CheckupRule,
   type Doc,
   type Severity,
@@ -237,13 +237,19 @@ export function forDocument(
   docs: Doc[],
   rules: CheckupRule[],
   current: Doc | null | undefined,
-  opts: Pick<CheckupContext, 'nameOf' | 'typeTitle' | 'site'> & { now?: number },
+  opts: CheckupOptions,
 ): DocFinding[] {
   if (!current) return [];
   const id = publishedIdOf(current._id);
   const asPublished: Doc = { ...current, _id: id };
   const others = docs.filter((d) => publishedIdOf(d._id) !== id);
-  const results = runCheckup([...others, asPublished], rules, opts);
+  const allPublished = [
+    ...(opts.allPublished ?? others).filter(
+      (d) => !isDraftId(d._id) && publishedIdOf(d._id) !== id,
+    ),
+    asPublished,
+  ];
+  const results = runCheckup([...others, asPublished], rules, { ...opts, allPublished });
 
   const out: DocFinding[] = [];
   for (const r of results) {
