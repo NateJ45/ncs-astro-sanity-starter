@@ -98,13 +98,29 @@ const name = (el: HTMLElement | null, value: string) => {
 // The name of the document being opened, until it has loaded its own.
 let opening: string | null = null;
 const openingListeners = new Set<() => void>();
+/** Where those words came to rest: the first place reached after the press. */
+let openedAt: string | null = null;
 function setOpening(next: string | null) {
   if (next === opening) return;
   opening = next;
+  openedAt = null;
   openingListeners.forEach((l) => l());
 }
-/** The words of the link just pressed to open a document, or null. */
-export function useOpeningTitle(): string | null {
+/**
+ * The words of the link just pressed to open a document, or null. Forgotten once the
+ * document's own title has loaded, or on leaving the place it opened at, so the browser's Back
+ * button cannot leave an old name in the bar. A list's address can look like a document's
+ * ("pages;page"), so this never asks whether a document is open.
+ */
+export function useOpeningTitle(place: string, loaded: string | null): string | null {
+  useEffect(() => {
+    if (loaded) setOpening(null);
+  }, [loaded]);
+  useEffect(() => {
+    if (opening === null) return;
+    if (openedAt === null) openedAt = place;
+    else if (openedAt !== place) setOpening(null);
+  }, [place]);
   return useSyncExternalStore(
     (l) => {
       openingListeners.add(l);
