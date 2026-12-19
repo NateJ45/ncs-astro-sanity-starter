@@ -182,7 +182,7 @@ export const guides: Guide[] = [
         body: [
           {
             kind: 'p',
-            text: 'If you have not published, visitors have seen nothing. Click the three dots beside the `Publish` button at the bottom right, then `Discard changes`, and the page goes back to what is on the website now. If you did publish it, see [Go back to an earlier version](guide:earlier-versions).',
+            text: 'If you have not published, visitors have seen nothing. Click the three dots at the bottom right, then `Discard changes`, and the page goes back to what is on the website now. If you did publish it, see [Go back to an earlier version](guide:earlier-versions).',
           },
         ],
       },
@@ -637,7 +637,7 @@ export const guides: Guide[] = [
       {
         kind: 'steps',
         items: [
-          'Open the page and click the three dots beside `Publish` at the bottom right.',
+          'Open the page and click the three dots at the bottom right.',
           'Choose `Archive`. The page says `Archived, but still on the website until you publish`.',
           'Press `Publish`, or `Publish now` in the note that comes up. Visitors stop seeing it a few minutes later.',
         ],
@@ -660,7 +660,7 @@ export const guides: Guide[] = [
       },
       {
         kind: 'p',
-        text: 'Both are behind the three dots beside `Publish`. In a list you can also tick several rows and press `Move to Trash` once.',
+        text: 'Both are behind the three dots at the bottom right. In a list you can also tick several rows and press `Move to Trash` once.',
       },
       { kind: 'h', text: 'Bring something back from the Trash' },
       {
@@ -879,7 +879,7 @@ export const guides: Guide[] = [
         body: [
           {
             kind: 'p',
-            text: 'Click the three dots beside `Publish` at the bottom right and choose `Undo last change`. It steps back one change at a time.',
+            text: 'Click the three dots at the bottom right and choose `Undo last change`. It steps back one change at a time.',
           },
         ],
       },
@@ -960,7 +960,7 @@ export const guides: Guide[] = [
         kind: 'steps',
         items: [
           'Open the page that has the section you like.',
-          'Click the three dots beside `Publish` at the bottom right, and choose `Save a section as preset...`.',
+          'Click the three dots at the bottom right, and choose `Save a section as preset...`.',
           'Pick the section and give it a name you will know later.',
           'Click `Save section`.',
         ],
@@ -1261,7 +1261,7 @@ export const guides: Guide[] = [
         kind: 'steps',
         items: [
           'Open the page you are working on.',
-          'Click the three dots beside `Publish` at the bottom right and choose `Share a preview`.',
+          'Click the three dots at the bottom right and choose `Share a preview`.',
           'Pick how long the link should work.',
           'Click `Make the link`, then `Copy`, and paste it into an email or a message.',
         ],
@@ -1283,7 +1283,7 @@ export const guides: Guide[] = [
         body: [
           {
             kind: 'p',
-            text: 'Use `Copy share link` instead. It is behind the three dots beside `Publish`, and the link works for about an hour.',
+            text: 'Use `Copy share link` instead. It is behind the three dots at the bottom right, and the link works for about an hour.',
           },
         ],
       },
@@ -1598,7 +1598,7 @@ export const guides: Guide[] = [
           'Open `Newsletter` and start a new issue.',
           'Write the `Subject line` and the `Opening words`, then fill in what you want this time. Leave the rest empty.',
           'Press `Publish`. Only the published issue is sent, so publish again after any change.',
-          'Click the three dots beside `Publish` at the bottom right and choose `Send a test to me`. Read it in your own inbox, on your phone too.',
+          'Click the three dots at the bottom right and choose `Send a test to me`. Read it in your own inbox, on your phone too.',
           'Happy? In the same menu choose `Send to everyone`, then `Yes, send it to everyone`. Keep the window open while the count goes up.',
         ],
       },

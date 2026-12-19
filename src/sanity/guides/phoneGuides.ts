@@ -180,7 +180,7 @@ export function phoneGuides(
           kind: 'callout',
           tone: 'primary',
           title: 'It comes back as a draft.',
-          text: 'Visitors see nothing until you publish. Changed your mind? Click the three dots beside `Publish` at the bottom right and choose `Discard changes`.',
+          text: 'Visitors see nothing until you publish. Changed your mind? Click the three dots at the bottom right and choose `Discard changes`.',
         },
         {
           kind: 'fold',

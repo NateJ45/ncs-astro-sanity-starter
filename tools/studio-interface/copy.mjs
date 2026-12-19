@@ -85,6 +85,7 @@ const GUIDE_FILES = [
   'scripts/lib/studio-media.test.mjs',
   'tools/studio-media/session.mjs',
   'tools/guide-shots/capture.mjs',
+  'public/guide-shots/example-editor.svg',
   'docs/agent/studio-guides.md',
 ];
 /** One bad address can never stop a site updating (card 245). */

@@ -193,6 +193,8 @@ export interface StudioInterfaceConfig {
     corners?: number;
     /** Corner size of buttons, when it is not two thirds of `corners`. 999 makes them round. */
     buttonCorners?: number;
+    /** Corner size of pictures of pages. Default: slight (6 or less), however round the buttons are. */
+    pictureCorners?: number;
     /** 1.1 makes every field, list and menu row a tenth larger. */
     scale?: number;
   };
@@ -310,6 +312,19 @@ export function setInterface(next: StudioInterfaceConfig): void {
 }
 /** The site's settings. Read it inside a function, never while a module loads. */
 export const ui = (): StudioInterfaceConfig => config;
+
+/** The three corner sizes in pixels. Pictures stay slight, so round buttons never make pill-shaped pictures. */
+export function cornerSizes(
+  type: NonNullable<StudioInterfaceConfig['type']>,
+  corners: number,
+): { card: number; button: number; picture: number } {
+  const button = Math.round((corners * 2) / 3);
+  return {
+    card: corners,
+    button: type.buttonCorners ?? button,
+    picture: type.pictureCorners ?? Math.min(6, button),
+  };
+}
 
 /** Page pictures are on unless the site turned them off (`pictures: false`). */
 export const picturesOn = (c: StudioInterfaceConfig = config): boolean => c.pictures !== false;

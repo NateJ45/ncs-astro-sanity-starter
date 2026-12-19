@@ -752,14 +752,14 @@ export type GuideShotBlock = Partial<GuideShotData> & { key?: string };
  */
 export const PLACEHOLDER_SHOT: GuideShotData = {
   src: '/guide-shots/example-editor.svg',
-  alt: 'A drawing of the editor: the page form on the left and the Publish button at the bottom right.',
+  alt: 'A drawing of the editor: the page form on the left and the Publish button at the top right.',
   width: 1280,
   height: 760,
   marks: [
-    { kind: 'ring', x: 80.5, y: 88.5, w: 17, h: 8, label: 'The Publish button' },
+    { kind: 'ring', x: 84, y: 7.5, w: 14, h: 8, label: 'The Publish button' },
     { kind: 'stone', x: 34, y: 33, label: 'Type in the boxes. It saves as a draft.' },
-    { kind: 'stone', x: 89, y: 80, label: 'Publish when it reads right.' },
-    { kind: 'arrow', x: 66, y: 64, toX: 79, toY: 87 },
+    { kind: 'stone', x: 96, y: 20, label: 'Publish when it reads right.' },
+    { kind: 'arrow', x: 70, y: 27, toX: 83, toY: 14 },
   ],
   caption: 'A drawing, not a screenshot. This site has not added its own picture of this yet.',
 };
