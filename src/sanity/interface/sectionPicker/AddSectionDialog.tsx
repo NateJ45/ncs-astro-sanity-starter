@@ -182,7 +182,10 @@ export function AddSectionDialog(props: AddSectionDialogProps) {
     return out;
   }, [suggestions, byType, groups, entries]);
 
-  const [category, setCategory] = useState(() => categories[0]?.id ?? SAVED);
+  const [category, setCategory] = useState(
+    // The first with something in it: a page with nothing to suggest would open on an empty Saved tab.
+    () => (categories.find((c) => c.entries.length) ?? categories[0])?.id ?? SAVED,
+  );
   const current = categories.find((c) => c.id === category) ?? categories[0];
 
   const results = useMemo(
