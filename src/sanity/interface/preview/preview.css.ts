@@ -90,7 +90,7 @@ const CSS = `
 .apo-more{flex:none}
 .apo-confirm{display:grid;gap:8px;padding:10px;border:1px solid ${ACCENT};border-radius:10px;background:${PAPER};font-size:13px;line-height:1.4}
 .apo-confirm__actions{display:flex;gap:8px;flex-wrap:wrap}
-.apo-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;padding:0 12px;border:1px solid ${RULE};border-radius:999px;background:${CARD};color:${INK};font:600 13px/1 var(--si-body);cursor:pointer}
+.apo-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;padding:0 12px;border:1px solid ${RULE};border-radius:var(--si-r-sm);background:${CARD};color:${INK};font:600 13px/1 var(--si-body);cursor:pointer}
 .apo-btn:hover{border-color:${ACCENT}}
 .apo-btn:focus-visible{outline:2px solid ${ACCENT};outline-offset:2px}
 .apo-btn--danger{background:${ACCENT};border-color:${ACCENT};color:var(--si-on-accent)}
@@ -109,7 +109,7 @@ const CSS = `
 .apt-icon:hover{color:${INK};background:${WASH}}
 .apt-icon[aria-pressed=true]{color:${INK};background:${WASH};border-color:${RULE}}
 .apt-icon:focus-visible,.apt-page:focus-visible,.apt-seg__btn:focus-visible,.apt-open:focus-visible,.apt-edit:focus-within{outline:2px solid ${ACCENT};outline-offset:2px}
-.apt-page{display:inline-flex;align-items:center;gap:8px;min-width:0;max-width:280px;height:38px;padding:0 10px 0 12px;border:1px solid ${RULE};border-radius:999px;background:${CARD};color:${INK};font:600 14px/1 var(--si-body);cursor:pointer}
+.apt-page{display:inline-flex;align-items:center;gap:8px;min-width:0;max-width:280px;height:38px;padding:0 10px 0 12px;border:1px solid ${RULE};border-radius:var(--si-r-sm);background:${CARD};color:${INK};font:600 14px/1 var(--si-body);cursor:pointer}
 .apt-page:hover{border-color:${ACCENT}}
 .apt-page__label{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:${MUTED}}
 .apt-page__name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -119,14 +119,14 @@ const CSS = `
 .apt-seg__btn svg{font-size:18px}
 .apt-seg__btn:hover{color:${INK}}
 .apt-seg__btn[aria-pressed=true]{background:${CARD};color:${INK};box-shadow:0 1px 2px color-mix(in srgb,var(--si-ink) 18%,transparent),0 0 0 1px ${RULE}}
-.apt-edit{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 12px 0 10px;border:1px solid ${RULE};border-radius:999px;background:${CARD};font:600 13px/1 var(--si-body);color:${INK};cursor:pointer;white-space:nowrap;user-select:none}
+.apt-edit{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 12px 0 10px;border:1px solid ${RULE};border-radius:var(--si-r-sm);background:${CARD};font:600 13px/1 var(--si-body);color:${INK};cursor:pointer;white-space:nowrap;user-select:none}
 .apt-edit[data-on=true]{border-color:color-mix(in srgb, ${ACCENT} 50%, ${RULE})}
 .apt-switch{position:relative;flex:none;width:34px;height:20px;border-radius:999px;background:${RULE};transition:background .15s ease}
 .apt-switch::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--si-card);box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .15s ease}
 .apt-edit[data-on=true] .apt-switch{background:${ACCENT}}
 .apt-edit[data-on=true] .apt-switch::after{transform:translateX(14px)}
 .apt-edit input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
-.apt-open{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 14px;border:1px solid ${ACCENT};border-radius:999px;background:${ACCENT};color:var(--si-on-accent);font:600 13.5px/1 var(--si-body);text-decoration:none;white-space:nowrap;cursor:pointer}
+.apt-open{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 14px;border:1px solid ${ACCENT};border-radius:var(--si-r-sm);background:${ACCENT};color:var(--si-on-accent);font:600 13.5px/1 var(--si-body);text-decoration:none;white-space:nowrap;cursor:pointer}
 .apt-open svg{font-size:17px}
 .apt-open:hover{filter:brightness(.94)}
 .apt-open[aria-disabled=true]{background:${CARD};border-color:${RULE};color:${MUTED};cursor:default;filter:none}

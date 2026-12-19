@@ -370,6 +370,7 @@ has no column" or "fbcm is not a column" describe the matrix as it was when they
 | 238  | Studio service worker re-checks kept icons with the server, so a new mark shows next load | yes         | yes      | yes              | yes           | n/a                 | yes            | yes        | yes     |
 | 239  | Cloudflare beacon skips test browsers and local builds (CSP lists its origin)             | staged      | yes      | staged           | staged        | n/a                 | staged         | staged     | staged  |
 | 240  | Sanity 7.1, astro 7.5.2, adapter 14.4.11, wrangler 4.176                                  | yes         | yes      | yes              | yes           | n/a                 | yes            | yes        | yes     |
+| 241  | The Studio interface: side menu, Home, tables, editor, one config per site                | no          | yes      | no               | no            | n/a                 | no             | no         | origin  |
 
 Rows 106 to 135 (2026-10-19) are recorded from the five-site rollout report. fbcm is not a column, so its rollout is on the card status lines only. A cell becomes `yes` only where the report names that card for that site. A broad round or a sync alone leaves the cell as it was, and the card says "synced, not individually verified". Rows 132 and 133 were missing from the matrix and are added here. PRs: fbcm #74 to #81, presacademy #107 to #116, reid-design-site #157 to #165, mas-monograms #117 to #126, stonesteps-50k #131 to #140 (#136 is its design-language PR).
 
@@ -13768,3 +13769,52 @@ publish", discard and Live preview all work.
 **Applied:** starter (#344), erin-schmerr-photography #96, stonesteps-50k #245, fbcm #196, reid-design-site
 #259, mas-monograms #205, presacademy #220, fbc-auburn #481. nixoncreativestudio has no Sanity; its #449
 took astro 7.5.2 and wrangler 4.176.
+
+---
+
+## Card 241: The Studio interface (2026-12-19)
+
+**Status:** starter, 2026-12-19. **Canonical:** `src/sanity/interface/`, 22 libraries in `src/lib/` and their tests,
+`tools/studio-bench/{server,shoot,docs}.mjs`, `docs/agent/studio-interface.md` (all PORTABLE). Builds on cards 106, 109,
+110, 119, 137 and 240.
+
+**Origin:** fbc-auburn, which built its own frame around the kit over several months. This is that frame with the church,
+the stone and the colors taken out, and every choice moved into one file a site owns.
+
+**What it is:** a menu down the side, a top bar (search, New, notices, account), a command palette, Home, content tables
+with bulk actions, a wide editor with cards and "Ready to publish", section windows, and an outline beside the Live
+preview. An empty config gives a complete Studio, worked out from `structure.ts`, the schema and `brand.config.json`.
+The config changes structure, not only color: three menu treatments, five Homes, the groups, the cards and their order.
+
+**Files to copy:** `node tools/studio-interface/copy.mjs <site folder> --apply` from an up-to-date starter. It prints
+anything the site lacks. The list, the `sanity.config.ts` wiring and the config reference are in
+`docs/agent/studio-interface.md`.
+
+**Existing PORTABLE files changed: none.** Everything shared is a new file, so no site drifts until it takes the card.
+
+**The site writes:** `src/sanity/studioInterface.config.ts`, the `sanity.config.ts` wiring, the renamed tour anchors in
+`src/sanity/studio-tours.ts`, `.studio-shots/` in `.gitignore`, `tools/studio-bench/screens.json`.
+
+**Switches:** `enabled: false` puts the old frame back, `editor.enabled: false` only Sanity's own editor. Every private
+Sanity name is imported in `src/sanity/interface/internals.ts` and nowhere else (a unit test holds it).
+
+**Traps:**
+
+- `SINGLETON_TYPES` must be declared above the `studioInterface()` call; it used to sit at the foot of the file.
+- `...studio.editorPlugins` goes before `presentationTool`, or the preview's edit panel keeps the plain form.
+- `...studio.last` is the last plugin. The kit is no longer the last, but still follows every plugin that adds a tool.
+- Tour anchors `tool:<name>` point at tabs that are gone. Use `tool-<name>`; a unit test lists each one.
+- mas-monograms also needs `src/lib/href.ts`, `src/sanity/pageOps.ts` (both PORTABLE) and a
+  `src/sanity/pageBuilderConfig.ts` of its own. Sites without `pageActions.tsx` leave the `archive` part out.
+- Turning Sanity's releases off takes the two release types card 240 added back out of `sanity.types.ts`: run
+  `npm run typegen`.
+- The bench cannot show the Live preview's page or Vision. Check both signed in.
+
+**Left out:** staff accounts, calendar, contacts and inbox, requests, rotas (church tools, or ones that need a database
+or a secret). A site can still add such a tool as a plugin; the menu, the bell and Home have places for it.
+
+**Verified:** `check`, `format:check`, `test:unit`, build; the bench at 320, 375, 1280 and 1440 in light and dark with no
+sideways scroll and no page errors; the copied tests run inside a copy of each of the six sites. The starter has no
+Sanity project, so a signed-in check waits for the first site.
+
+**Applied (card 241):** starter. fbc-auburn is the origin and keeps its own copy for now.

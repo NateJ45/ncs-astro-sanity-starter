@@ -24,16 +24,28 @@ import { flatItems, getDeskModel, shortTitle, type DeskModel } from '../../../li
 import { contentPlaces, type Place } from '../../../lib/studio-places';
 import { collectionFor } from '../collections/defs';
 
+/** More single documents than this in a folder read better behind one link. */
+const MANY = 10;
+
 type Link = { open: string; title: string; type?: string };
 
 /** The cards, then everything else in the desk as plain links. */
 function arrange(model: DeskModel): { cards: Place[]; more: Link[] } {
   const places = contentPlaces(model, ui().menu?.listItems);
-  const all: Link[] = flatItems(model).map((i) => ({
-    open: i.folder ? `${i.folder.id};${i.id}` : i.id,
-    title: shortTitle(i.title),
-    type: i.type,
-  }));
+  const flat = flatItems(model);
+  // A folder with a long run of single documents (the how-to guides) is one link, not thirty.
+  const root = (i: (typeof flat)[number]) => (i.path.length > 1 ? i.path[0] : undefined);
+  const long = (id: string) =>
+    flat.filter((i) => root(i) === id && i.kind !== 'list').length > MANY;
+  const all: Link[] = flat.flatMap((i) => {
+    const top = root(i);
+    if (top && i.kind !== 'list' && long(top)) {
+      const folder = model.items.find((x) => x.id === top);
+      const first = flat.find((x) => root(x) === top && x.kind !== 'list');
+      return first === i && folder ? [{ open: top, title: shortTitle(folder.title) }] : [];
+    }
+    return [{ open: i.path.join(';'), title: shortTitle(i.title), type: i.type }];
+  });
   const own = ui().content?.overview;
   const cards = own
     ? own.flatMap((type) => {
@@ -43,7 +55,10 @@ function arrange(model: DeskModel): { cards: Place[]; more: Link[] } {
     : places.filter((p) => p.type);
   const shown = new Set(cards.map((c) => c.open));
   const folders = new Set(flatItems(model).flatMap((i) => (i.folder ? [i.folder.id] : [])));
-  return { cards, more: all.filter((l) => !shown.has(l.open) && !folders.has(l.open)) };
+  return {
+    cards,
+    more: all.filter((l) => !shown.has(l.open) && (!folders.has(l.open) || long(l.open))),
+  };
 }
 
 const CSS = `
@@ -68,14 +83,14 @@ const CSS = `
 .co-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:6px}
 .co-open{display:inline-flex;align-items:center;gap:4px;font-size:14.5px;font-weight:650;color:var(--ui-heading)}
 .co-open svg{font-size:18px}
-.co-new{position:relative;z-index:1;display:inline-flex;align-items:center;gap:4px;min-height:40px;padding:0 14px 0 10px;border:1px solid var(--ui-heading);border-radius:999px;background:transparent;color:var(--ui-heading);font:650 14.5px/1 var(--ui-body);cursor:pointer}
+.co-new{position:relative;z-index:1;display:inline-flex;align-items:center;gap:4px;min-height:40px;padding:0 14px 0 10px;border:1px solid var(--ui-heading);border-radius:var(--si-r-sm);background:transparent;color:var(--ui-heading);font:650 14.5px/1 var(--ui-body);cursor:pointer}
 .co-new:hover{background:var(--ui-heading);color:var(--ui-paper)}
 .co-new:focus-visible{outline:3px solid var(--ui-focus);outline-offset:2px}
 .co-new svg{font-size:20px}
 .co-more{display:grid;gap:10px}
 .co-more h2{margin:0;font-size:12.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ui-muted)}
 .co-links{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
-.co-links a{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px 0 10px;border:1px solid var(--ui-rule);border-radius:999px;background:var(--ui-surface);color:var(--ui-ink);font-size:15px;font-weight:600;text-decoration:none}
+.co-links a{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px 0 10px;border:1px solid var(--ui-rule);border-radius:var(--si-r-sm);background:var(--ui-surface);color:var(--ui-ink);font-size:15px;font-weight:600;text-decoration:none}
 .co-links a:hover{border-color:var(--ui-heading);color:var(--ui-heading)}
 .co-links a:focus-visible{outline:3px solid var(--ui-focus);outline-offset:2px}
 .co-links svg{font-size:20px;color:var(--ui-heading)}

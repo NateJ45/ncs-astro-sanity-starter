@@ -158,12 +158,13 @@ const CSS = `
 .ct-dialog{box-sizing:border-box;width:min(100%,420px);padding:22px 22px 18px;border-radius:var(--ui-radius);background:var(--ui-surface);color:var(--ui-ink);box-shadow:0 18px 60px rgba(0,0,0,.35);font-family:var(--ui-body);display:grid;gap:16px}
 .ct-dialog p{margin:0;font-size:17px;line-height:1.55}
 .ct-dialog-go{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
-.ct-dialog-go button{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--ui-heading);background:transparent;color:var(--ui-heading);font:650 15px/1 var(--ui-body);cursor:pointer}
+.ct-dialog-go button{min-height:44px;padding:0 18px;border-radius:var(--si-r-sm);border:1px solid var(--ui-heading);background:transparent;color:var(--ui-heading);font:650 15px/1 var(--ui-body);cursor:pointer}
 .ct-dialog-go .ct-dialog-yes{background:var(--ui-heading);color:var(--ui-paper)}
 .ct-dialog-go button:focus-visible{outline:3px solid var(--ui-focus);outline-offset:2px}
 .ct[data-mode=cards] .ct-bar-float{bottom:10px;padding-left:14px}
 .ct[data-mode=cards] .ct-c-check{grid-area:check;align-self:center}
 .ct{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;box-sizing:border-box;width:100%;padding:clamp(14px,2.2vw,28px);max-width:1500px;margin:0 auto;font-family:var(--ui-body);color:var(--ui-ink)}
+.ct .ui-action{border-radius:var(--si-r-sm)}
 .ct-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
 .ct-title{margin:0;font-family:var(--ui-display);font-weight:var(--ui-display-weight);font-size:clamp(26px,2vw + 14px,36px);line-height:1.1;color:var(--ui-heading)}
 .ct-count{padding:2px 10px;border-radius:999px;background:var(--ui-paper);border:1px solid var(--ui-rule);font-size:14px;font-weight:650;color:var(--ui-muted)}

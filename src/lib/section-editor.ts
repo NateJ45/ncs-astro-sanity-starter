@@ -244,10 +244,10 @@ const BY_NAME: ReadonlyMap<string, SectionGroup> = new Map(
 
 /** A field nobody listed, by the last word of its name ("sidePhoto" is a picture). */
 const GUESSES: readonly [RegExp, SectionGroup][] = [
-  [/(image|photo|picture|logo|video|poster|portrait|background)s?$/i, 'pictures'],
+  [/(image|photo|picture|logo|video|poster|portrait|background)(s)?$/i, 'pictures'],
   [/(style|layout|size|width|align|side|columns|variant|icon|look|height|ratio)$/i, 'look'],
   [
-    /(heading|headline|title|label|text|body|intro|copy|line|cta|button|link|item|card|step|quote|name|caption)s?$/i,
+    /(heading|headline|title|label|text|body|intro|copy|line|cta|button|link|item|card|step|quote|name|caption)(s)?$/i,
     'words',
   ],
 ];

@@ -18,6 +18,13 @@ sequence).
 
 - **The `e2e` job is pinned to ubuntu-24.04 (2026-10-30).** `ubuntu-latest` moved to 26.04, where Playwright's WebKit will not launch, so every `[webkit-iphone]` test failed. `ci.yml` now says `runs-on: ubuntu-24.04` on that job only. Unpin it once a Playwright release supports 26.04 (try it on a branch first). Starter PORTS.md card and vault gotcha `playwright-webkit-ubuntu-26-04`.
 
+### 33. Card 241 (the Studio interface): a signed-in check (opened 2026-12-19)
+
+**Blocker: this template has no Sanity project.** Seen only on the bench, which fakes the sign-in. To close, on the first
+site that takes the card and signed in as an administrator and as a helper: publish, discard, Move to trash and restore,
+bulk publish from a table, the bell after a publish, the Live preview with its outline and edit panel, Earlier versions,
+and Vision (it fails on the bench with the interface off too).
+
 ### 32. Card 136: GA4 and Search Console against a real property (opened 2026-10-19)
 
 **Blocker: studio-status deployed with `SiteData`, and one site bound to it.** The mapping is tested on fixture answers

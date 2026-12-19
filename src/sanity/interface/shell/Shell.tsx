@@ -724,7 +724,14 @@ export const interfaceShell = definePlugin<ShellOptions>((options) => {
     const wide = useWide();
     const scheme = useColorSchemeValue();
     const [collapsed, toggle] = useCollapseState();
-    const narrow = wide && collapsed;
+    // Live preview has three panels of its own. Under 1440px the wide menu would push the last one
+    // off the screen, so the menu folds there by itself; its button still opens it.
+    const previewing = useWhere().tool === 'presentation';
+    const [openedHere, setOpenedHere] = useState(false);
+    const folds = previewing && window.innerWidth < 1440;
+    useEffect(() => setOpenedHere(false), [previewing]);
+    const narrow = wide && (collapsed || (folds && !openedHere));
+    const press = folds && !collapsed ? () => setOpenedHere((v) => !v) : toggle;
     const menu = menuSettings();
     useDeskModel(options.desk);
     // On <html>, so dialogs and menus drawn outside the Studio's box follow the scheme too.
@@ -748,7 +755,7 @@ export const interfaceShell = definePlugin<ShellOptions>((options) => {
         {!wide && <PhonePreviewOpener />}
         {wide && (
           <CollapsedContext.Provider value={narrow}>
-            <Rail collapsed={narrow} onToggle={toggle} />
+            <Rail collapsed={narrow} onToggle={press} />
           </CollapsedContext.Provider>
         )}
         <div className="si-shell__main">{props.renderDefault(props)}</div>

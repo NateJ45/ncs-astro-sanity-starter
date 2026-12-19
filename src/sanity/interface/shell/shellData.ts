@@ -31,6 +31,12 @@ export const CONTENT_DOCS = `!(_type match "sanity.*") && !(_type match "system.
 /** The name a document goes by, whichever field its type uses. */
 export const NAME = `coalesce(title, name, heading, question, eventName, label, internalTitle)`;
 
+/** Types the kit's config keeps out of every "recently edited" list (set by ../index.ts). */
+let notRecent: string[] = [];
+export function keepOutOfRecent(types: string[]): void {
+  notRecent = types;
+}
+
 /** Fired (debounced) whenever any document changes, from one shared Sanity listener. */
 const CHANGE_EVENT = 'si-shell-change';
 let listening = 0;
@@ -162,7 +168,8 @@ export function useRecentDocsState(limit = 4): RecentDoc[] | null {
           published?: boolean;
         }[]
       >(
-        `*[${CONTENT_DOCS}] | order(_updatedAt desc)[0...${limit * 3}]{_id, _type, _updatedAt, "name": ${NAME}, "published": !(_id in path("drafts.**")) || defined(*[_id == string::split(^._id, "drafts.")[1]][0]._id)}`,
+        `*[${CONTENT_DOCS} && !(_type in $notRecent)] | order(_updatedAt desc)[0...${limit * 3}]{_id, _type, _updatedAt, "name": ${NAME}, "published": !(_id in path("drafts.**")) || defined(*[_id == string::split(^._id, "drafts.")[1]][0]._id)}`,
+        { notRecent },
       )
       .then((docs) => {
         const seen = new Set<string>();

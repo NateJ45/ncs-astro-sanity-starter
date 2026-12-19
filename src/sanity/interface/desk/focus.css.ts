@@ -30,9 +30,15 @@ const FOLDER = `${W} > [data-testid="structure-tool-list-pane"]:has(~ [data-test
 //    the same with the site's names and a real link, so Sanity's hides while ours shows.
 const SANITY_CRUMB = `[data-si-shell][data-wide] [data-testid="document-pane"]:has(.fb-back) [data-testid="document-header-breadcrumb"]`;
 
+// 4b. The breadcrumb's strip then holds nothing, unless it has a button of its own.
+const CRUMB_STRIP = `[data-si-shell][data-wide] [data-testid="document-pane"]:has(.fb-back) [data-testid="pane-header"]:not(:has(button:not([data-testid="document-header-breadcrumb"] button)))`;
+
 // 5. Sanity draws the document title again at the top of the form (a small type label, then a big
 //    title). The bar already carries the title, so the form begins with the bar (E1).
 const FORM_TITLE = `[data-si-shell][data-wide] [data-testid="form-view"]:has(.fb-back) div:has(> [data-testid="document-panel-document-title"])`;
+
+// 5b. With that title gone, the form's own top padding is only a hole above the bar.
+const FORM_TOP = `[data-si-shell][data-wide] [data-testid="document-panel-scroller"] div:has(> div > div > [data-ui="Box"] > .ncs-ui > .fb)`;
 
 // 6. A table pane (a collection) has a thin header strip that only repeats its name: the top bar
 //    says it, and so does the table's big heading. It hides on a wide screen, unless it holds a
@@ -50,8 +56,10 @@ ${ROOT} + [data-ui="Layer"],
 ${FOLDER},
 ${FOLDER} + [data-ui="Layer"],
 ${SANITY_CRUMB},
+${CRUMB_STRIP},
 ${FORM_TITLE},
 ${TABLE_HEADER}{display:none !important}
+${FORM_TOP}{padding-top:8px !important}
 ${TABLE_BOX}{overflow:visible !important}
 /* 7. The permanent Delete is last in a document's actions menu, under a divider. Sanity's menu
    has no divider call for an action, so it is drawn here; the menu is in a portal, so the rule is

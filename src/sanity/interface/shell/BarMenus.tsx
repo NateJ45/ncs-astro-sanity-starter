@@ -7,7 +7,8 @@
 // opens a short menu of the things this site adds to most (from its desk, or
 // content.newItems in its config), each through Sanity's own create intent, so
 // templates and initial values apply; and the person's avatar: their name and role, the
-// Site Guide, Keyboard shortcuts, View the website and Sign out.
+// Site Guide, Keyboard shortcuts, View the website, the light or dark choice, Manage project (administrators)
+// and Sign out.
 //
 // These replace Sanity's own + button and avatar menu, which the shell hides
 // (shell.css.ts). Sanity's Drafts, Tasks, presence and help icons stay.
@@ -31,6 +32,12 @@ import { HelpCircleIcon } from '@sanity/icons/HelpCircle';
 import { LeaveIcon } from '@sanity/icons/Leave';
 import { ChevronDownIcon } from '@sanity/icons/ChevronDown';
 import { ControlsIcon } from '@sanity/icons/Controls';
+import { CheckmarkIcon } from '@sanity/icons/Checkmark';
+import { CogIcon } from '@sanity/icons/Cog';
+import { DesktopIcon } from '@sanity/icons/Desktop';
+import { MoonIcon } from '@sanity/icons/Moon';
+import { SunIcon } from '@sanity/icons/Sun';
+import { useColorSchemeInternalValue, useColorSchemeSetValue } from '../internals';
 import { useStudioLink } from '../../kit/shared';
 import { ui } from '../../../lib/studio-interface';
 import { getDeskModel } from '../../../lib/studio-desk-nav';
@@ -130,9 +137,18 @@ function initials(name: string | undefined): string {
   return (parts[0][0] + (parts.length > 1 ? parts[parts.length - 1][0] : '')).toUpperCase();
 }
 
+const SCHEMES = [
+  { name: 'system', label: 'Same as this device', icon: DesktopIcon },
+  { name: 'light', label: 'Light', icon: SunIcon },
+  { name: 'dark', label: 'Dark', icon: MoonIcon },
+] as const;
+
 export function AccountMenu() {
   const user = useCurrentUser();
-  const { auth, tools } = useWorkspace();
+  const { auth, tools, projectId } = useWorkspace();
+  const setScheme = useColorSchemeSetValue();
+  const scheme = useColorSchemeInternalValue();
+  const admin = user?.roles?.some((r) => r.name === 'administrator');
   const linkTo = useStudioLink();
   const id = useId();
   const guide = tools.some((t) => t.name === 'site-guide') ? linkTo({ tool: 'site-guide' }) : null;
@@ -194,6 +210,34 @@ export function AccountMenu() {
             icon={EarthGlobeIcon}
             text="View the website"
           />
+          {admin ? (
+            <MenuItem
+              as="a"
+              href={`https://www.sanity.io/manage/project/${projectId}`}
+              target="_blank"
+              rel="noopener"
+              icon={CogIcon}
+              text="Manage project"
+            />
+          ) : null}
+          {setScheme ? (
+            <>
+              <MenuDivider />
+              <p className="ash-who__role" style={{ margin: 0, padding: '6px 12px 2px' }}>
+                Appearance
+              </p>
+              {SCHEMES.map((s) => (
+                <MenuItem
+                  key={s.name}
+                  icon={s.icon}
+                  text={s.label}
+                  pressed={scheme === s.name}
+                  iconRight={scheme === s.name ? CheckmarkIcon : undefined}
+                  onClick={() => setScheme(s.name)}
+                />
+              ))}
+            </>
+          ) : null}
           {auth.logout ? (
             <>
               <MenuDivider />

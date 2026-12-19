@@ -55,6 +55,8 @@ export const SHELL_CSS = `
 .ash-item:hover{color:var(--ash-ink)}
 .ash-item:hover{background:var(--ash-hover)}
 .ash-item:focus-visible{outline:2px solid var(--ash-label);outline-offset:-2px}
+/* One column that may shrink, so a long name cuts short instead of pushing the counts out. */
+.ash-nav,.ash-group,.ash-subs{grid-template-columns:minmax(0,1fr)}
 /* The current screen: a quiet lift and a marker, not a solid block. */
 .ash-item[aria-current="page"]{background:var(--ash-selected);color:var(--ash-ink);font-weight:600;box-shadow:inset 3px 0 0 var(--ash-label)}
 .ash-item__icon{flex:none;width:20px;height:20px;display:grid;place-items:center;font-size:20px;opacity:.9}
@@ -63,6 +65,7 @@ export const SHELL_CSS = `
 .ash-item__trail{flex:none;font-size:18px;opacity:.6;display:grid}
 /* The other markers: a solid fill, or an outline. */
 [data-marker="fill"] .ash-item[aria-current="page"]{background:var(--ash-label);color:var(--si-rail);box-shadow:none}
+[data-marker="fill"] .ash-item[aria-current="page"] .ash-item__time{color:inherit}
 [data-marker="outline"] .ash-item[aria-current="page"]{background:none;box-shadow:inset 0 0 0 1.5px var(--ash-label)}
 [data-headings="plain"] .ash-group__title{font-size:13px;letter-spacing:0;text-transform:none;font-weight:600}
 [data-headings="none"] .ash-group__title{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0 0 0 0)}
@@ -174,6 +177,8 @@ export const SHELL_CSS = `
 }
 [data-ui="Layer"] > [data-ui="Card"]:has(.ash-nav--drawer) [data-ui="Button"]{--card-bg-color:transparent!important;background-color:transparent!important;box-shadow:none!important}
 [data-ui="Layer"] > [data-ui="Card"]:has(.ash-nav--drawer) [data-ui="Button"]:hover{background-color:color-mix(in srgb, var(--si-rail-ink) 8%, transparent)!important}
+/* Your name is its own light-scheme text. The Drafts pill keeps Sanity's colors. */
+[data-ui="Layer"] > [data-ui="Card"]:has(.ash-nav--drawer) [data-ui="Text"]:not([data-ui="ReleasesNav"] *){color:var(--si-rail-ink)!important}
 
 /* ---------- The top bar (wide) ---------- */
 .si-shell__bar{display:flex;align-items:stretch;min-width:0;max-width:100%;overflow-x:clip;background:var(--si-ground);border-bottom:1px solid var(--si-rule)}

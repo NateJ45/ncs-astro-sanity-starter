@@ -869,7 +869,6 @@ function NeedsCard({
       tour="home-fix-it"
       className="ahm-needs"
       alert={ready && needsAttention(items)}
-      count={ready ? items.length : undefined}
       note={ready && summary ? summary : undefined}
     >
       {rsvpTool ? <RsvpSource onRows={setRsvps} /> : null}

@@ -74,7 +74,7 @@ export function anchorProblem(anchor: string): string | null {
   }
   if (anchor.startsWith('quick:')) {
     const id = anchor.slice(6);
-    return kitConfig.includes(`id: '${id}'`) || all.includes(`dataQuick="${id}"`)
+    return all.includes(`id: '${id}'`) || all.includes(`dataQuick="${id}"`)
       ? null
       : `no Quick update form with id "${id}"`;
   }

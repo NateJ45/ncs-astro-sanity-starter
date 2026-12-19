@@ -6,6 +6,8 @@
 // `editor.enabled: false` in src/sanity/studioInterface.config.ts and ship the upgrade.
 export {
   ObjectInputMembers,
+  useColorSchemeInternalValue,
+  useColorSchemeSetValue,
   useDocumentOperation,
   useEditState,
   useEvents,

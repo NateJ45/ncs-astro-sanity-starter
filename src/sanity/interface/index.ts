@@ -49,6 +49,8 @@ import { sectionEditor, withSectionEditor } from './sectionEditor';
 import { studioSectionList } from './sectionPicker';
 import { withSectionLists } from './sectionPicker/withSectionLists';
 import { interfaceShell, makeShellNavbar } from './shell/Shell';
+import { keepOutOfRecent } from './shell/shellData';
+import { recentEditsIgnore } from '../../lib/studio-signin';
 
 export interface StudioInterfaceParts {
   kit: KitConfig;
@@ -82,12 +84,17 @@ function withLargerText(theme: RootTheme, scale = 1): RootTheme {
   return { ...theme, fonts, ...(theme.v2 ? { v2: { ...theme.v2, font: fonts } } : null) };
 }
 
-/** `?studio-look=ledger` on this computer only, to look at another arrangement. */
+/**
+ * `?studio-look=ledger` on this computer only, to look at another arrangement; `off` and
+ * `stock-editor` show what the two switches leave behind.
+ */
 function localLook(): StudioInterfaceConfig | undefined {
   if (typeof window === 'undefined') return undefined;
   const { hostname, search } = window.location;
   if (hostname !== 'localhost' && hostname !== '127.0.0.1') return undefined;
   const name = new URLSearchParams(search).get('studio-look') ?? '';
+  if (name === 'off') return { enabled: false };
+  if (name === 'stock-editor') return { editor: { enabled: false } };
   return (LOOKS as Record<string, StudioInterfaceConfig>)[name];
 }
 
@@ -102,6 +109,7 @@ export function studioInterface(config: StudioInterfaceConfig, parts: StudioInte
   const kit: KitConfig = on
     ? { ...parts.kit, features: { ...parts.kit.features, publishNote: false } }
     : parts.kit;
+  keepOutOfRecent(recentEditsIgnore(kit.checkup.ignoreTypes, kit.recentIgnoreTypes));
   const takeOff = makeTakeOffAction(new Set(parts.singletons));
   const toTrash = makeMoveToTrash(kit.trashTypes, kit.helper.name);
 

@@ -71,7 +71,8 @@ test('a color that already reads is left alone', () => {
 });
 
 test("a site's override wins, and is still guarded", () => {
-  const c = interfaceColors(BRANDS['this site'], 'light', 'dark', {
+  // A fixed brand, not this site's: the nudge depends on the page color behind the accent.
+  const c = interfaceColors(BRANDS['a near-black brand'], 'light', 'dark', {
     accent: '#0B5FFF',
     rail: '#FFE9A8',
   });

@@ -41,7 +41,7 @@ import { publishHint } from '../../../lib/studio-editor-polish';
 import type { TypeEditorLayout } from './layout';
 
 const CSS = `
-.fb{position:sticky;top:0;z-index:3;box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;min-height:60px;margin:0 0 14px;padding:8px 0 10px;border-bottom:1px solid var(--ui-rule);background:var(--si-card);font-family:var(--ui-body);color:var(--ui-ink)}
+.fb{position:sticky;top:0;z-index:3;box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;min-height:60px;margin:0 0 14px;padding:8px 0 10px;border-bottom:1px solid var(--ui-rule);background:var(--si-ground);font-family:var(--ui-body);color:var(--ui-ink)}
 .fb-trail{display:flex;align-items:center;gap:6px;min-width:0;flex:1 1 260px;margin:0;font-size:15px}
 .fb-back{flex:none;display:inline-flex;align-items:center;gap:2px;min-height:40px;padding:0 10px 0 4px;margin-left:-4px;border-radius:999px;color:var(--ui-heading);font-weight:650;text-decoration:none}
 .fb-back svg{font-size:22px}
@@ -50,7 +50,7 @@ const CSS = `
 .fb-sep{flex:none;color:var(--ui-muted)}
 .fb-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--ui-display);font-weight:var(--ui-display-weight);font-size:20px;line-height:1.2;color:var(--ui-ink)}
 .fb-go{display:flex;align-items:center;gap:10px;margin-left:auto}
-.fb-publish{display:inline-flex;align-items:center;gap:6px;min-height:44px;min-width:112px;justify-content:center;padding:0 18px 0 14px;border:0;border-radius:999px;background:var(--si-accent);color:var(--si-on-accent);font:650 15.5px/1 var(--ui-body);cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.18)}
+.fb-publish{display:inline-flex;align-items:center;gap:6px;min-height:44px;min-width:112px;justify-content:center;padding:0 18px 0 14px;border:0;border-radius:var(--si-r-sm);background:var(--si-accent);color:var(--si-on-accent);font:650 15.5px/1 var(--ui-body);cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.18)}
 .fb-publish svg{font-size:22px}
 .fb-publish:hover:not(:disabled){background:var(--si-accent-dark)}
 .fb-publish:disabled{background:var(--si-soft);color:var(--si-muted);border:1px solid var(--si-rule);box-shadow:none;cursor:not-allowed}

@@ -20,7 +20,7 @@ import { timeAgo } from './studio-kit.ts';
 
 export type SortKey = 'title' | 'date' | 'updated';
 export type SortDir = 'asc' | 'desc';
-export type TabKey = 'all' | 'live' | 'drafts' | 'scheduled' | 'coming' | 'past';
+export type TabKey = 'all' | 'live' | 'drafts' | 'scheduled' | 'coming' | 'past' | 'archived';
 
 export interface CollectionDef {
   /** The document type this table shows. */
@@ -218,11 +218,14 @@ export function deriveCollection(
         : schema.name === 'page'
           ? { key: 'updated', dir: 'desc' }
           : { key: 'title', dir: 'asc' },
-    tabs: timed
-      ? ['coming', 'past', 'drafts']
-      : schedules
-        ? ['all', 'live', 'drafts', 'scheduled']
-        : ['all', 'live', 'drafts'],
+    tabs: [
+      ...(timed
+        ? (['coming', 'past', 'drafts'] as const)
+        : schedules
+          ? (['all', 'live', 'drafts', 'scheduled'] as const)
+          : (['all', 'live', 'drafts'] as const)),
+      ...(byName.has('archived') ? (['archived'] as const) : []),
+    ],
     ...(timed
       ? {
           defaultTab: 'coming' as const,
@@ -254,7 +257,7 @@ export function deriveCollection(
 export function collectionQuery(def: CollectionDef): string {
   const only = def.filter ? ` && (${def.filter})` : '';
   return `*[_type == $type && !(_id in path("versions.**"))${only}]{
-  _id, _updatedAt, publishAt, allDay, repeats, endsOn,
+  _id, _updatedAt, publishAt, archived, allDay, repeats, endsOn,
   "title": ${def.groq.title},
   "slug": slug.current,
   "date": ${def.groq.date},
@@ -280,6 +283,7 @@ export interface RawDoc {
   _id: string;
   _updatedAt?: string | null;
   publishAt?: string | null;
+  archived?: boolean | null;
   allDay?: boolean | null;
   /** Timed lists: how it repeats ("none", "weekly"...) and the last day of the run, "YYYY-MM-DD". */
   repeats?: string | null;
@@ -424,6 +428,8 @@ export function rowsFromDocs(
         draft: Boolean(draft),
         publishAt: draft?.publishAt ?? null,
         endsAt,
+        archivedPublished: pub?.archived === true,
+        archivedDraft: draft?.archived === true,
         now,
       }),
       date,
@@ -447,6 +453,7 @@ const TAB_LABELS: Record<TabKey, string> = {
   scheduled: 'Scheduled',
   coming: 'Coming up',
   past: 'Past',
+  archived: 'Archived',
 };
 
 const DEFAULT_TABS: TabKey[] = ['all', 'live', 'drafts', 'scheduled'];
@@ -462,6 +469,7 @@ const inTab = (r: Pick<CollectionRow, 'state' | 'upcoming'>, tab: TabKey): boole
   if (tab === 'past') return !r.upcoming;
   if (tab === 'live') return r.state === 'live' || r.state === 'changes' || r.state === 'ended';
   if (tab === 'drafts') return r.state === 'draft';
+  if (tab === 'archived') return r.state.startsWith('archived') || r.state === 'restorePending';
   return r.state === 'scheduled';
 };
 
@@ -544,6 +552,7 @@ export function emptyCopy(def: CollectionDef, tab: TabKey | null): EmptyCopy {
     scheduled: `Nothing is scheduled. Set a publish date on a draft and it waits here.`,
     coming: `Nothing coming up. New ${def.noun} you add show up here.`,
     past: `Nothing in the past yet.`,
+    archived: `Nothing is archived. An archived page is off the website and waits here.`,
   };
   return { title: lines[tab], lead: '', create: false };
 }

@@ -38,12 +38,23 @@ export function interfaceVars(): string {
   const body = type.body ?? b.studio?.fonts?.body ?? 'system-ui, sans-serif';
   const display = type.display ?? b.studio?.fonts?.display ?? body;
   const palette = paletteCss(
-    { light: b.palette?.light ?? {}, dark: b.palette?.dark ?? {}, chrome: STUDIO_COLORS.chrome.bg },
+    {
+      // The Studio theme's own page colors, so Home, the tables and Sanity's forms share one ground.
+      light: { ...b.palette?.light, '--background': STUDIO_COLORS.white },
+      dark: { ...b.palette?.dark, '--background': STUDIO_COLORS.black },
+      chrome: STUDIO_COLORS.chrome.bg,
+    },
     menu.treatment,
     colors,
   );
+  // The kit's pieces inside the interface (KitScope sets its own look inline) take these colors too,
+  // so a table and Home stand on one ground.
+  const kit =
+    `[data-si-shell] .ncs-ui{--ui-paper:var(--si-ground)!important;--ui-surface:var(--si-card)!important;` +
+    `--ui-ink:var(--si-ink)!important;--ui-muted:var(--si-muted)!important;--ui-rule:var(--si-rule)!important;` +
+    `--ui-radius:var(--si-r-md)!important;--ui-display-weight:var(--si-heading-weight)!important}\n`;
   return (
     `${palette}\n:root{--si-body:${body};--si-display:${display};--si-heading-weight:${weight};` +
-    `--si-r-md:${corners}px;--si-r-sm:${Math.round((corners * 2) / 3)}px;--si-menu-width:${menu.width}px}\n`
+    `--si-r-md:${corners}px;--si-r-sm:${Math.round((corners * 2) / 3)}px;--si-menu-width:${menu.width}px}\n${kit}`
   );
 }

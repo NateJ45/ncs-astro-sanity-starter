@@ -1,5 +1,7 @@
 # Change history
 
+_2026-12-19: the Studio interface (PORTS card 241)._ A side menu, top bar, command palette, Home, content tables, a wide editor, section windows and a preview outline around the existing kit, all PORTABLE in `src/sanity/interface/`, with one settings file per site (`src/sanity/studioInterface.config.ts`) and two off switches. `tools/studio-bench/` photographs the whole Studio with no sign-in. Detail: `docs/agent/studio-interface.md`.
+
 _2026-12-18: Sanity 7 (PORTS card 240)._ The Sanity set moves to 7.1.0, with astro 7.5.2, `@astrojs/cloudflare` 14.4.11 and wrangler 4.176. Nine Studio files import moved names from `sanity/i18n` or Sanity's internals path; nothing an editor sees changes. Checked with a real deploy to a throwaway Worker and the dev Studio on Windows. TypeScript stays on 6 and the adapter on 14.
 
 _2026-12-05: write secrets locked to `main`, collaborator defaults (PORTS card 233)._ The jobs in `deploy.yml`, `publish-due.yml` and `sanity-backup.yml` that read write secrets now run in the `production` environment, like `restore-doc.yml`. A new site gives that environment a `main`-only branch policy and keeps its write secrets there, so a workflow on another branch cannot read them. `.github/CODEOWNERS` keeps workflows, scripts, package files and deploy config with the owner, `CLAUDE.md` gains a "Working as a collaborator" section, and `docs/bootstrap/` gains the environment, ruleset and optional per-site Cloudflare account steps. With no environment configured nothing changes.
