@@ -86,8 +86,9 @@ export function addressRules(opts: AddressRuleOptions = {}): CheckupRule[] {
   return [
     {
       id: 'redirect-left-out',
-      run: ({ published }) => {
-        const hits = idleRedirects(published, routes);
+      // Sites skip the redirect type (it is not a page), so look among everything published.
+      run: ({ allPublished }) => {
+        const hits = idleRedirects(allPublished, routes);
         if (!hits.size) return null;
         return finding(hits, (d) => `${d.from || 'no old address'} to ${d.to || 'nowhere'}`, {
           severity: 'Worth a look',
@@ -100,7 +101,7 @@ export function addressRules(opts: AddressRuleOptions = {}): CheckupRule[] {
     },
     {
       id: 'short-link-left-out',
-      run: ({ published, now }) => {
+      run: ({ published, allPublished, now }) => {
         const links = published.filter((d) => d._type === 'shortLink');
         if (!links.length) return null;
         const byId = new Map(published.map((d) => [d._id, d]));
@@ -121,7 +122,7 @@ export function addressRules(opts: AddressRuleOptions = {}): CheckupRule[] {
           {
             reserved: opts.reserved ?? new Set(),
             pages: pages.filter((d) => d.archived !== true).map((d) => addressOf(d.slug)),
-            redirects: published
+            redirects: allPublished
               .filter((d) => d._type === 'redirect' && !redirectFromProblem(d.from))
               .map((d) => String(d.from)),
           },

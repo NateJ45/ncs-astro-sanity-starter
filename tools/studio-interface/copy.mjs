@@ -63,6 +63,7 @@ const LIBS = [
 /** Tests with no code file of their own. */
 const TESTS = [
   'guide-wording',
+  'page-addresses',
   'no-scheduled-publishing', // card 247
   'studio-css-nested-has',
   'studio-tour-anchors',

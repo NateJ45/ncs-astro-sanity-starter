@@ -10,7 +10,8 @@
 // label and this test names each guide to fix.
 //
 // A name that belongs to a phone, a browser or another website goes in
-// src/sanity/guides/outside.ts (the site's own file; leaving it out allows none).
+// src/sanity/guides/outside.ts (the site's own file; leaving it out allows none). A site whose own
+// screens lack a name the shared ones draw lists it there too, in NOT_IN_THIS_STUDIO (card 248).
 // =============================================================================
 
 import { describe, it } from 'node:test';
@@ -21,14 +22,15 @@ import { blocksOf, blockTexts, guideTexts, type KitGuideBlock } from './guide-wi
 import { inlineParts } from './studio-look.ts';
 import { plainName, studioHas } from './studio-words.ts';
 
+// Both files are optional: a site may have no outside names, or write its own phone guides.
+async function loadOwn(name: string): Promise<Record<string, unknown>> {
+  const file = new URL(`../sanity/guides/${name}`, import.meta.url);
+  return existsSync(file) ? ((await import(file.href)) as Record<string, unknown>) : {};
+}
+
 async function outsideNames(): Promise<Set<string>> {
-  // Both files are optional: a site may have no outside names, or write its own phone guides.
-  const load = async (name: string): Promise<Record<string, unknown>> => {
-    const file = new URL(`../sanity/guides/${name}`, import.meta.url);
-    return existsSync(file) ? ((await import(file.href)) as Record<string, unknown>) : {};
-  };
-  const own = ((await load('outside.ts')).OUTSIDE_NAMES ?? {}) as Record<string, string[]>;
-  const phone = ((await load('phoneGuides.ts')).PHONE_OUTSIDE_NAMES ?? []) as string[];
+  const own = ((await loadOwn('outside.ts')).OUTSIDE_NAMES ?? {}) as Record<string, string[]>;
+  const phone = ((await loadOwn('phoneGuides.ts')).PHONE_OUTSIDE_NAMES ?? []) as string[];
   return new Set([...phone, ...Object.values(own).flat()].map(plainName));
 }
 
@@ -128,20 +130,22 @@ describe('what the guides call things', () => {
     }
   });
 
-  it('the checker knows the new names from the old ones', () => {
+  it('the checker knows the new names from the old ones', async () => {
+    const absent = ((await loadOwn('outside.ts')).NOT_IN_THIS_STUDIO ?? []) as string[];
     for (const name of [
       'Publish',
       'Live preview',
       'Add a section',
       'Site Guide',
       'Discard changes',
-      // Drawn by a part of the old Home that the new one still uses. A site with its own Home and
-      // no shared interface (fbc-auburn) does not have it (card 248).
-      ...(existsSync(new URL('../sanity/interface/home/Home.tsx', import.meta.url))
-        ? ['Your pages']
-        : []),
+      'Your pages', // drawn by a part of the old Home that the new one still uses
     ])
-      assert.ok(studioHas(name), `"${name}" is in the Studio`);
+      if (absent.includes(name))
+        assert.ok(
+          !studioHas(name),
+          `"${name}" is in the Studio: take it out of NOT_IN_THIS_STUDIO`,
+        );
+      else assert.ok(studioHas(name), `"${name}" is in the Studio`);
     for (const name of ['Presentation', '+ Add item', 'Watch how it is done', 'A made-up button'])
       assert.ok(!studioHas(name), `"${name}" is not in the Studio`);
   });

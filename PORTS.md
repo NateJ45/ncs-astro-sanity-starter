@@ -376,7 +376,7 @@ has no column" or "fbcm is not a column" describe the matrix as it was when they
 | 245  | One bad address or redirect can never stop a site updating                                | yes         | yes      | yes              | partial       | n/a                 | yes            | yes        | yes     |
 | 246  | Small Studio faults: menu links, honest timing, help panel, checks that agree             | yes         | yes      | yes              | yes           | n/a                 | yes            | partial    | yes     |
 | 247  | Scheduled publishing ("Publish automatically at") removed                                 | yes         | yes      | yes              | yes           | n/a                 | yes            | yes        | yes     |
-| 248  | The Checkup no longer calls a link to a skipped type broken; two checks fit every site    | no          | yes      | no               | no            | n/a                 | no             | no         | no      |
+| 248  | Skipped types still exist for the Checkup, and it knows every page; two checks fit sites  | no          | yes      | no               | no            | n/a                 | no             | no         | no      |
 | 242  | The Site Guide as a wiki; guide videos removed; a test on button names in guides          | no          | yes      | no               | no            | n/a                 | no             | no         | no      |
 
 Rows 106 to 135 (2026-10-19) are recorded from the five-site rollout report. fbcm is not a column, so its rollout is on the card status lines only. A cell becomes `yes` only where the report names that card for that site. A broad round or a sync alone leaves the cell as it was, and the card says "synced, not individually verified". Rows 132 and 133 were missing from the matrix and are added here. PRs: fbcm #74 to #81, presacademy #107 to #116, reid-design-site #157 to #165, mas-monograms #117 to #126, stonesteps-50k #131 to #140 (#136 is its design-language PR).
@@ -13882,26 +13882,38 @@ parts, so a check that reads `path[0]` misses it.
 
 **Applied (card 241):** starter. fbc-auburn is the origin and keeps its own copy for now.
 
-## Card 248: A link to a type the Checkup skips is not broken (2026-12-19)
+## Card 248: Skipped types still exist, and the Checkup knows every page (2026-12-19)
 
-**What was wrong.** Presacademy's Home said Contact and Get Started "link to something not on the website", in red. Both use
-a published form. A site lists types the Checkup skips in `checkup.ignoreTypes`, and `useCheckup()` took those documents out
-before the rules ran, so the `link-to-missing` rule could not see them and called every link to one broken. "Before you
-publish" (`PublishPanel.tsx`) did the same. Any skipped type could set it off, such as a synced saved section.
+**What was wrong**
 
-**The fix.** `withoutIgnored()` in `src/lib/studio-checkup.ts` splits what was fetched into `docs`, without the skipped types,
-and `publishedIds`, with them. The rule checks links against `publishedIds`. Skipped types are still never reported as pages,
-and a link to something deleted or never published is still reported. Both are tested, for the Checkup and for the panel.
+1. **A type the Checkup skips was treated as not there.** `checkup.ignoreTypes` lists types that are not checked as pages.
+   `useCheckup()` and "Before you publish" (`PublishPanel.tsx`) took those documents out before the rules ran, so:
+   - a page using a published form was "linking to something that is not on the website" (presacademy: Contact, Get Started);
+   - a typed link to an old address that forwards was called broken;
+   - "redirect not in use" (card 245) could never show, because every site but mas-monograms skips `redirect`.
+2. **The Checkup did not know every page.** On fbc-auburn the list of addresses left events out, so a good link to
+   `/events/christmas-eve-candlelight/` was called broken. A second list in the same file, for card 245, did have them.
+
+**The fix**
+
+- `withoutIgnored()` in `src/lib/studio-checkup.ts` gives `docs`, without the skipped types, and `allPublished`, with them. A
+  rule checks `published` and looks things up in `allPublished`. A skipped type is still never reported as a page; a link to
+  something deleted or never published still is.
+- `src/sanity/page-addresses.ts` (the site's own) has one list for both checks: `FIXED_PAGES`, `PAGE_ROUTES`, and
+  `NOT_FOR_LINKS` with a reason for each. `src/lib/page-addresses.test.ts` compares it with `src/pages`.
 
 **Two checks that did not fit every site**
 
 - `scripts/awkward-build.mjs` looks for the good redirect only when the site has a `redirect` type. mas-monograms has none and
   kept a fork for it: take the shared copy back.
-- `guide-wording.test.ts` expects the name "Your pages" only where the shared Home is. fbc-auburn has its own Home and kept a
-  fork for it: take the shared copy back, and take the fork off the list in its `docs/PENDING.md`.
+- `guide-wording.test.ts`: a site whose own screens lack a name the shared ones draw lists it in `NOT_IN_THIS_STUDIO` in
+  `src/sanity/guides/outside.ts`. A listed name that IS in the Studio fails. fbc-auburn lists "Your pages" and takes the
+  shared copy back (and takes the fork off the list in its `docs/PENDING.md`).
 
 **Install in a site:** copy the marked files (`node tools/studio-interface/copy.mjs <site> --apply`; on fbc-auburn, only the
-files that carry the PORTABLE line). A site that calls `runCheckup()` itself passes `publishedIds` from `withoutIgnored()`.
+files that carry the PORTABLE line), plus `src/lib/page-addresses.test.ts`. A site that uses `qualityRules()` (fbc-auburn,
+erin-schmerr-photography) writes its own `page-addresses.ts` and uses it for both `qualityRules` and `addressRules`; the
+others skip that test. "Redirect not in use" may now show on a site for the first time, and it means it.
 
 **Applied (card 248):** starter.
 

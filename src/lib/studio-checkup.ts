@@ -85,10 +85,11 @@ export interface CheckupContext {
    */
   site?: SiteFiles;
   /**
-   * The ids of everything published, the types the Checkup skips included (card 248). A link to a
-   * form or a saved section is a good link even where the site never checks those as pages.
+   * Everything published, the types the Checkup skips included (card 248). Skipping a type means
+   * "do not check it as a page", not "it is not there": a link to a form is a good link, and a
+   * redirect still forwards. Use this to look things up, and `published` for what to check.
    */
-  publishedIds: ReadonlySet<string>;
+  allPublished: Doc[];
 }
 
 /** What the Studio fetched from the site for the Checkup (card 123). Null: the site answered 404. */
@@ -112,15 +113,15 @@ const DAY = 24 * 60 * 60 * 1000;
 
 /**
  * Everything CHECKUP_QUERY fetched, split for runCheckup: `docs` without the types this site skips
- * (checkup.ignoreTypes), and `publishedIds` with them, so a link to one is not called broken.
+ * (checkup.ignoreTypes), and `allPublished` with them, so a link to one is not called broken.
  */
 export function withoutIgnored(
   all: Doc[],
   ignore: ReadonlySet<string>,
-): { docs: Doc[]; publishedIds: ReadonlySet<string> } {
+): { docs: Doc[]; allPublished: Doc[] } {
   return {
     docs: all.filter((d) => !ignore.has(d._type)),
-    publishedIds: new Set(all.filter((d) => !isDraftId(d._id)).map((d) => d._id)),
+    allPublished: all.filter((d) => !isDraftId(d._id)),
   };
 }
 
@@ -297,7 +298,8 @@ export function genericRules(opts: GenericRuleOptions = {}): CheckupRule[] {
     {
       // A link to something that is gone, or was never published.
       id: 'link-to-missing',
-      run: ({ published, publishedIds: ids, nameOf }) => {
+      run: ({ published, allPublished, nameOf }) => {
+        const ids = new Set(allPublished.map((d) => d._id));
         const broken: Doc[] = [];
         for (const doc of published) {
           if (doc._type === trashType) continue;
@@ -488,7 +490,7 @@ const RANK: Record<Severity, number> = {
 export type CheckupOptions = Pick<CheckupContext, 'nameOf' | 'typeTitle' | 'site'> & {
   now?: number;
   /** From withoutIgnored(). Left out, only the documents handed in count as published. */
-  publishedIds?: ReadonlySet<string>;
+  allPublished?: Doc[];
 };
 
 /** Split the fetched documents and run every rule; a rule that throws is skipped. */
@@ -505,7 +507,7 @@ export function runCheckup(docs: Doc[], rules: CheckupRule[], opts: CheckupOptio
     nameOf: opts.nameOf,
     typeTitle: opts.typeTitle,
     site: opts.site,
-    publishedIds: new Set([...published.map((d) => d._id), ...(opts.publishedIds ?? [])]),
+    allPublished: opts.allPublished ?? published,
   };
   const out: CheckResult[] = [];
   for (const rule of rules) {

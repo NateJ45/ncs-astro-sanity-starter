@@ -88,12 +88,12 @@ describe('generic checkup rules', () => {
         { _id: 'form1', _type: 'form', title: 'Contact form', image: img('') },
         { _id: 'drafts.form2', _type: 'form', title: 'Not published yet' },
       ];
-      const { docs, publishedIds } = withoutIgnored(all, new Set(['form']));
+      const { docs, allPublished } = withoutIgnored(all, new Set(['form']));
       assert.deepEqual(
         docs.map((d) => d._id),
         ['c'],
       );
-      return runCheckup(docs, rules, { ...opts, publishedIds }).map((r) => r.id);
+      return runCheckup(docs, rules, { ...opts, allPublished }).map((r) => r.id);
     };
     const good = check('form1');
     assert.ok(!good.includes('link-to-missing'), 'a published form is on the website');

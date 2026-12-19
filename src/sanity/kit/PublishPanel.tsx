@@ -128,7 +128,7 @@ export function makePublishPanel(config: KitConfig) {
             nameOf,
             typeTitle,
             site: state.site,
-            publishedIds: state.publishedIds,
+            allPublished: state.allPublished,
           }),
         );
         if (check && current) {

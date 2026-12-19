@@ -75,10 +75,11 @@ describe('before you publish', () => {
 
   it('does not call a link to a skipped type broken, only one that is not on the website (card 248)', () => {
     const draft: Doc = { ...published, _id: 'drafts.p1', form: { _ref: 'form1' } };
-    const rulesFound = (publishedIds: ReadonlySet<string>) =>
-      forDocument([published, draft], rules, draft, { ...opts, publishedIds }).map((x) => x.ruleId);
-    assert.ok(!rulesFound(new Set(['p1', 'form1'])).includes('link-to-missing'));
-    assert.ok(rulesFound(new Set(['p1'])).includes('link-to-missing'));
+    const form: Doc = { _id: 'form1', _type: 'form' };
+    const rulesFound = (allPublished: Doc[]) =>
+      forDocument([published, draft], rules, draft, { ...opts, allPublished }).map((x) => x.ruleId);
+    assert.ok(!rulesFound([published, form]).includes('link-to-missing'));
+    assert.ok(rulesFound([published]).includes('link-to-missing'));
   });
 
   it('says nothing about other documents', () => {
