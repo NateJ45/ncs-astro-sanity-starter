@@ -438,6 +438,10 @@ Shared files are frozen while the sites ship, unless a fault stops a Studio from
 
 - Guide wording: `src/sanity/guides/phoneGuides.ts`, `src/sanity/guides/content.ts` and `people.ts` still say a tool
   is "in the top bar". With the interface on it is in the side menu.
+- Phone menu button (`button[data-tour="shell-rail"]`, Sanity's own) has no accessible name at 375px. `Shell.tsx`
+  already marks it; set `aria-label="Menu"` there. Found by stonesteps-50k.
+- A menu row for a desk folder with no document type shows a count of 0. It should show none. Found by stonesteps-50k.
+- `.ahm-skel-inline` on Home is a span with an `aria-label` and no role. Found by stonesteps-50k.
 - `npm run scaffold -- --remove` leaves half an entry in `src/sanity/structure.ts` (testimonials, FAQ), and one test in
   `src/lib/popup.test.ts` fails with all seven capabilities removed. Older than card 241.
 

@@ -13834,4 +13834,7 @@ Four found by fbcm: every New button now offers the type's templates (`shell/Sta
 its place on a wide screen; a document with a menu row of its own is the only row marked; a tool linked under another name
 is not repeated under "More".
 
+Found by mas-monograms: setting `content.names` stopped the Studio (the name lookup called itself). It is `nameQuery()` in
+`studio-interface.ts` now, with a test.
+
 **Applied (card 241):** starter. fbc-auburn is the origin and keeps its own copy for now.
