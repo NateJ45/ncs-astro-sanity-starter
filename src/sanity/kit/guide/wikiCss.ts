@@ -162,6 +162,39 @@ export const WIKI_CSS = `
 .wk-turn span{font-size:14px;color:var(--ui-muted)}
 .wk-turn__next{grid-column:2;text-align:right}
 
+/* A glossary word in a sentence, and its card (card 243) */
+.ui-wk .wk-term{display:inline;font:inherit;color:inherit;text-decoration:underline dotted 2px;text-decoration-color:var(--ui-heading);text-underline-offset:.22em;cursor:help;border-radius:3px}
+.ui-wk .wk-term:is(:hover,[data-open]){background:color-mix(in srgb,var(--ui-heading) 13%,transparent)}
+.ui-wk .wk-term:focus-visible{outline:3px solid var(--ui-focus);outline-offset:2px}
+.ui-wk .wk-card{position:fixed;inset:auto;margin:0;width:min(20rem,100vw - 16px);max-height:calc(100dvh - 16px);overflow-y:auto;padding:14px 16px 8px;border:1px solid var(--ui-rule);border-radius:10px;background:var(--ui-surface);color:var(--ui-ink);box-shadow:0 10px 28px -8px rgb(0 0 0 / .32);font:400 16px/1.5 var(--ui-body);text-align:left}
+.wk-card:popover-open{display:grid;gap:4px;animation:wk-card .12s ease-out}
+@keyframes wk-card{from{opacity:0}}
+.wk-card__word{font-weight:650;font-size:17px}
+.wk-card__foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 16px;margin-top:4px;border-top:1px solid var(--ui-rule)}
+.ui-wk .wk-card__foot a:not([data-ui]){display:inline-flex;align-items:center;min-height:44px;font-size:15px;font-weight:650;text-underline-offset:3px}
+
+/* The glossary page */
+.wk-letters{display:flex;flex-wrap:wrap;gap:2px;margin-left:-10px}
+.ui-wk .wk-letters a:not([data-ui]){display:grid;place-items:center;min-width:40px;height:44px;border-radius:8px;font-weight:650;text-decoration:none}
+.ui-wk .wk-letters a:not([data-ui]):hover{background:color-mix(in srgb,var(--ui-ink) 6%,transparent);text-decoration:underline;text-underline-offset:3px}
+.wk-glossary__find{display:grid;gap:6px}
+.wk-glossary__find label{font-size:15px;font-weight:650}
+.wk-letter{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+.wk-letter>h2{font-family:var(--ui-display);font-weight:var(--ui-display-weight);font-size:24px;line-height:1.3;color:var(--ui-muted);scroll-margin-top:16px}
+.wk-letter dl{margin:0;display:grid}
+.wk-entry{padding:14px 12px 16px;margin:0 -12px;border-top:1px solid var(--ui-rule);scroll-margin-top:16px}
+.wk-entry[data-here]{background:color-mix(in srgb,var(--ui-heading) 9%,transparent);box-shadow:inset 3px 0 0 var(--ui-heading)}
+.wk-entry dt{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;font-weight:650;font-size:1.06em}
+.wk-entry dt:focus{outline:none}
+.wk-entry dt:focus-visible{outline:3px solid var(--ui-focus);outline-offset:2px;border-radius:4px}
+.wk-entry dd{margin:0;display:grid;gap:4px;justify-items:start}
+.wk-entry__more,.wk-entry__also{font-size:.94em;color:var(--ui-muted)}
+@media (hover:hover){.wk-entry .wk-h__link{opacity:0}.wk-entry:hover .wk-h__link,.wk-entry .wk-h__link:focus-visible{opacity:1}}
+.ui-wk .wk-tree .wk-tree__glossary>a:not([data-ui]){display:flex;align-items:center;min-height:40px;padding:6px 8px 6px 26px;border-radius:8px;font-size:15.5px;font-weight:650;line-height:1.3;color:var(--ui-ink);text-decoration:none}
+.ui-wk .wk-tree .wk-tree__glossary>a:not([data-ui]):hover{background:color-mix(in srgb,var(--ui-ink) 6%,transparent)}
+.ui-wk .wk-tree .wk-tree__glossary>a[aria-current]:not([data-ui]){background:color-mix(in srgb,var(--ui-heading) 12%,transparent);box-shadow:inset 3px 0 0 var(--ui-heading);color:var(--ui-heading)}
+.wk-home__words{font-size:16px;color:var(--ui-muted)}
+
 /* Plain rows: related guides, the first page, what a search found */
 .wk-rows{list-style:none;padding:0;display:grid}
 .ui-wk .wk-rows a:not([data-ui]){display:grid;gap:1px;padding:7px 10px;margin:0 -10px;border-radius:8px;color:var(--ui-ink);text-decoration:none;line-height:1.45}
@@ -233,7 +266,7 @@ export const WIKI_CSS = `
   .wk-fold__body{padding-left:16px}
 }
 @container wkpage (max-width:28rem){.wk-turn{grid-template-columns:minmax(0,1fr)}.wk-turn__next{grid-column:1}.wk-where a{margin-left:0;flex-basis:100%}}
-@media (prefers-reduced-motion:reduce){.wk-tree button svg,.wk-fold>summary>svg{transition:none}}
+@media (prefers-reduced-motion:reduce){.wk-tree button svg,.wk-fold>summary>svg{transition:none}.wk-card:popover-open{animation:none}}
 
 /* On paper: the open guide, black on white, fold-outs open, nothing to press */
 .wk-letterhead strong{display:block;font-size:14pt}
@@ -252,6 +285,14 @@ export const WIKI_CSS = `
   .wk-steps__n .ui-stone>svg{display:none}
   .wk-steps__n .ui-stone{border:1pt solid #000;border-radius:50%}
   .wk-steps__n .ui-stone>b{color:#000!important}
+  .ui-wk .wk-term{text-decoration:none;background:none}
+  .ui-wk .wk-card{display:none}
+  .wk-words{border-top:1pt solid #999;padding-top:8pt}
+  .wk-words h2{font-size:13pt;margin-bottom:4pt}
+  .wk-words dl{margin:0}.wk-words dl>div{break-inside:avoid;margin-top:4pt}
+  .wk-words :is(dt,dd){display:inline;margin:0}.wk-words dt{font-weight:700}.wk-words dt::after{content:': '}
+  .wk-entry{break-inside:avoid;padding:6pt 0;margin:0}.wk-entry[data-here]{background:none;box-shadow:none}
+  .wk-letter>h2{break-after:avoid}
   .wk-fold>summary>svg{display:none}
   .wk-fold{border:0;border-top:1pt solid #999;border-radius:0}
   .wk-fold>summary{padding:6pt 0;min-height:0}

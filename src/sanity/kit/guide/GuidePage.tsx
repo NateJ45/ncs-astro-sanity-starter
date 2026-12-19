@@ -11,10 +11,10 @@
 // and a field's "How to") and the test bench all hand in the link maker.
 // =============================================================================
 
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { LinkIcon } from '@sanity/icons/Link';
+import { markGuide } from '../../../lib/guide-glossary';
 import {
-  blocksOf,
   checkedOn,
   isSection,
   neighbours,
@@ -28,6 +28,8 @@ import { guideSectionId } from '../../../lib/studio-kit';
 import type { KitGuide } from '../types';
 import { ArtTile, KitScope } from '../ui';
 import { Checklist, GuideBlock } from './GuideBlocks';
+import { glossaryFor } from './glossary';
+import { GuideWords } from './GuideTerm';
 import { GuideAnchor, guideHref, GuideLinks, GuideText, type LinkMaker } from './links';
 import { WIKI_CSS } from './wikiCss';
 
@@ -66,6 +68,14 @@ export function GuidePage(props: GuidePageProps) {
   const { guide, guides, categories, helper, helperHref, siteName, onOpen, linkTo } = props;
   const { variant = 'page', section } = props;
   const panel = variant === 'panel';
+  const { wiki } = useContext(GuideLinks);
+  const { body, words, known } = useMemo(() => {
+    const { terms, matcher } = glossaryFor(guides);
+    return {
+      ...markGuide(guide, matcher),
+      known: { slug: guide.slug, byId: new Map(terms.map((t) => [t.id, t])) },
+    };
+  }, [guide, guides]);
   const checked = checkedOn(guide.checked);
   const minutes = readMinutes(guide);
   const related = relatedGuides(guide, guides);
@@ -85,7 +95,7 @@ export function GuidePage(props: GuidePageProps) {
   return (
     <KitScope className="ui-wk">
       <style>{WIKI_CSS}</style>
-      <GuideLinks.Provider value={{ onOpen, linkTo }}>
+      <GuideLinks.Provider value={{ onOpen, linkTo, wiki }}>
         <article className="wk-article" data-panel={panel ? '' : undefined}>
           <p className="ui-print-only wk-letterhead">
             <strong>{siteName}</strong>
@@ -132,14 +142,32 @@ export function GuidePage(props: GuidePageProps) {
             )}
           </header>
           <div className="wk-body">
-            {blocksOf(guide).map((b: KitGuideBlock, i) =>
-              b.kind === 'h' ? (
-                <Heading key={i} guide={guide} text={b.text} section={section} panel={panel} />
-              ) : (
-                <GuideBlock key={i} slug={guide.slug} block={b} section={section} />
-              ),
-            )}
+            <GuideWords.Provider value={known}>
+              {body.map((b: KitGuideBlock, i) =>
+                b.kind === 'h' ? (
+                  <Heading key={i} guide={guide} text={b.text} section={section} panel={panel} />
+                ) : (
+                  <GuideBlock key={i} slug={guide.slug} block={b} section={section} />
+                ),
+              )}
+            </GuideWords.Provider>
           </div>
+          {/* Paper has no cards to open, so it gets the meanings written out. */}
+          {words.length > 0 && (
+            <section className="ui-print-only wk-words">
+              <h2>What the words mean</h2>
+              <dl>
+                {[...words]
+                  .sort((a, b) => a.word.localeCompare(b.word, 'en'))
+                  .map((t) => (
+                    <div key={t.id}>
+                      <dt>{t.word}</dt>
+                      <dd>{t.means}</dd>
+                    </div>
+                  ))}
+              </dl>
+            </section>
+          )}
           <footer className="wk-foot">
             {related.length > 0 && (
               <section aria-labelledby={`guide-${guide.slug}-related`}>
@@ -197,7 +225,6 @@ function Heading({
   panel: boolean;
 }): ReactNode {
   const ref = useRef<HTMLHeadingElement>(null);
-  const [copied, setCopied] = useState(false);
   const wanted = isSection(section, text);
   useEffect(() => {
     const h = ref.current;
@@ -207,11 +234,6 @@ function Heading({
     const timer = window.setTimeout(() => h.focus({ preventScroll: true }), 80);
     return () => window.clearTimeout(timer);
   }, [wanted]);
-  useEffect(() => {
-    if (!copied) return;
-    const timer = window.setTimeout(() => setCopied(false), 2000);
-    return () => window.clearTimeout(timer);
-  }, [copied]);
   return (
     <div className="wk-h">
       <h2 ref={ref} id={guideSectionId(guide.slug, text)} tabIndex={-1}>
@@ -221,28 +243,41 @@ function Heading({
         <GuideLinks.Consumer>
           {(links) => {
             const { href } = guideHref(links, guide.slug, text);
-            return (
-              <button
-                type="button"
-                className="wk-h__link"
-                data-kit-noprint=""
-                aria-label={`Copy a link to "${plainText(text)}"`}
-                onClick={() => {
-                  navigator.clipboard
-                    ?.writeText(new URL(href, window.location.href).href)
-                    .then(() => setCopied(true))
-                    .catch(() => {});
-                }}
-              >
-                <LinkIcon />
-              </button>
-            );
+            return <CopyLink href={href} to={plainText(text)} />;
           }}
         </GuideLinks.Consumer>
       )}
+    </div>
+  );
+}
+
+/** The quiet button after a heading or a glossary word that copies its address. */
+export function CopyLink({ href, to }: { href: string; to: string }) {
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    if (!copied) return;
+    const timer = window.setTimeout(() => setCopied(false), 2000);
+    return () => window.clearTimeout(timer);
+  }, [copied]);
+  return (
+    <>
+      <button
+        type="button"
+        className="wk-h__link"
+        data-kit-noprint=""
+        aria-label={`Copy a link to "${to}"`}
+        onClick={() => {
+          navigator.clipboard
+            ?.writeText(new URL(href, window.location.href).href)
+            .then(() => setCopied(true))
+            .catch(() => {});
+        }}
+      >
+        <LinkIcon />
+      </button>
       <span role="status" className="wk-h__said">
         {copied ? 'Link copied' : ''}
       </span>
-    </div>
+    </>
   );
 }

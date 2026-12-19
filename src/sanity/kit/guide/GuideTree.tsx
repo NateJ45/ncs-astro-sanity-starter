@@ -6,6 +6,7 @@
 
 import { useContext, useEffect, useState, type MouseEvent } from 'react';
 import { ChevronRightIcon } from '@sanity/icons/ChevronRight';
+import { GLOSSARY_SLUG } from '../../../lib/guide-glossary';
 import { guideContents, guideTree } from '../../../lib/guide-wiki';
 import { headingSlug } from '../../../lib/studio-kit';
 import type { KitGuide } from '../types';
@@ -15,18 +16,21 @@ export function GuideTree({
   guides,
   categories,
   current,
+  inGlossary,
   heading,
   onJump,
 }: {
   guides: KitGuide[];
   categories: readonly string[];
   current?: KitGuide;
+  /** The glossary is the page that is open. */
+  inGlossary?: boolean;
   /** The heading being read, marked under the open page where there is no room at the right. */
   heading?: string;
   onJump: (heading: string) => void;
 }) {
   const tree = guideTree(guides, categories);
-  const here = current?.category ?? tree[0]?.title;
+  const here = current?.category ?? (inGlossary ? undefined : tree[0]?.title);
   const [open, setOpen] = useState<string[]>(here ? [here] : []);
   // The section you are in is open. The ones you opened stay as you left them.
   useEffect(() => {
@@ -77,6 +81,11 @@ export function GuideTree({
             </li>
           );
         })}
+        <li className="wk-tree__glossary">
+          <GuideAnchor slug={GLOSSARY_SLUG} current={inGlossary}>
+            Glossary
+          </GuideAnchor>
+        </li>
       </ul>
     </nav>
   );

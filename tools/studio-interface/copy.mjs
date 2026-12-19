@@ -20,6 +20,7 @@ import {
   readFileSync,
   rmSync,
   statSync,
+  writeFileSync,
 } from 'node:fs';
 import { dirname, join, posix, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -27,6 +28,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const LIBS = [
   'editor-layout',
+  'guide-glossary',
   'guide-wiki',
   'preview-menu',
   'preview-outline',
@@ -61,6 +63,7 @@ const LIBS = [
 const TESTS = ['guide-wording', 'studio-css-nested-has', 'studio-tour-anchors'];
 /** The Site Guide (card 242) and the kit files it changed. */
 const GUIDE_FILES = [
+  'src/lib/studio-glossary.ts', // the words every Studio shares (card 243)
   'src/lib/studio-words.ts', // what guide-wording.test.ts reads the Studio's labels with
   'src/sanity/kit/FieldGuide.tsx',
   'src/sanity/kit/GuideTool.tsx',
@@ -135,6 +138,18 @@ for (const f of files) {
   if (apply) {
     mkdirSync(dirname(to), { recursive: true });
     copyFileSync(join(ROOT, f), to);
+  }
+}
+// The guide screens read the site's own words (card 243). A site without any gets an empty list.
+const GLOSSARY = 'src/sanity/guides/glossary.ts';
+if (!existsSync(join(site, GLOSSARY))) {
+  console.log(`  ${apply ? 'written' : 'to write'}: ${GLOSSARY}, empty (the site owns it)`);
+  if (apply) {
+    const list = /GLOSSARY: GlossaryEntry\[\] = \[[\s\S]*?\n\];/;
+    writeFileSync(
+      join(site, GLOSSARY),
+      read(join(ROOT, GLOSSARY)).replace(list, 'GLOSSARY: GlossaryEntry[] = [];'),
+    );
   }
 }
 for (const f of RETIRED) {
