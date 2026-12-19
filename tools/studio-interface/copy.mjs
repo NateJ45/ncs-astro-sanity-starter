@@ -84,10 +84,13 @@ const GUIDE_FILES = [
 ];
 /** One bad address can never stop a site updating (card 245). */
 const ADDRESS_FILES = [
-  ...['web-address', 'deploy-files', 'sanity-gaps', 'studio-checkup-addresses'].flatMap((n) => [
-    `src/lib/${n}.ts`,
-    `src/lib/${n}.test.ts`,
-  ]),
+  ...[
+    'web-address',
+    'deploy-files',
+    'sanity-gaps',
+    'studio-checkup-addresses',
+    'page-title',
+  ].flatMap((n) => [`src/lib/${n}.ts`, `src/lib/${n}.test.ts`]),
   'src/sanity/addressRule.ts',
   'scripts/check-deploy-files.mjs',
   'scripts/awkward-build.mjs',
