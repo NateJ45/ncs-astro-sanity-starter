@@ -43,7 +43,8 @@ export type Places = Readonly<Record<string, string>>;
 export function rememberPlace(places: Places, path: string, basePath: string): Places {
   const tool = toolOfPath(path, basePath);
   // "intent" is a doorway, not a place: it turns into a real address a moment later.
-  if (!tool || tool === 'intent' || /\/intent\/|__resolve__/.test(path) || places[tool] === path) return places;
+  if (!tool || tool === 'intent' || /\/intent\/|__resolve__/.test(path) || places[tool] === path)
+    return places;
   return { ...places, [tool]: path };
 }
 

@@ -168,10 +168,7 @@ export function parseIntentGroup(group: string | undefined): { id: string; type:
 
 /** The pane id a group starts with ("abc123,view=edit" -> "abc123"; siblings split by "|"). */
 export function groupId(group: string): string {
-  return group
-    .split('|')[0]
-    .split(',')[0]
-    .replace(BY_LINK, '');
+  return group.split('|')[0].split(',')[0].replace(BY_LINK, '');
 }
 
 /**
