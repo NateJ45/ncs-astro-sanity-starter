@@ -371,6 +371,7 @@ has no column" or "fbcm is not a column" describe the matrix as it was when they
 | 239  | Cloudflare beacon skips test browsers and local builds (CSP lists its origin)             | staged      | yes      | staged           | staged        | n/a                 | staged         | staged     | staged  |
 | 240  | Sanity 7.1, astro 7.5.2, adapter 14.4.11, wrangler 4.176                                  | yes         | yes      | yes              | yes           | n/a                 | yes            | yes        | yes     |
 | 241  | The Studio interface: side menu, Home, tables, editor, one config per site                | no          | yes      | no               | no            | n/a                 | no             | no         | origin  |
+| 244  | The Studio keeps your place and shows your pages (resume links, screen motion, pictures)  | no          | yes      | no               | no            | n/a                 | no             | no         | origin  |
 | 243  | A glossary in the Site Guide, with meanings on hover                                      | no          | yes      | no               | no            | n/a                 | no             | no         | no      |
 | 245  | One bad address or redirect can never stop a site updating                                | no          | yes      | no               | no            | n/a                 | no             | no         | no      |
 | 246  | Small Studio faults: menu links, honest timing, help panel, checks that agree             | no          | yes      | no               | no            | n/a                 | no             | no         | no      |
@@ -14067,3 +14068,58 @@ shows on a page opened from its table; a phone tour lights the menu button; `In 
 proved on the bench: the menu change saving (PENDING 36; its writing is unit tested).
 
 **Applied (card 242):** starter.
+
+## Card 244: The Studio keeps your place and shows your pages (2026-12-19)
+
+**Status:** starter, 2026-12-19. Builds on card 241. Written first in fbc-auburn (the branch `claude/studio-moments`),
+made brand-neutral here. **Detail:** `docs/agent/studio-interface.md`, "Keeps your place and shows your pages".
+
+**Why:** moving around the Studio lost your place (a menu link always opened a tool's front page), screens jumped instead of
+changing, the same title and the same Publish button were drawn twice, and the editor could not show what a page looks like.
+
+**What it is:**
+
+- A menu link goes back to where you last were in that tool; pressed again it opens the front page. Screens fade and lift
+  inside a View Transition while the menu and bar stay still, and a row's title grows into the top bar's title.
+- One title (the bar leaves the name to the page's own heading while it is on screen) and one Publish (the editor's bar
+  presses Sanity's own). The kit's buttons take Home's hairline look.
+- After Publish, a card with three labelled steps (Saved, Building, Live) and, when the page is live, a picture of it and
+  "See it".
+- Small pictures of pages in every table whose documents have a page on the website, a bigger one on hover; a preview pane
+  in the command palette; an "Open now" group (Publish, Copy its link, See it on the website); Shift and Enter copies a link.
+- **Motion** is opacity and transform only, and none under `prefers-reduced-motion`.
+
+**The switch:** `pictures: false` in `studioInterface.config.ts` (default on). A picture is the live page in a same-origin
+frame, so the site needs `Content-Security-Policy: frame-ancestors 'self'` and no `X-Frame-Options: DENY`. The starter's
+`public/_headers` already has the first. A site that cannot send it turns pictures off.
+
+**Copy (one command):** `node tools/studio-interface/copy.mjs <site folder> --apply`. New shared files:
+`src/lib/studio-motion.ts` and its test, `src/sanity/interface/ui/{screenMotion,PagePicture}.tsx`,
+`src/sanity/interface/shell/{PublishMoment.tsx,oneLook.css.ts}`, `src/sanity/interface/collections/RowPicture.tsx`.
+Changed shared files: `src/sanity/interface/shell/{Shell,CommandPalette}.tsx`, `src/sanity/interface/shell/shell.css.ts`,
+`src/sanity/interface/editor/{FocusBar,publishWatch}.tsx`, `src/sanity/interface/desk/focus.css.ts`,
+`src/sanity/interface/collections/CollectionTableView.tsx`, `src/lib/studio-interface.ts` (the `pictures` key and
+`picturesOn()`), `src/lib/studio-palette.ts` (the "Open now" section) and the tests of those two, and the guide
+`docs/agent/studio-interface.md`.
+
+**The site does:** nothing unless its `_headers` lacks `frame-ancestors 'self'` (then add it, or set `pictures: false`).
+A site that wrote its own copy of the shell, the palette or the table (fbc-auburn) takes the same edits by hand.
+
+**Order:** a site that has not copied this still builds with its old files; its sync check is red until it copies. Merge the
+starter, then open the site's PR.
+
+**Traps:**
+
+- A site whose Studio is hosted away from its website cannot frame its pages: use `pictures: false`.
+- `restorePending` and `scheduled` rows get no picture (the page is not on the website), and a type with no `slug` has none.
+- The bench answers Sanity from this computer and does not serve the website, so pictures there are blank frames.
+- Sanity 7's router updates synchronously, so React's `<ViewTransition>` does nothing here; `ui/screenMotion.tsx` uses the
+  browser's own and presses the link a second time inside it.
+
+**Applied (card 244):** starter.
+
+**Also fixed here (found on Auburn, in every site with card 241).** Sanity 7 shows a document opened by a link
+at `__resolve__<id>` until it has found the list. `unknownPaneRedirect` took that for an address Content does not
+have and sent people to the overview, so on a slow connection a click on "Recently edited" was lost
+(`src/lib/studio-desk-nav.ts`, tested). Long guide titles wrap in "Help for this page" (`kit/HelpPanel.tsx`). From 900
+to 1200px the search box no longer slides under Sanity's own Drafts menu.

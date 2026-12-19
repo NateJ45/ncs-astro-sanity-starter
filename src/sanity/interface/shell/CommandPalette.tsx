@@ -27,7 +27,11 @@ import {
 import { createPortal } from 'react-dom';
 import { useClient, useSchema, useWorkspace } from 'sanity';
 import { useRouter } from 'sanity/router';
+import { useToast } from '@sanity/ui/toast';
 import { ArrowRightIcon } from '@sanity/icons/ArrowRight';
+import { LaunchIcon } from '@sanity/icons/Launch';
+import { LinkIcon } from '@sanity/icons/Link';
+import { PublishIcon } from '@sanity/icons/Publish';
 import { BoltIcon } from '@sanity/icons/Bolt';
 import { BookIcon } from '@sanity/icons/Book';
 import { EarthGlobeIcon } from '@sanity/icons/EarthGlobe';
@@ -48,13 +52,16 @@ import {
   pushRecent,
   type PaletteItem,
 } from '../../../lib/studio-palette';
-import { menuLinks, menuSettings, toolOf, ui } from '../../../lib/studio-interface';
+import { menuLinks, menuSettings, picturesOn, toolOf, ui } from '../../../lib/studio-interface';
 import { useNewItems } from './BarMenus';
 import { useStartLink } from './StartFrom';
 import { deskPaneIcon, deskTypeIcon } from './deskIcons';
 import { contentDocs, nameOf } from './shellData';
 import { openShortcuts } from './ShortcutsSheet';
-import { places, toolIcon } from './Shell';
+import { places, toolIcon, useWhere } from './Shell';
+import { withMotion } from '../ui/screenMotion';
+import { PAGE_PICTURE_CSS, PagePicture } from '../ui/PagePicture';
+import { livePathFor } from '../editor/layout';
 
 /** Fired by the top bar's search box to open the palette. */
 export const PALETTE_OPEN_EVENT = 'ncs-studio-palette-open';
@@ -67,9 +74,38 @@ type Action =
   | { kind: 'site' }
   | { kind: 'tour' }
   | { kind: 'shortcuts' }
-  | { kind: 'sanity-search' };
+  | { kind: 'sanity-search' }
+  /** Press the open document's own Publish. */
+  | { kind: 'publish' }
+  | { kind: 'copy'; url: string }
+  | { kind: 'view'; url: string };
 
-type Row = PaletteItem<Action> & { Icon: ComponentType };
+type Row = PaletteItem<Action> & {
+  Icon: ComponentType;
+  /** The page on the website this row is about, for its picture and its link. */
+  path?: string | null;
+  /** One more plain sentence for the preview. */
+  about?: string;
+};
+
+/** The open document's own Publish button, when it can be pressed (the top bar mirrors the same one). */
+function openPublish(): HTMLButtonElement | null {
+  const all = document.querySelectorAll<HTMLButtonElement>(
+    '[data-testid="document-pane"] [data-testid="pane-footer"] button[data-testid^="action-publish"]',
+  );
+  // A tool kept in the background has no boxes on screen: skip its button.
+  const here = [...all].reverse().find((b) => b.getClientRects().length > 0);
+  return here && !here.disabled && here.getAttribute('data-disabled') !== 'true' ? here : null;
+}
+
+const siteLink = (path: string) => `${window.location.origin}${path}`;
+
+interface FoundDoc {
+  _id: string;
+  _type: string;
+  name?: string | null;
+  slug?: { current?: string };
+}
 
 function readRecents(): string[] {
   try {
@@ -122,6 +158,58 @@ export function CommandPalette({ guide }: { guide?: KitConfig['guide'] }) {
   return createPortal(<PaletteDialog onClose={close} guide={guide} />, document.body);
 }
 
+/**
+ * What the highlighted row is, beside the list (wide screens). A page shows a picture of itself.
+ * The buttons are for a mouse: the keyboard stays in the search box, where Enter and Shift Enter
+ * do the same two things.
+ */
+function Preview({
+  row,
+  onCopy,
+  onRun,
+}: {
+  row?: Row;
+  onCopy: (url: string) => void;
+  onRun: (row: Row) => void;
+}) {
+  // Arrowing quickly down the list should not load a page for every row passed.
+  const [path, setPath] = useState<string | null>(null);
+  const next = row?.path ?? null;
+  useEffect(() => {
+    const timer = window.setTimeout(() => setPath(next), 160);
+    return () => window.clearTimeout(timer);
+  }, [next]);
+  if (!row) return <div className="ashp__preview" aria-hidden />;
+  const Icon = row.Icon;
+  return (
+    <div className="ashp__preview" aria-hidden>
+      <style>{PAGE_PICTURE_CSS}</style>
+      {next && picturesOn() ? (
+        <PagePicture
+          path={path === next ? next : 'about:blank'}
+          key={path === next ? next : 'wait'}
+        />
+      ) : (
+        <span className="ashp__bigicon">
+          <Icon />
+        </span>
+      )}
+      <p className="ashp__pname">{row.label}</p>
+      {row.about || row.hint ? <p className="ashp__pabout">{row.about ?? row.hint}</p> : null}
+      <div className="ashp__pgo">
+        <button type="button" tabIndex={-1} onClick={() => onRun(row)}>
+          {row.section === 'Open now' ? 'Do it' : 'Open'}
+        </button>
+        {next && row.action.kind !== 'copy' ? (
+          <button type="button" tabIndex={-1} onClick={() => onCopy(siteLink(next))}>
+            Copy link
+          </button>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
 function PaletteDialog({
   onClose,
   guide,
@@ -134,6 +222,9 @@ function PaletteDialog({
   const client = useClient({ apiVersion: API_VERSION });
   const router = useRouter();
   const startFrom = useStartLink();
+  const toast = useToast();
+  const { doc: openId } = useWhere();
+  const [openRows, setOpenRows] = useState<Row[]>([]);
   const uid = useId().replace(/:/g, '');
   const listId = `ashp-list-${uid}`;
   const inputRef = useRef<HTMLInputElement>(null);
@@ -262,6 +353,64 @@ function PaletteDialog({
     return rows;
   }, [tools, hasContent, makes.length, guide]);
 
+  // The document open behind the palette: publish it, copy its link, see it live.
+  const [publishButton] = useState(openPublish);
+  useEffect(() => {
+    if (!openId || !hasContent) return;
+    let live = true;
+    client
+      .fetch<FoundDoc[]>(`*[_id in $ids]{_id, _type, "name": ${nameOf()}, slug}`, {
+        ids: [openId, `drafts.${openId}`],
+      })
+      .then((found) => {
+        const doc = found.find((d) => d._id.startsWith('drafts.')) ?? found[0];
+        const published = found.find((d) => !d._id.startsWith('drafts.'));
+        if (!live || !doc) return;
+        const name = String(doc.name ?? '').trim() || 'Untitled';
+        const path = published ? livePathFor(published._type, published) : null;
+        const rows: Row[] = [];
+        if (publishButton)
+          rows.push({
+            id: 'open:publish',
+            section: 'Open now',
+            label: `Publish "${name}"`,
+            keywords: 'live save go',
+            about: 'Puts your changes on the website, the same as pressing Publish on the page.',
+            action: { kind: 'publish' },
+            Icon: PublishIcon,
+            path,
+          });
+        if (path)
+          rows.push(
+            {
+              id: 'open:copy',
+              section: 'Open now',
+              label: 'Copy its link',
+              hint: path,
+              keywords: 'share address url',
+              action: { kind: 'copy', url: siteLink(path) },
+              Icon: LinkIcon,
+              path,
+            },
+            {
+              id: 'open:view',
+              section: 'Open now',
+              label: 'See it on the website',
+              hint: 'Opens in a new tab',
+              keywords: 'view live page',
+              action: { kind: 'view', url: siteLink(path) },
+              Icon: LaunchIcon,
+              path,
+            },
+          );
+        setOpenRows(rows);
+      })
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [openId, hasContent, client, publishButton]);
+
   // Documents: from the second letter, after a short pause, newest guess wins.
   useEffect(() => {
     if (!hasContent || !canSearchDocs(query)) {
@@ -273,12 +422,17 @@ function PaletteDialog({
     setSearching(true);
     const timer = window.setTimeout(() => {
       client
-        .fetch<{ _id: string; _type: string; name?: string | null }[]>(
-          `*[${contentDocs()} && defined(${nameOf()}) && ${nameOf()} match $patterns][0...30]{_id, _type, "name": ${nameOf()}}`,
+        .fetch<FoundDoc[]>(
+          `*[${contentDocs()} && defined(${nameOf()}) && ${nameOf()} match $patterns][0...30]{_id, _type, "name": ${nameOf()}, slug}`,
           { patterns: docMatchPatterns(query) },
         )
         .then((found) => {
           if (!live) return;
+          const onSite = new Map(
+            (found ?? [])
+              .filter((d) => !d._id.startsWith('drafts.'))
+              .map((d) => [d._id, livePathFor(d._type, d)]),
+          );
           setDocs(
             dedupeDocs(found ?? [], 8).map((d) => {
               const id = d._id.replace(/^drafts\./, '');
@@ -289,6 +443,8 @@ function PaletteDialog({
                 hint: schema.get(d._type)?.title ?? d._type,
                 action: { kind: 'go', target: { doc: id, type: d._type } },
                 Icon: deskTypeIcon(d._type) as ComponentType,
+                path: onSite.get(id) ?? null,
+                about: onSite.has(id) ? undefined : 'Not on the website yet.',
               } satisfies Row;
             }),
           );
@@ -303,8 +459,8 @@ function PaletteDialog({
   }, [query, client, schema, hasContent]);
 
   const groups = useMemo(
-    () => arrangePalette<Action>(items, query, recents, docs),
-    [items, query, recents, docs],
+    () => arrangePalette<Action>([...openRows, ...items], query, recents, docs),
+    [openRows, items, query, recents, docs],
   );
   // One flat list for the keyboard, in the order drawn. Ids repeat only across
   // Recent and its own section never (recents are removed from theirs).
@@ -315,8 +471,28 @@ function PaletteDialog({
     document.getElementById(`ashp-opt-${uid}-${active}`)?.scrollIntoView({ block: 'nearest' });
   }, [active, uid]);
 
+  const copy = (url: string) => {
+    onClose();
+    navigator.clipboard.writeText(url).then(
+      () => toast.push({ status: 'success', title: 'Link copied', description: url }),
+      () =>
+        toast.push({ status: 'info', title: 'Copy this link', description: url, duration: 20000 }),
+    );
+  };
+
   const run = (row: Row) => {
     const a = row.action;
+    if (a.kind === 'publish') {
+      onClose();
+      window.setTimeout(() => openPublish()?.click(), 50);
+      return;
+    }
+    if (a.kind === 'copy') return copy(a.url);
+    if (a.kind === 'view') {
+      window.open(a.url, '_blank', 'noopener');
+      onClose();
+      return;
+    }
     if (!row.id.startsWith('doc:')) {
       const next = pushRecent(recents, row.id);
       setRecents(next);
@@ -355,9 +531,16 @@ function PaletteDialog({
       );
       return;
     }
-    if ('create' in a.target) startFrom(a.target).onClick({ preventDefault: () => {} });
-    else router.navigateUrl({ path: studioTargetPath(basePath, a.target) });
-    onClose(false);
+    if ('create' in a.target) {
+      startFrom(a.target).onClick({ preventDefault: () => {} });
+      onClose(false);
+      return;
+    }
+    const target = a.target;
+    withMotion(() => {
+      router.navigateUrl({ path: studioTargetPath(basePath, target) });
+      onClose(false);
+    });
   };
 
   const onKeyDown = (e: KeyboardEvent) => {
@@ -370,7 +553,9 @@ function PaletteDialog({
       setActive((a) => moveActive(a, e.key === 'ArrowDown' ? 1 : -1, flat.length));
     } else if (e.key === 'Enter') {
       e.preventDefault();
-      if (flat[active]) run(flat[active]);
+      const row = flat[active];
+      if (e.shiftKey && row?.path) copy(siteLink(row.path));
+      else if (row) run(row);
     } else if (e.key === 'Tab') {
       // One control to tab between: keep focus in the box.
       e.preventDefault();
@@ -417,45 +602,48 @@ function PaletteDialog({
             Esc
           </button>
         </div>
-        <div className="ashp__list" id={listId} role="listbox" aria-label="Results">
-          {groups.map((g) => (
-            <div key={g.title} role="group" aria-label={g.title} className="ashp__group">
-              <div className="ashp__title" aria-hidden>
-                {g.title}
+        <div className="ashp__main">
+          <div className="ashp__list" id={listId} role="listbox" aria-label="Results">
+            {groups.map((g) => (
+              <div key={g.title} role="group" aria-label={g.title} className="ashp__group">
+                <div className="ashp__title" aria-hidden>
+                  {g.title}
+                </div>
+                {(g.items as Row[]).map((row) => {
+                  index += 1;
+                  const i = index;
+                  return (
+                    <div
+                      key={`${g.title}-${row.id}`}
+                      id={`ashp-opt-${uid}-${i}`}
+                      role="option"
+                      aria-selected={i === active}
+                      className="ashp__row"
+                      data-active={i === active ? '' : undefined}
+                      onMouseMove={() => i !== active && setActive(i)}
+                      onClick={() => run(row)}
+                    >
+                      <span className="ashp__icon" aria-hidden>
+                        <row.Icon />
+                      </span>
+                      <span className="ashp__label">{row.label}</span>
+                      {row.hint ? <span className="ashp__hint">{row.hint}</span> : null}
+                    </div>
+                  );
+                })}
               </div>
-              {(g.items as Row[]).map((row) => {
-                index += 1;
-                const i = index;
-                return (
-                  <div
-                    key={`${g.title}-${row.id}`}
-                    id={`ashp-opt-${uid}-${i}`}
-                    role="option"
-                    aria-selected={i === active}
-                    className="ashp__row"
-                    data-active={i === active ? '' : undefined}
-                    onMouseMove={() => i !== active && setActive(i)}
-                    onClick={() => run(row)}
-                  >
-                    <span className="ashp__icon" aria-hidden>
-                      <row.Icon />
-                    </span>
-                    <span className="ashp__label">{row.label}</span>
-                    {row.hint ? <span className="ashp__hint">{row.hint}</span> : null}
-                  </div>
-                );
-              })}
-            </div>
-          ))}
-          {empty ? (
-            <div className="ashp__empty" role="status">
-              {searching ? 'Looking\u2026' : `Nothing found for \u201C${query.trim()}\u201D.`}
-            </div>
-          ) : searching ? (
-            <div className="ashp__empty ashp__empty--quiet" role="status">
-              Looking through your pages and posts…
-            </div>
-          ) : null}
+            ))}
+            {empty ? (
+              <div className="ashp__empty" role="status">
+                {searching ? 'Looking\u2026' : `Nothing found for \u201C${query.trim()}\u201D.`}
+              </div>
+            ) : searching ? (
+              <div className="ashp__empty ashp__empty--quiet" role="status">
+                Looking through your pages and posts…
+              </div>
+            ) : null}
+          </div>
+          <Preview row={flat[active]} onCopy={copy} onRun={run} />
         </div>
         <div className="ashp__foot" aria-hidden>
           <span>
@@ -464,6 +652,11 @@ function PaletteDialog({
           <span>
             <kbd>Enter</kbd> open
           </span>
+          {flat[active]?.path ? (
+            <span>
+              <kbd>Shift</kbd> <kbd>Enter</kbd> copy its link
+            </span>
+          ) : null}
           <span>
             <kbd>Esc</kbd> close
           </span>
