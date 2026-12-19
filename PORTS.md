@@ -13827,4 +13827,11 @@ Sanity project, so a signed-in check waits for the first site.
 yet" in the list and the preview outline. It now takes that choice's title from the schema (`markerName()` in
 `section-picker.ts`). Found by reid-design-site. A site that copied before this runs `copy.mjs` again.
 
+A desk row with no `.title()` crashed the Studio ("title.replace is not a function"); it now takes its type's title, then
+its id (`rowFacts()` in `studio-desk-nav.ts`). Found by mas-monograms.
+
+Four found by fbcm: every New button now offers the type's templates (`shell/StartFrom.tsx`); a site's own Home card keeps
+its place on a wide screen; a document with a menu row of its own is the only row marked; a tool linked under another name
+is not repeated under "More".
+
 **Applied (card 241):** starter. fbc-auburn is the origin and keeps its own copy for now.

@@ -47,6 +47,7 @@ import {
 } from '../../../lib/studio-palette';
 import { menuLinks, menuSettings, toolOf, ui } from '../../../lib/studio-interface';
 import { useNewItems } from './BarMenus';
+import { useStartLink } from './StartFrom';
 import { deskPaneIcon, deskTypeIcon } from './deskIcons';
 import { contentDocs, nameOf } from './shellData';
 import { openShortcuts } from './ShortcutsSheet';
@@ -123,6 +124,7 @@ function PaletteDialog({ onClose }: { onClose: (restore?: boolean) => void }) {
   const schema = useSchema();
   const client = useClient({ apiVersion: API_VERSION });
   const router = useRouter();
+  const startFrom = useStartLink();
   const uid = useId().replace(/:/g, '');
   const listId = `ashp-list-${uid}`;
   const inputRef = useRef<HTMLInputElement>(null);
@@ -328,7 +330,8 @@ function PaletteDialog({ onClose }: { onClose: (restore?: boolean) => void }) {
       );
       return;
     }
-    router.navigateUrl({ path: studioTargetPath(basePath, a.target) });
+    if ('create' in a.target) startFrom(a.target).onClick({ preventDefault: () => {} });
+    else router.navigateUrl({ path: studioTargetPath(basePath, a.target) });
     onClose(false);
   };
 

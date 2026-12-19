@@ -26,8 +26,10 @@ import { interfaceOn, ui } from '../../../lib/studio-interface';
 import {
   deskModel,
   OVERVIEW_PANE,
+  rowFacts,
   setDeskModel,
   type DeskItem,
+  type DeskRow,
 } from '../../../lib/studio-desk-nav';
 import { folderSections } from '../../../lib/studio-places';
 import { collectionListItem } from '../collections/CollectionPane';
@@ -37,15 +39,9 @@ import { ContentOverview } from './ContentOverview';
 export type DeskResolver = (S: StructureBuilder, context: StructureResolverContext) => ListBuilder;
 
 /** A list item as a builder, or as the plain object some plugins return. */
-interface Row {
-  id?: string;
-  title?: string;
+interface Row extends DeskRow {
   type?: string;
-  schemaType?: string | { name?: string };
   child?: unknown;
-  getId?: () => string | undefined;
-  getTitle?: () => string | undefined;
-  getSchemaType?: () => string | { name?: string } | undefined;
   getChild?: () => unknown;
   getIcon?: () => unknown;
 }
@@ -53,11 +49,9 @@ interface Row {
 const isList = (v: unknown): v is ListBuilder =>
   typeof (v as ListBuilder | undefined)?.getItems === 'function' &&
   typeof (v as ListBuilder).items === 'function';
-const typeName = (t: string | { name?: string } | undefined) =>
-  typeof t === 'string' ? t : t?.name;
 
-const idOf = (r: Row) => r.getId?.() ?? r.id;
-const typeOf = (r: Row) => typeName(r.getSchemaType?.() ?? r.schemaType);
+const idOf = (r: Row) => rowFacts(r).id;
+const typeOf = (r: Row) => rowFacts(r).type;
 const childOf = (r: Row) => (r.getChild ? r.getChild() : r.child);
 
 /** A plain list of a whole type, which the interface draws as a table. */
@@ -75,17 +69,18 @@ function kindOf(child: unknown, hasType: boolean): DeskItem['kind'] {
   return hasType ? 'list' : 'screen';
 }
 
+/** The schema's own title for a type, for a row that was given none. */
+type TypeTitle = (type: string) => string | undefined;
+
 /** The desk as plain rows. Dividers are left out. */
-export function readDesk(list: unknown): DeskItem[] {
+export function readDesk(list: unknown, typeTitle?: TypeTitle): DeskItem[] {
   if (!isList(list)) return [];
   return (list.getItems() ?? []).flatMap((raw): DeskItem[] => {
     const r = raw as unknown as Row;
-    const id = idOf(r);
+    const { id, type, title } = rowFacts(r, typeTitle);
     if (!id || r.type === 'divider') return [];
     const child = childOf(r);
-    const title = r.getTitle?.() ?? r.title ?? id;
-    if (isList(child)) return [{ id, title, kind: 'folder', items: readDesk(child) }];
-    const type = typeOf(r);
+    if (isList(child)) return [{ id, title, kind: 'folder', items: readDesk(child, typeTitle) }];
     const table = isPlainList(r);
     return [{ id, title, type, kind: table ? 'list' : kindOf(child, Boolean(type)), table }];
   });
@@ -96,7 +91,7 @@ export function interfaceDesk(desk: DeskResolver): DeskResolver {
   return (S, context) => {
     const built = desk(S, context);
     if (!interfaceOn() || !isList(built)) return built;
-    const read = readDesk(built);
+    const read = readDesk(built, (type) => context.schema.get(type)?.title);
     setDeskModel(deskModel(read, ui().content?.homes));
 
     const swap = (
@@ -150,7 +145,10 @@ export function useDeskModel(desk: DeskResolver) {
   return useMemo(() => {
     const S = createStructureBuilder({ workspace, perspectiveStack });
     const model = deskModel(
-      readDesk(desk(S, { ...workspace, documentStore, perspectiveStack })),
+      readDesk(
+        desk(S, { ...workspace, documentStore, perspectiveStack }),
+        (type) => workspace.schema.get(type)?.title,
+      ),
       ui().content?.homes,
     );
     setDeskModel(model);

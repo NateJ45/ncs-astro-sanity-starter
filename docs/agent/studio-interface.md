@@ -207,6 +207,8 @@ field, list and menu row a tenth larger).
 
 - `content.newItems`: what the New menu makes, in order: `{ type: 'page' }`, or `{ title: 'A quick change', to: { tool:
 'quick-update' } }` for a row that opens something else. Default: the types with a table.
+- Templates: a type with more than one starting point (`schema.templates`, trimmed by `document.newDocumentOptions`) asks
+  "start from" in a window, from New, a table, the overview, Home and the palette alike. `{ create, template }` skips it.
 - `content.hiddenTypes`: types kept out of the overview, counts, search, New, Recently edited and Needs you. (Checkup has
   its own list, `checkup.ignoreTypes` in `kit.config.ts`.)
 - `content.names`: where a type keeps its name when it is not a usual field, in GROQ: `{ photo: 'image.alt' }`. Give the

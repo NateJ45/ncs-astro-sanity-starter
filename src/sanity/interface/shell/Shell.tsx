@@ -106,6 +106,7 @@ import {
 import brand from '../../../../brand/brand.config.json';
 import { SHELL_CSS } from './shell.css';
 import { CommandPalette, PALETTE_OPEN_EVENT } from './CommandPalette';
+import { StartFrom, useStartLink } from './StartFrom';
 import { AccountMenu, NewMenu, NotificationBell } from './BarMenus';
 import { makeHome } from '../home/Home';
 import type { KitConfig } from '../../kit/types';
@@ -335,6 +336,7 @@ function ToolList({
       tone: 'alert',
     },
   };
+  const startFrom = useStartLink();
   const onDoc = (id: string) =>
     where.tool === 'structure' && (where.doc === id || where.ids.includes(id));
   const onOwnDoc = menuLinks(menu.groups).some((l) => 'doc' in l.to && onDoc(l.to.doc));
@@ -354,7 +356,8 @@ function ToolList({
         Icon={sub ? undefined : (Own ?? (deskPaneIcon(item.pane, item.type) as ComponentType))}
         href={link.href}
         onClick={go(link)}
-        current={where.tool === 'structure' && where.place?.pane === item.pane}
+        // One row is current: a document with a row of its own wins over the list it is in.
+        current={where.tool === 'structure' && where.place?.pane === item.pane && !onOwnDoc}
         trail={count ? String(count.total) : undefined}
         hint={
           count
@@ -376,7 +379,7 @@ function ToolList({
       const item = named.find((p) => p.pane === to.pane);
       return item ? listLink(item, false, icon, hint) : null;
     }
-    const link = linkTo(to);
+    const link = startFrom(to);
     return (
       <NavItem
         key={title}
@@ -399,7 +402,8 @@ function ToolList({
   const isCurrent = (row: Tool | MenuLink): boolean => {
     if (!('to' in row)) return where.tool === row.name;
     const { to } = row;
-    if ('pane' in to) return where.tool === 'structure' && where.place?.pane === to.pane;
+    if ('pane' in to)
+      return where.tool === 'structure' && where.place?.pane === to.pane && !onOwnDoc;
     return 'doc' in to ? onDoc(to.doc) : 'tool' in to && where.tool === to.tool;
   };
   const isWaiting = (row: Tool | MenuLink): boolean => {
@@ -879,6 +883,7 @@ export const interfaceShell = definePlugin<ShellOptions>((options) => {
       >
         <style>{interfaceVars() + atScale(SHELL_CSS)}</style>
         <CommandPalette />
+        <StartFrom />
         <ShortcutsSheet />
         {!wide && <PhonePreviewOpener />}
         {wide && (

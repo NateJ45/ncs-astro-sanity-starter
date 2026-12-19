@@ -19,6 +19,14 @@ export const SHELL_CSS = `
 [data-si-shell] > .si-shell__main{flex:1 1 auto;min-width:0;height:100%;display:flex;flex-direction:column}
 [data-si-shell] > .si-shell__main > *{flex:1 1 auto;min-height:0}
 
+/* ---------- "Start from" (StartFrom.tsx) ---------- */
+.ash-start{list-style:none;margin:0;padding:12px;display:grid;gap:4px;font-family:var(--si-body)}
+.ash-start a{display:grid;gap:2px;padding:10px 12px;border-radius:var(--si-r-sm);border:1px solid transparent;color:var(--si-ink);text-decoration:none;font-size:15px;line-height:1.4}
+.ash-start a:hover{background:var(--si-soft)}
+.ash-start a:focus-visible{outline:2px solid var(--si-ring);outline-offset:-2px}
+.ash-start strong{font-weight:600}
+.ash-start span{font-size:13.5px;color:var(--si-muted)}
+
 /* ---------- The rail ---------- */
 .ash-rail{
   --ash-ink:var(--si-rail-ink);
