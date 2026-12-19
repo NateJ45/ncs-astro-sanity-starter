@@ -75,13 +75,13 @@ describe('the addresses the Checkup knows', () => {
       const missing = [
         ...fixed.filter((p) => !FIXED_PAGES.includes(p) && !NOT_FOR_LINKS[p]),
         ...perDocument
-          .filter((p) => !folders.has(p) && !NOT_FOR_LINKS[p])
-          .map((p) => `${p}<a page per document>`),
+          .filter((p) => !folders.has(p) && !NOT_FOR_LINKS[p] && !NOT_FOR_LINKS[`${p}*`])
+          .map((p) => `${p}*`),
       ];
       assert.deepEqual(
         missing,
         [],
-        'Add each to FIXED_PAGES or PAGE_ROUTES in src/sanity/page-addresses.ts, or to NOT_FOR_LINKS with the reason.',
+        'Add each to FIXED_PAGES, or to PAGE_ROUTES when it ends in * (a page per document), in src/sanity/page-addresses.ts. Or to NOT_FOR_LINKS with the reason.',
       );
       for (const [path, why] of Object.entries(NOT_FOR_LINKS))
         assert.ok(why.trim(), `${path} in NOT_FOR_LINKS needs a reason`);

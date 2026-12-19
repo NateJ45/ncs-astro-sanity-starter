@@ -29,7 +29,10 @@ export const PAGE_ROUTES: Record<string, (slug: string) => string> = {
   newsletter: (slug) => `/newsletter/${slug}/`,
 };
 
-/** Files in src/pages the Checkup should not count as pages to link to, each with the reason. */
+/**
+ * Files in src/pages the Checkup should not count as pages to link to, each with the reason.
+ * '/search/*' means everything under /search/ but not that page itself.
+ */
 export const NOT_FOR_LINKS: Record<string, string> = {
   '/search/': 'Site search is off (src/data/site.ts). Move this to FIXED_PAGES when it is on.',
 };
