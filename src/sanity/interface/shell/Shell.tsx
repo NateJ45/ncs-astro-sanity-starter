@@ -735,7 +735,10 @@ function PhoneBarHooks({ children }: { children: ReactNode }) {
     if (!root) return;
     const mark = () => {
       // The first button in Sanity's row is the one that opens the phone menu.
-      root.querySelector<HTMLElement>('button')?.setAttribute('data-tour', 'shell-rail');
+      const menu = root.querySelector<HTMLElement>('button');
+      menu?.setAttribute('data-tour', 'shell-rail');
+      // Sanity gives it an icon and no name.
+      if (menu && !menu.textContent?.trim()) menu.setAttribute('aria-label', 'Menu');
       root
         .querySelector<HTMLElement>('[data-testid="studio-search"]')
         ?.setAttribute('data-tour', 'shell-search');

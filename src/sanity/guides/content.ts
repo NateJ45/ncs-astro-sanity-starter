@@ -716,7 +716,7 @@ export const guides: Guide[] = [
           'Fill in the event name and when it starts. Add how many places there are if there is a limit, and whether to keep a waiting list.',
           'Add any questions you need, like allergies or an age group. Ask only for what you will use.',
           'Publish the page. People who reply get a confirmation email with the details.',
-          'Click `RSVPs` in the top bar to see who is coming. `Download for a spreadsheet` gives the organizer a list that opens in Excel or Google Sheets.',
+          'Click `RSVPs` in the menu to see who is coming. `Download for a spreadsheet` gives the organizer a list that opens in Excel or Google Sheets.',
         ],
       },
       {
@@ -881,7 +881,7 @@ guides.push(
     body: [
       {
         kind: 'p',
-        text: 'Click `Messages` in the top bar. Every form on the website lands here as well as in email, newest first. Click a name to read the message.',
+        text: 'Click `Messages` in the menu. Every form on the website lands here as well as in email, newest first. Click a name to read the message.',
       },
       {
         kind: 'bullets',

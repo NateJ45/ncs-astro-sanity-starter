@@ -126,6 +126,10 @@ export function flatItems(model: DeskModel): (DeskItem & { path: string[]; folde
   return out;
 }
 
+/** Whether the desk lists this table's type somewhere else too: a drag-to-order list. */
+export const hasSecondList = (model: DeskModel, table: DeskItem): boolean =>
+  flatItems(model).some((i) => i.type === table.type && i.kind !== 'document' && i.id !== table.id);
+
 let current: DeskModel = deskModel([]);
 
 /** Set by the interface when it has read the desk (and by the tests). */

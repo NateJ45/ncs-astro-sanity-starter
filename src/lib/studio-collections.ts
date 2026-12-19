@@ -32,6 +32,11 @@ export interface CustomTab {
 /** What a site's own view of a list is handed: the rows on screen, and the link that opens one. */
 export interface CollectionViewProps {
   rows: CollectionRow[];
+  /**
+   * Returns a span with `className` on it and the link inside: `<span class="yours"><a>children</a></span>`.
+   * To make a whole tile clickable, put the covering layer on the LINK (`.yours a::after`). On the
+   * span (`.yours::after`) it covers the link, and nothing opens with a mouse.
+   */
   renderLink: (row: CollectionRow, children: ReactNode, className: string) => ReactNode;
 }
 const isOwnTab = (t: TabKey | CustomTab): t is CustomTab => typeof t !== 'string';

@@ -158,14 +158,25 @@ const CSS = `
 .slc-row[data-hidden=true] .slc-thumb,.slc-row[data-hidden=true] .slc-title{opacity:.5}
 .slc-tag{display:inline-block;margin-right:8px;padding:1px 8px;border-radius:999px;background:${TINT};border:1px solid ${RULE};color:${INK};font-size:12px;font-weight:700;line-height:1.5;vertical-align:1px}
 @media (hover:none){.slc-add button{opacity:1}}
-@media ${NARROW}{.slc-thumb{width:72px}.slc-row{gap:10px}}
-/* Phone: the row had to share 350px with a drag handle, a thumbnail, the "..." menu, two move buttons and the eye, which left the title about 70px and made the warning wrap a word a line. Now the row's words get the full width and the buttons sit on a line of their own under it, on the right. Move up and Move down replace dragging, so the handle goes. */
-@media ${NARROW}{
+/* A narrow list, measured on the LIST and not the window: a phone, or the editor beside the live
+   preview on a laptop. The words get the full width, and the buttons a line of their own under them.
+   Move up and Move down replace dragging, so the handle goes. */
+.slc-cell{container-type:inline-size}
+@container (max-width:479px){
+  .slc-thumb{width:72px}
+  .slc-row{gap:10px}
   .slc-item{flex-wrap:wrap;row-gap:6px}
   .slc-item__row{flex:1 1 100%}
   .slc-move{flex-direction:row;margin-left:auto}
   .slc-item [data-ui="DragHandleButton"]{display:none}
   .slc-title{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+}
+/* Very narrow: the name matters more than the picture. */
+@container (max-width:299px){
+  .slc-thumb{display:none}
+  .slc-meta{white-space:normal}
+}
+@media ${NARROW}{
   .slc-add{height:46px}
   .slc-add button{height:40px;padding:0 16px;font-size:14px}
 }

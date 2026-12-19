@@ -252,7 +252,7 @@ export function SectionListItem(props: ItemProps) {
   };
 
   return (
-    <div>
+    <div className="slc-cell">
       {ctx.canAdd && <AddHereLine index={index} onClick={() => ctx.openAt(index)} />}
       <div className="slc-item" data-tour="section-row">
         <div className="slc-item__row">

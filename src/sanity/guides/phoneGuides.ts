@@ -80,7 +80,7 @@ export function phoneGuides(contactName: string): Guide[] {
         {
           kind: 'steps',
           items: [
-            'Open `Quick update` in the top bar and tap `Post a photo`.',
+            'Open `Quick update` in the menu and tap `Post a photo`.',
             'Tap `Take a photo` to use the camera, or `Choose from your photos`.',
             'Under **Describe the photo**, say what is in it, for someone who cannot see it: "The children\'s choir singing at the Christmas service", not "IMG_2041".',
             'Pick where it goes: a gallery on one of the pages, or a new post.',

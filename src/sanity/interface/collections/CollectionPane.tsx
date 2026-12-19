@@ -292,6 +292,8 @@ export function collectionListItem(
     icon?: ComponentType;
     /** The rest of its folder, as a row of links over the table. */
     sections?: SectionRow[];
+    /** Another list of this type is in the desk (a drag-to-order list). */
+    shared?: boolean;
   },
 ) {
   const item = S.listItem()
@@ -302,6 +304,11 @@ export function collectionListItem(
       S.component(paneFor(o.type, o.sections ?? []))
         .id(`${o.id}-table`)
         .title(o.title)
+        // A link to a document opens it in the first list that takes the type. With a drag-to-order
+        // list beside this one, that has to be this one, so Back and the menu name it.
+        .canHandleIntent((intent, params) =>
+          Boolean(o.shared && intent === 'edit' && params?.type === o.type),
+        )
         // No views set, so the site's defaultDocumentNode (the per-type tabs) still applies.
         .child((childId: string) =>
           S.document().schemaType(o.type).documentId(storedId(o.type, childId)),

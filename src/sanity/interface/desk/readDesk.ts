@@ -25,6 +25,7 @@ import { StackIcon } from '@sanity/icons/Stack';
 import { interfaceOn, ui } from '../../../lib/studio-interface';
 import {
   deskModel,
+  hasSecondList,
   OVERVIEW_PANE,
   rowFacts,
   setDeskModel,
@@ -92,7 +93,8 @@ export function interfaceDesk(desk: DeskResolver): DeskResolver {
     const built = desk(S, context);
     if (!interfaceOn() || !isList(built)) return built;
     const read = readDesk(built, (type) => context.schema.get(type)?.title);
-    setDeskModel(deskModel(read, ui().content?.homes));
+    const model = deskModel(read, ui().content?.homes);
+    setDeskModel(model);
 
     const swap = (
       list: ListBuilder,
@@ -117,6 +119,7 @@ export function interfaceDesk(desk: DeskResolver): DeskResolver {
             title: item.title,
             icon: r.getIcon?.() as never,
             sections: folder ? folderSections(folder, path, id) : [],
+            shared: hasSecondList(model, item),
           });
         }),
       );

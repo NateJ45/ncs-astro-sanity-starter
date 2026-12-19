@@ -15,6 +15,7 @@ import {
   sidebarTarget,
   deskModel,
   flatItems,
+  hasSecondList,
   rowFacts,
   setDeskModel,
   shortTitle,
@@ -226,6 +227,22 @@ describe('unknownPaneRedirect', () => {
     assert.equal(unknownPaneRedirect(['__edit__abc,type=post'], isType), null);
     assert.equal(unknownPaneRedirect(['siteSettings'], isType), null);
     assert.equal(unknownPaneRedirect(['news,view=x'], isType), null);
+  });
+});
+
+describe('a drag-to-order list beside a table', () => {
+  it('makes the table take links to its own type', () => {
+    const stories = table('story', 'Stories');
+    const people = table('person', 'People');
+    const order: DeskItem = { id: 'story-order', title: 'Order', type: 'story', kind: 'screen' };
+    const model = deskModel([folder('portfolio', 'Portfolio', [stories, order, people])]);
+    assert.equal(hasSecondList(model, stories), true);
+    assert.equal(hasSecondList(model, people), false);
+  });
+  it('is not a single document of the same type', () => {
+    const pages = table('page', 'Pages');
+    const visit: DeskItem = { id: 'visit', title: 'Visit', type: 'page', kind: 'document' };
+    assert.equal(hasSecondList(deskModel([folder('p', 'Pages', [pages, visit])]), pages), false);
   });
 });
 

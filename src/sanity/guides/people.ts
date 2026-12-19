@@ -27,12 +27,12 @@ export const peopleGuides = (contactName: string): Guide[] => [
       },
       {
         kind: 'p',
-        text: `\`People\` is in the top bar for **administrators** only. If you cannot see it, ask ${contactName} to check your account.`,
+        text: `\`People\` is in the menu for **administrators** only. If you cannot see it, ask ${contactName} to check your account.`,
       },
       {
         kind: 'steps',
         items: [
-          'Click `People` in the top bar.',
+          'Click `People` in the menu.',
           'Under `Invite someone`, type their name and the email address they will sign in with.',
           'Pick what they can do: `Helper` or `Administrator`.',
           'Click `Send the invitation`. Sanity, the company that runs this editor, emails them a link.',

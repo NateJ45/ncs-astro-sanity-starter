@@ -2,5 +2,6 @@
   "table": "structure/journal;journalEntry",
   "pages": "structure/pages;page",
   "editor": "structure/pages;page;page-visit",
-  "post": "structure/journal;journalEntry;post-0"
+  "post": "structure/journal;journalEntry;post-0",
+  "preview": "presentation/page/page-visit?preview=/preview/visit/"
 }
