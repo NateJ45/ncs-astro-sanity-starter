@@ -53,6 +53,8 @@ const files = [
   ...walk('src/sanity/interface'),
   ...LIBS.flatMap((n) => [`src/lib/${n}.ts`, `src/lib/${n}.test.ts`]),
   ...TESTS.map((n) => `src/lib/${n}.test.ts`),
+  // The page the bench opens, so the two cannot drift apart.
+  'src/sanity/kit/harness/Harness.tsx',
   'tools/studio-bench/server.mjs',
   'tools/studio-bench/shoot.mjs',
   'tools/studio-bench/docs.mjs',
