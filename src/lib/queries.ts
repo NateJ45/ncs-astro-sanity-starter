@@ -8,6 +8,7 @@
 
 import { sanityFetch } from './sanity';
 import type { PopupDoc } from './popup';
+import { buildableAddress } from './web-address';
 
 // Common Portable Text + image projection shorthand
 export const IMAGE_PROJECTION = `{
@@ -783,7 +784,7 @@ export async function getAllJournalSlugs(): Promise<string[]> {
     {},
     [],
   );
-  return list.map((e) => e.slug?.current).filter(Boolean);
+  return list.map((e) => e.slug?.current).filter(buildableAddress);
 }
 // scaffold:end
 
@@ -855,14 +856,15 @@ export async function getPage(slug: string) {
 //
 // `archived != true`, never `archived == false`: a page made before the archive
 // field existed has no value there and must stay visible. An archived page is
-// simply not built, so its URL 404s and never reaches the sitemap.
+// simply not built, so its URL 404s and never reaches the sitemap. Neither is one
+// whose address would stop the build (card 245); the Checkup names it.
 export async function getAllPageSlugs(): Promise<string[]> {
   const list: Array<{ slug: string }> = await sanityFetch(
     `*[_type == "page" && defined(slug.current) && archived != true]{ "slug": slug.current }`,
     {},
     [],
   );
-  return list.map((p) => p.slug).filter(Boolean);
+  return list.map((p) => p.slug).filter(buildableAddress);
 }
 
 // Custom pages flagged to appear in the main nav and/or footer. Header.astro

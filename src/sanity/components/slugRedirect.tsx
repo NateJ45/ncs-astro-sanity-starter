@@ -29,12 +29,17 @@
 // permissions, a Sanity hiccup), we show a warning toast and publish anyway. The
 // editor's change is the important part, and the redirect can be added by hand.
 //
+// IT NEVER FILES ONE THE REDIRECT FORM WOULD REFUSE (PORTS.md card 245). `create` skips the
+// form's checks, so an old address with a space in it used to become a redirect that stopped
+// every deploy. Now it is left out and the editor is told.
+//
 // The redirect it writes is published immediately (a plain `create`, not a
 // draft), because the build-time reader in astro.config.mjs only sees published
 // documents - a draft redirect would look filed and never fire.
 // =============================================================================
 import { useClient, type DocumentActionComponent, type DocumentActionProps } from 'sanity';
 import { useToast } from '@sanity/ui/toast';
+import { redirectFromProblem, redirectToProblem } from '../../lib/web-address.ts';
 import { pathForDoc } from '../urls';
 
 const API = { apiVersion: '2026-05-01' } as const;
@@ -121,7 +126,16 @@ export function withSlugRedirect(publishAction: DocumentActionComponent): Docume
       ...original,
       onHandle: async () => {
         // Only a real rename of an already-published document is interesting.
-        if (from && to && from !== to) {
+        const refused =
+          from && to ? (redirectFromProblem(from) ?? redirectToProblem(to, from)) : null;
+        if (from && to && from !== to && refused) {
+          toast.push({
+            status: 'warning',
+            title: 'The old link will stop working',
+            description: `Your page is at its new address. Links to the old one, ${from}, cannot be forwarded: ${refused}`,
+            duration: 12000,
+          });
+        } else if (from && to && from !== to) {
           try {
             const filed = await fileRedirect(client, from, to, title);
             if (filed) {

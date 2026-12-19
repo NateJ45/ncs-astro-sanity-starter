@@ -3,6 +3,7 @@
 // Safe to edit by hand.
 
 import { defineType, defineField, defineArrayMember } from 'sanity';
+import { addressRule } from '../addressRule';
 
 export const event = defineType({
   name: 'event',
@@ -24,7 +25,7 @@ export const event = defineType({
       type: 'slug',
       description: 'URL-friendly identifier. Not used for routing by default, but useful as a stable key.',
       options: { source: 'title', maxLength: 96 },
-      validation: (Rule) => Rule.required(),
+      validation: addressRule(),
     }),
     defineField({
       name: 'startDate',

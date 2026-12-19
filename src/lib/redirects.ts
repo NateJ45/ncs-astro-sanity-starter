@@ -34,6 +34,8 @@
 // a new entry is live in the same 1-2 minutes as any other content edit.
 // =============================================================================
 
+import { redirectFromProblem, redirectToProblem } from './web-address.ts';
+
 /** One published `redirect` document, as the build-time query returns it. */
 export interface RedirectDoc {
   from?: string | null;
@@ -118,7 +120,8 @@ export function normalizeRedirectTarget(value: unknown): string | null {
  * Rules, all of them there to stop an editor typo becoming a broken site:
  *   - both sides normalized (so "/old-page/" and "/old-page" are one key);
  *   - a redirect to itself is dropped (it would be an infinite loop);
- *   - a missing side is dropped;
+ *   - a side the Redirect form would refuse (a space in it, the home page, http://) is
+ *     dropped and handed to `onSkip` (PORTS.md card 245);
  *   - an external left-hand side is dropped (it could never match a request);
  *   - later entries win for the same `from`, so callers control precedence by
  *     spread order (any hand-written launch map first, the CMS entries last).
@@ -126,13 +129,20 @@ export function normalizeRedirectTarget(value: unknown): string | null {
  * No chain following: a direct match only. If /a -> /b and /b -> /c both exist,
  * the browser simply follows two hops, which is correct and cheap.
  */
-export function buildRedirectMap(docs: readonly RedirectDoc[]): Record<string, RedirectTarget> {
+export function buildRedirectMap(
+  docs: readonly RedirectDoc[],
+  onSkip?: (doc: RedirectDoc, why: string) => void,
+): Record<string, RedirectTarget> {
   const map: Record<string, RedirectTarget> = {};
   for (const doc of docs ?? []) {
     const from = normalizeRedirectPath(doc?.from);
     const to = normalizeRedirectTarget(doc?.to);
     if (!from || !to) continue;
-    if (isExternalTarget(from)) continue;
+    const why = redirectFromProblem(from) ?? redirectToProblem(to);
+    if (why) {
+      onSkip?.(doc, why);
+      continue;
+    }
     // The self-redirect guard compares PATHS, not the whole target. A browser
     // never sends the fragment and the key is matched on the path alone, so
     // "/a -> /a#top" and "/a -> /a?x=1" are both infinite loops even though

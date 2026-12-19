@@ -187,7 +187,8 @@ export interface ShortLinkPlan {
 export function shortLinkDestination(doc: ShortLinkDoc): string | null {
   if (doc.linkKind === 'url' || (!doc.linkKind && doc.url)) {
     const url = typeof doc.url === 'string' ? doc.url.trim() : '';
-    if (!/^https?:\/\/[^\s/]+\.[^\s]+$/i.test(url)) return null;
+    // https only: Cloudflare refuses a plain http:// destination (card 245).
+    if (!/^https:\/\/[^\s/]+\.[^\s]+$/i.test(url)) return null;
     // _redirects splits on whitespace; a pasted link never has any, but be sure.
     return url.replace(/\s/g, '%20');
   }
@@ -231,7 +232,13 @@ export function planShortLinks(
     }
     const destination = shortLinkDestination(doc);
     if (!destination) {
-      skipped.push({ address, reason: 'it does not say where to go' });
+      skipped.push({
+        address,
+        reason:
+          doc.linkKind === 'url'
+            ? 'where it goes must be a whole address starting with https://, with no spaces'
+            : 'the page it goes to is not on the website',
+      });
       continue;
     }
     if (bare(destination) === address) {

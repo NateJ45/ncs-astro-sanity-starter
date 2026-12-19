@@ -197,6 +197,10 @@ present. Helpers and tests: `scripts/lib/csp.mjs`.
   `astro.config.mjs` keeps small component scripts out of the pages as hashed `/_astro/` files, so only
   `is:inline` scripts need a hash. Watch the build's `[csp] ... (N bytes)` line when adding an
   `is:inline` script; `scripts/lib/headers-line-limit.test.mjs` fails when a built line is over the limit.
+  Every script in an editor's Custom code adds a hash too, so in a build from LIVE content an over-long
+  line does not stop the site (card 245): the policy goes out without its hashes, which lets any inline
+  script run until somebody trims it, and the run carries a warning. A build from fixed content (CI)
+  still fails.
 - **Only scripts are restricted.** No `default-src`, so images, frames, styles, fonts and
   fetches are untouched.
 - **What can still break:** a script that pasted code adds AT RUNTIME from an origin not in the

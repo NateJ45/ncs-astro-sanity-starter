@@ -82,6 +82,17 @@ const GUIDE_FILES = [
   'tools/guide-shots/capture.mjs',
   'docs/agent/studio-guides.md',
 ];
+/** One bad address can never stop a site updating (card 245). */
+const ADDRESS_FILES = [
+  ...['web-address', 'deploy-files', 'sanity-gaps', 'studio-checkup-addresses'].flatMap((n) => [
+    `src/lib/${n}.ts`,
+    `src/lib/${n}.test.ts`,
+  ]),
+  'src/sanity/addressRule.ts',
+  'scripts/check-deploy-files.mjs',
+  'scripts/awkward-build.mjs',
+  'scripts/lib/address-rule.test.mjs',
+];
 /** Shared files card 242 retired. The starter no longer has them, so a site's copy must go too. */
 const RETIRED = [
   'src/lib/guide-videos.ts',
@@ -92,7 +103,16 @@ const RETIRED = [
   'tools/tutorial-videos/checkframes.mjs',
 ];
 /** Copied only over a shared copy the site already has: a site may write its own. */
-const IF_PRESENT = ['src/sanity/guides/phoneGuides.ts', 'src/lib/studio-guides.test.ts'];
+const IF_PRESENT = [
+  'src/sanity/guides/phoneGuides.ts',
+  'src/lib/studio-guides.test.ts',
+  'src/lib/redirects.ts',
+  'src/lib/redirects.test.ts',
+  'src/lib/short-links.ts',
+  'src/lib/short-links.test.ts',
+  'src/sanity/components/slugRedirect.tsx',
+  'scripts/build-csp.mjs',
+];
 
 const walk = (dir) =>
   readdirSync(join(ROOT, dir)).flatMap((n) => {
@@ -105,6 +125,7 @@ const files = [
   ...TESTS.map((n) => `src/lib/${n}.test.ts`),
   ...walk('src/sanity/kit/guide'),
   ...GUIDE_FILES,
+  ...ADDRESS_FILES,
   // The page the bench opens, so the two cannot drift apart.
   'src/sanity/kit/harness/Harness.tsx',
   'tools/studio-bench/server.mjs',
@@ -206,6 +227,29 @@ own(
 );
 own('src/sanity/studioInterface.config.ts', /'videos'/, "take 'videos' out of home.cards");
 own('src/sanity/kit.config.ts', /^(?![\s\S]*\bstart:)/, 'add guide.start, the pages to read first');
+// What card 245 leaves.
+const lacks = (f, test, say) => {
+  if (existsSync(join(site, f)) && !test.test(read(join(site, f))))
+    console.log(`  yours: ${f}: ${say}`);
+};
+lacks(
+  'package.json',
+  /check-deploy-files\.mjs"/,
+  'make check-deploy-files.mjs the last step of build',
+);
+lacks('package.json', /"test:awkward"/, 'add test:awkward (PORTS.md card 245)');
+lacks('.github/workflows/ci.yml', /test:awkward/, 'run test:awkward in the static checks job');
+lacks('src/lib/sanity.ts', /withoutGaps/, 'pass what sanityFetch returns through withoutGaps');
+lacks('astro.config.mjs', /SANITY_SNAPSHOT_URL/, 'read SANITY_SNAPSHOT_URL where it asks Sanity');
+lacks('src/sanity/kit.config.ts', /addressRules/, 'register addressRules');
+lacks(
+  'src/sanity/schemaTypes/redirect.ts',
+  /redirectFromProblem/,
+  'use the shared redirect checks',
+);
+for (const f of IF_PRESENT)
+  if (existsSync(join(site, f)) && !files.includes(f) && existsSync(join(ROOT, f)))
+    console.log(`  yours: ${f}: the site has its own version; compare it with the starter's`);
 for (const f of ['content.ts', 'types.ts'])
   own(
     `src/sanity/guides/${f}`,
