@@ -65,6 +65,7 @@ import {
 import { HIDDEN_TAG, hasHiddenField, hideActionLabel } from '../../../lib/section-hidden';
 import {
   describeSection,
+  markerName,
   sectionHeadline,
   slotLabel,
   suggestSections,
@@ -432,9 +433,14 @@ export function PageOutline({ docId, docType, field, pageLabel }: PageOutlinePro
       outlineRows(
         sections,
         (type) => describeSection(type, titleOf(type)).name,
-        (s) => sectionHeadline(s, 70),
+        (s) =>
+          sectionHeadline(s, 70) ||
+          markerName(
+            s,
+            memberTypes.find((t) => t.name === s._type),
+          ),
       ),
-    [sections, titleOf],
+    [sections, titleOf, memberTypes],
   );
 
   const patchDisabled = Boolean((ops.patch as { disabled?: unknown }).disabled);
