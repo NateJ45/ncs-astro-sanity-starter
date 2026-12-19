@@ -7,7 +7,6 @@ export type DocState =
   | 'live'
   | 'changes'
   | 'draft'
-  | 'scheduled'
   | 'ended'
   | 'archived'
   | 'archivedPending'
@@ -18,7 +17,6 @@ export const STATE_LABELS: Record<DocState, string> = {
   live: 'Live',
   changes: 'Changes',
   draft: 'Draft',
-  scheduled: 'Scheduled',
   ended: 'Ended',
   archived: 'Archived',
   archivedPending: 'Archived, not published yet',
@@ -31,7 +29,6 @@ export const STATE_HINTS: Record<DocState, string> = {
   live: 'On the website, nothing waiting',
   changes: 'On the website, with changes not published yet',
   draft: 'Not on the website yet',
-  scheduled: 'Goes live by itself at the time set. The Publish button still publishes it now.',
   ended: 'Past its end date',
   archived: 'Taken off the website and kept here',
   archivedPending: 'Archived, but still on the website until you publish',
@@ -40,23 +37,8 @@ export const STATE_HINTS: Record<DocState, string> = {
 };
 
 /**
- * "Scheduled for Sun, Dec 20, 9:00 AM": the pill's words for a future publish time. `timeZone`
- * is for tests; in the Studio it is the editor's own time zone.
- */
-export function scheduledLabel(publishAt: string, timeZone?: string): string {
-  return `Scheduled for ${new Date(publishAt).toLocaleString('en-US', {
-    weekday: 'short',
-    month: 'short',
-    day: 'numeric',
-    hour: 'numeric',
-    minute: '2-digit',
-    ...(timeZone ? { timeZone } : {}),
-  })}`;
-}
-
-/**
  * Where a document stands, from what a query returns: whether a published copy
- * exists, whether a draft exists, and an optional publish-at or end date.
+ * exists, whether a draft exists, and an optional end date.
  *
  * Archiving: decide from the PUBLISHED copy first. If it is archived it is already off the
  * website (the site is built from published data), whatever the draft says. Only a draft that
@@ -65,7 +47,6 @@ export function scheduledLabel(publishAt: string, timeZone?: string): string {
 export function docStatus(input: {
   published: boolean;
   draft: boolean;
-  publishAt?: string | null;
   endsAt?: string | null;
   /** The published copy is archived (it is off the website). */
   archivedPublished?: boolean;
@@ -74,8 +55,6 @@ export function docStatus(input: {
   now?: number;
 }): DocState {
   const now = input.now ?? Date.now();
-  // A future publish time wins: the editor has set a plan, and the pill says when.
-  if (input.publishAt && Date.parse(input.publishAt) > now && input.draft) return 'scheduled';
   const pubArchived = input.published && input.archivedPublished === true;
   const draftArchived = input.draft && input.archivedDraft === true;
   if (pubArchived) {

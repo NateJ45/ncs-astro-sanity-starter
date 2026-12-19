@@ -4,8 +4,7 @@
 // Home's dashboard cards, the pure half (Studio kit, PORTS.md card 115)
 // =============================================================================
 // Round four of the kit brings Home up to the WordPress staff dashboard on the
-// family's WordPress sites: a dated greeting, "Coming up" (what publishes by
-// itself), a Fix-it list with names and Edit buttons, a "Your pages" map, and
+// family's WordPress sites: a dated greeting, a Fix-it list with names and Edit buttons, a "Your pages" map, and
 // a "Watch how it is done" row. The React cards live in
 // src/sanity/kit/HomeCards.tsx; everything they decide (ordering, plain words,
 // which pages go in which group) is here, free
@@ -15,8 +14,6 @@
 
 import type { CheckResult, Severity } from './studio-checkup.ts';
 import type { StudioTarget } from './studio-kit.ts';
-
-const DAY = 24 * 60 * 60 * 1000;
 
 const isDraft = (id: string) => id.startsWith('drafts.');
 const publishedId = (id: string) => (isDraft(id) ? id.slice('drafts.'.length) : id);
@@ -28,87 +25,6 @@ const publishedId = (id: string) => (isDraft(id) ? id.slice('drafts.'.length) : 
 /** "Sunday, October 18", by the browser's clock and calendar. */
 export function todayLine(now: Date): string {
   return now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
-}
-
-// -----------------------------------------------------------------------------
-// Coming up: what will publish by itself (card 111's publishAt)
-// -----------------------------------------------------------------------------
-
-const sameDay = (a: Date, b: Date) =>
-  a.getFullYear() === b.getFullYear() &&
-  a.getMonth() === b.getMonth() &&
-  a.getDate() === b.getDate();
-
-const clock = (d: Date) => d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
-
-/**
- * A scheduled time in plain words, local time: "Today at 3:00 PM", "Tomorrow at
- * 9:00 AM", "Friday at 9:00 AM" (inside a week), "Friday, October 30 at 9:00 AM".
- * A time already passed reads "Soon": the job that publishes has not run yet.
- */
-export function whenWords(iso: string, now: Date): string {
-  const at = new Date(iso);
-  if (Number.isNaN(at.getTime())) return 'At a time that could not be read';
-  if (at.getTime() <= now.getTime()) return 'Soon';
-  const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
-  if (sameDay(at, now)) return `Today at ${clock(at)}`;
-  if (sameDay(at, tomorrow)) return `Tomorrow at ${clock(at)}`;
-  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-  if (at.getTime() - startOfToday < 7 * DAY) {
-    return `${at.toLocaleDateString('en-US', { weekday: 'long' })} at ${clock(at)}`;
-  }
-  const sameYear = at.getFullYear() === now.getFullYear();
-  const date = at.toLocaleDateString('en-US', {
-    weekday: 'long',
-    month: 'long',
-    day: 'numeric',
-    ...(sameYear ? {} : { year: 'numeric' }),
-  });
-  return `${date} at ${clock(at)}`;
-}
-
-/** One document with a publishAt, as Home's query returns it. */
-export interface ScheduledDoc {
-  _id: string;
-  _type: string;
-  publishAt?: string | null;
-  name?: string | null;
-}
-
-export interface ComingRow {
-  /** The published id (what Open edits). */
-  id: string;
-  type: string;
-  name: string | null;
-  publishAt: string;
-  when: string;
-}
-
-/**
- * Drafts with a publishAt, soonest first, one row per document. Only drafts
- * count: scripts/publish-due.mjs publishes drafts and strips the field, so a
- * published copy carrying publishAt is a leftover, not a schedule.
- */
-export function comingUp(docs: ScheduledDoc[], now: Date): ComingRow[] {
-  const seen = new Set<string>();
-  return docs
-    .filter((d) => isDraft(d._id) && typeof d.publishAt === 'string' && d.publishAt)
-    .map((d) => ({ d, t: Date.parse(d.publishAt as string) }))
-    .filter(({ t }) => !Number.isNaN(t))
-    .sort((a, b) => a.t - b.t)
-    .filter(({ d }) => {
-      const id = publishedId(d._id);
-      if (seen.has(id)) return false;
-      seen.add(id);
-      return true;
-    })
-    .map(({ d }) => ({
-      id: publishedId(d._id),
-      type: d._type,
-      name: d.name?.trim() || null,
-      publishAt: d.publishAt as string,
-      when: whenWords(d.publishAt as string, now),
-    }));
 }
 
 // -----------------------------------------------------------------------------
@@ -243,9 +159,7 @@ export function resolvePageMap<L extends PageMapLinkLike>(
  * once, so a site that has one says so instead of "nothing is public until you press Publish".
  */
 export function publicLine(quick: { job?: { kind: string; draft?: boolean } }[] = []): string {
-  const atOnce = quick.some(
-    ({ job }) => !job || !(job.draft || job.kind === 'link' || job.kind === 'schedule'),
-  );
+  const atOnce = quick.some(({ job }) => !job || !(job.draft || job.kind === 'link'));
   return atOnce
     ? 'What you edit is private until you press Publish. A quick update goes live straight away.'
     : 'Nothing is public until you press Publish.';

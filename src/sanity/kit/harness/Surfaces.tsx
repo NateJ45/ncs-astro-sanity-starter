@@ -10,7 +10,7 @@
 // cards (Fix-it list, the Sunday checklist as a path, "Is it live?" in every
 // state), so each can be screenshotted at 1280 and 375 in both schemes.
 // Card 132 added Home's redesigned cards to part=home: the quick tiles,
-// Coming up (dates on stones, with RSVPs), Recent edits, Pick up where you left
+// RSVPs (dates on stones), Recent edits, Pick up where you left
 // off, Visitors (the figure and the mark bars) and the newsletter, all drawn by
 // the real presentational pieces in HomeCards.tsx and mail/MailHome.tsx.
 // Card 132 also added part=photo (Post a photo's trail and its three led steps,
@@ -25,11 +25,9 @@ import type { CheckResult } from '../../../lib/studio-checkup';
 import { LIVE_STEP_WORDS, liveSteps, pathProgress } from '../../../lib/studio-look';
 import { CheckupView } from '../CheckupTool';
 import { ToolHeading } from '../shared';
-import { comingUp } from '../../../lib/studio-home';
 import type { VisitorsReport } from '../../../lib/studio-analytics';
 import type { SearchReport } from '../../../lib/studio-google';
 import {
-  ComingUpRows,
   ConnectGoogle,
   SearchBody,
   DraftRowView,
@@ -206,20 +204,6 @@ const TILES: QuickTile[] = [
   },
 ];
 
-const COMING = comingUp(
-  [
-    { _id: 'drafts.harvest', _type: 'event', publishAt: at(1, 9), name: 'Harvest supper' },
-    { _id: 'drafts.advent', _type: 'post', publishAt: at(5, 18), name: 'Advent services' },
-    {
-      _id: 'drafts.hours',
-      _type: 'announcement',
-      publishAt: at(23, 7),
-      name: 'Christmas Eve service times',
-    },
-  ],
-  new Date(),
-);
-
 const RSVPS: RsvpOverview[] = [
   {
     key: 'vbs',
@@ -385,11 +369,7 @@ function HomeCards132() {
             />
           </ArtRows>
         </KitBox>
-        <KitBox title="Coming up" meaning="event">
-          <p className="ui-muted" style={{ margin: 0 }}>
-            These publish by themselves, within a few hours after the time shown.
-          </p>
-          <ComingUpRows rows={COMING} typeTitle={typeTitle} linkTo={noLink} />
+        <KitBox title="RSVPs" meaning="event">
           <RsvpRows events={RSVPS} link={noLink()} />
         </KitBox>
         <KitBox title="Recent edits" meaning="document">

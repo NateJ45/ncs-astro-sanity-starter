@@ -192,7 +192,7 @@ A list keeps its counts and is not repeated under Content. The desk ids are the 
 column), `board` (greeting beside the actions, then an even grid), `split` (a wide column and a slim one) or `kit` (the
 Studio kit's own Home, unchanged).
 
-`home.cards` is an array of columns, each an array of card names or components of the site's own: `website`, `needs`, `coming`, `recent`, `visitors`,
+`home.cards` is an array of columns, each an array of card names or components of the site's own: `website`, `needs`, `recent`, `visitors`,
 `checklist`, and the kit's `week`, `newsletter`, `pages`, `rail` (the site's `homeRail` cards). Leave it out for
 the arrangement's own order. A card with nothing to say does not draw. Also `actions` (default: the kit's
 `quickActions`), `line` (a sentence under the greeting), `art`, `greeting` (`band`, `plain`, `filled`), `checklist` (a

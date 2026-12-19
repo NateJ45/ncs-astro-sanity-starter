@@ -80,7 +80,7 @@ export const HOME_CSS = `${SURFACE_CSS}
 .ahm-btn--small{min-height:32px;padding:0 ${space(1.5)};font-size:13.5px;flex:none}
 .ahm-skel-inline{display:inline-block;width:150px;height:12px;border-radius:6px;vertical-align:middle;background:${SOFT}}
 
-/* ---------- Rows (Needs you, launch list, Coming up, Recent edits) ---------- */
+/* ---------- Rows (Needs you, launch list, Recent edits) ---------- */
 .ahm-list{list-style:none;margin:0;padding:0;display:grid}
 .ahm-row{display:flex;align-items:center;gap:${space(1.5)};min-height:52px;padding:${space(1)} 0;border-top:${HAIRLINE};min-width:0}
 .ahm-row:first-child{border-top:0;padding-top:0}

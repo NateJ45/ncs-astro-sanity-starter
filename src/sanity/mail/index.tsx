@@ -5,7 +5,7 @@
 // =============================================================================
 //   - "Send a test to me" and "Send to everyone" on the Newsletter type.
 //   - the "RSVPs" tool: counts per event, the replies, a CSV download.
-// Home's Newsletter card and the RSVP lines in "Coming up" and Messages are
+// Home's Newsletter card and the RSVP lines on Home and in Messages are
 // drawn by the kit and the inbox (they import from ./MailHome).
 //
 // Register it BEFORE ncsStudioKit in sanity.config.ts, so the kit's tool order

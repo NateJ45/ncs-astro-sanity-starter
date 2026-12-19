@@ -12,7 +12,7 @@ name: Morning change note
 # (the pure summary builder, unit-tested by `npm run test:scripts`).
 #
 # ── WHY THIS JOB DOES NOT RUN `npm ci` ───────────────────────────────────────
-# Same reason as publish-due.yml: the script is dependency-free (global fetch),
+# The script is dependency-free (global fetch),
 # so the job is checkout + setup-node + node, a few seconds.
 #
 # ── THIS REPO IS A TEMPLATE ──────────────────────────────────────────────────

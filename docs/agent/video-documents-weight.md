@@ -15,7 +15,7 @@ Read this before touching `latestVideoSection`, `documentsSection`, `libraryDocu
 
 ## Documents library (`libraryDocument` + `documentsSection`, scaffold capability `documents`)
 
-- `libraryDocument` is a Studio collection under Content > Documents: title, a free-text group ("Forms", "Reports"), a date, a file, a short note, an optional "take it down after" date, and the free-tier `publishAt`. The dataset is public, so every uploaded file is public (the field description says so).
+- `libraryDocument` is a Studio collection under Content > Documents: title, a free-text group ("Forms", "Reports"), a date, a file, a short note, and an optional "take it down after" date. The dataset is public, so every uploaded file is public (the field description says so).
 - `documentsSection` lists the newest current files, all groups or one (typed exactly as filed; case and spacing are ignored when matching). The GROQ arm in `queries.ts` fetches the newest 60 and the component filters in JS (`src/lib/documents.ts`), so there is no separate build-time read and nothing new for the CI snapshot rule: the snapshot answers the query like any other.
 - "Current" = has a file and no expiry, or the expiry is today or later, in UTC unless a site passes its zone. The daily rebuild drops an expired file. No documents, or none in the group: the block draws nothing.
 - Each row shows the kind and size of file ("PDF, 240 KB") so nobody is surprised by a large download on a phone.

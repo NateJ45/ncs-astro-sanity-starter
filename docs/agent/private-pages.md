@@ -113,7 +113,7 @@ Pictures with no description stay with the generic `image-no-description` rule.
 
 **The weekly external check.** `.github/workflows/link-health.yml` runs `scripts/check-live-links.mjs --write-report`
 on Mondays. It reads the public dataset (no token), checks every external link (HEAD, then GET), and, when the repo
-has the `SANITY_API_WRITE_TOKEN` secret (the one publish-due uses), saves `linkReport.latest` (type `linkReport`, a
+has the `SANITY_API_WRITE_TOKEN` secret, saves `linkReport.latest` (type `linkReport`, a
 private id path) with each dead link, the documents using it and the field path. The Checkup reads it with the
 editor's own login; a report older than three weeks is ignored. Report documents are kept out of the content
 rules (`REPORT_TYPES` in `studio-checkup.ts`), so a weekly write never reads as "the last change was published

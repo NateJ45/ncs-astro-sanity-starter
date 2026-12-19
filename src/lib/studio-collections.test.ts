@@ -34,12 +34,11 @@ const TYPES = {
       str('title'),
       str('slug', 'slug'),
       str('date', 'date'),
-      str('publishAt', 'datetime'),
       { name: 'categories', title: 'Topics', type: 'array', of: [{ type: 'reference' }] },
       str('coverImage', 'accessibleImage'),
     ],
   },
-  page: { name: 'page', title: 'Page', fields: [str('title'), str('publishAt', 'datetime')] },
+  page: { name: 'page', title: 'Page', fields: [str('title')] },
   event: {
     name: 'event',
     title: 'Event',
@@ -78,7 +77,7 @@ test('a table is worked out from the schema', () => {
   assert.equal(post.extraLabel, 'Topics');
   assert.equal(post.groq.thumb, 'coverImage.asset->url');
   assert.deepEqual(post.defaultSort, { key: 'date', dir: 'desc' });
-  assert.deepEqual(post.tabs, ['all', 'live', 'drafts', 'scheduled']);
+  assert.deepEqual(post.tabs, ['all', 'live', 'drafts']);
   const { notice, event, page } = COLLECTIONS;
   assert.equal(notice.groq.title, 'internalTitle');
   assert.equal(notice.dateIsRange, true);
@@ -157,7 +156,6 @@ const docs: RawDoc[] = [
     _id: 'drafts.d',
     title: 'Later',
     date: '2026-12-21',
-    publishAt: '2026-12-20T14:00:00Z',
     _updatedAt: '2026-12-10T10:00:00Z',
   },
 ];
@@ -172,18 +170,18 @@ test('a draft and its published copy are one row, with the draft words and Chang
   assert.equal(a?.updatedAt, '2026-12-11T10:00:00Z');
 });
 
-test('states: live, draft, scheduled', () => {
+test('states: live and draft', () => {
   const rows = rowsFromDocs(docs, post, NOW);
   const state = (id: string) => rows.find((r) => r.id === id)?.state;
   assert.equal(state('c'), 'live');
   assert.equal(state('b'), 'draft');
-  assert.equal(state('d'), 'scheduled');
+  assert.equal(state('d'), 'draft');
 });
 
 test('tab counts never overlap and add up to All', () => {
   const c = tabCounts(rowsFromDocs(docs, post, NOW), post);
-  assert.deepEqual(c, { all: 4, live: 2, drafts: 1, scheduled: 1 });
-  assert.equal(c.live + c.drafts + c.scheduled, c.all);
+  assert.deepEqual(c, { all: 4, live: 2, drafts: 2 });
+  assert.equal(c.live + c.drafts, c.all);
 });
 
 test('a notice past its end date is Ended and still sits in Live', () => {
@@ -201,7 +199,7 @@ test('filter by tab and by words in the title or web address', () => {
   const rows = rowsFromDocs(docs, post, NOW);
   assert.deepEqual(
     filterRows(rows, 'drafts', '').map((r) => r.id),
-    ['b'],
+    ['b', 'd'],
   );
   assert.deepEqual(
     filterRows(rows, 'all', 'GRACE').map((r) => r.id),
@@ -314,7 +312,7 @@ test('empty copy: a bare list offers create, a filtered tab is calm with no butt
   assert.equal(bare.create, true);
   for (const type of Object.keys(COLLECTIONS) as Array<keyof typeof COLLECTIONS>) {
     assert.ok(COLLECTIONS[type].emptyLead.length > 10);
-    for (const tab of ['live', 'drafts', 'scheduled', 'coming', 'past'] as const) {
+    for (const tab of ['live', 'drafts', 'coming', 'past'] as const) {
       const c = emptyCopy(COLLECTIONS[type], tab);
       assert.equal(c.create, false);
       assert.ok(c.title && !c.title.includes('\u2014'));

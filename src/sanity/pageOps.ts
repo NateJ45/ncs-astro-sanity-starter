@@ -141,11 +141,8 @@ export async function duplicatePage(
   delete copy._rev;
   delete copy._createdAt;
   delete copy._updatedAt;
-  // A copy starts out of the archive, and out of any scheduled publish it
-  // inherited: republishing the original's schedule from a half-made copy is
-  // never what the editor meant.
+  // A copy starts out of the archive.
   delete copy.archived;
-  delete copy.publishAt;
 
   // A free address, in whichever slug shape this repo uses.
   const takenSlugs = new Set(

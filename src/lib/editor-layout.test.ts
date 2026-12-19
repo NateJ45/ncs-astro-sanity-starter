@@ -62,9 +62,9 @@ test('a tab of only writing stays one column', () => {
 });
 
 test('Status fields alone are enough for two columns', () => {
-  const plan = planEditorLayout(['message', 'publishAt'], { status: ['publishAt'] });
+  const plan = planEditorLayout(['message', 'enabled'], { status: ['enabled'] });
   assert.equal(plan.twoColumn, true);
-  assert.deepEqual(plan.side, [{ card: 'status', fields: ['publishAt'] }]);
+  assert.deepEqual(plan.side, [{ card: 'status', fields: ['enabled'] }]);
 });
 
 test('a field named in two cards is drawn once, in the first', () => {
@@ -87,11 +87,11 @@ test('two columns need a pane of about 1000px', () => {
 });
 
 test('a layout is worked out from the field names', () => {
-  const names = ['title', 'slug', 'body', 'excerpt', 'coverImage', 'publishAt', 'seoTitle'];
+  const names = ['title', 'slug', 'body', 'excerpt', 'coverImage', 'endDate', 'seoTitle'];
   const got = deriveEditorLayout(names);
   assert.deepEqual(got?.cards.web, ['slug']);
   assert.deepEqual(got?.cards.google, ['seoTitle']);
-  assert.equal(got?.publishAtField, 'publishAt');
+  assert.equal(got?.endsAtField, 'endDate');
   assert.ok(
     !Object.values(got?.cards ?? {})
       .flat()

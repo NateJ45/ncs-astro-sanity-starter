@@ -669,7 +669,7 @@ export function DateBlock({ date, index = 0 }: { date: string; index?: number })
 
 /**
  * A row in a Home list: the meaning's art on a small stone (or `lead`, a
- * DateBlock on Coming up), a title, a muted line, a tag, an optional action.
+ * DateBlock on RSVPs), a title, a muted line, a tag, an optional action.
  * The words and art are one link when `href` or `onClick` is given.
  */
 export function ArtRow({

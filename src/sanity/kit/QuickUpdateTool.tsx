@@ -12,11 +12,10 @@
 // new document in the full editor to add more.
 //
 // Card 137: a form may declare a JOB instead of `build` (create, edit, append,
-// upload, toggle, schedule), as data; the values are worked out by
+// upload, toggle), as data; the values are worked out by
 // src/lib/studio-quick-jobs.ts. Edit, append, upload and toggle change an
 // existing document's published copy (and its draft, if one is open, so the
-// two do not drift); create publishes unless `draft: true`; schedule saves a
-// draft with its publish time for the publish-due workflow.
+// two do not drift); create publishes unless `draft: true`.
 //
 // Nothing site-specific here: the forms, their words and their documents all
 // come from kit.config.ts.
@@ -44,7 +43,6 @@ import {
   jobTarget,
   inSeason,
   pickQuery,
-  setPath,
   type QuickJob,
 } from '../../lib/studio-quick-jobs';
 import { API_VERSION, PUBLISHED_EVENT, ToolHeading, useStaffView, useStudioLink } from './shared';
@@ -71,15 +69,6 @@ const INPUT_TYPE: Partial<Record<QuickField['kind'], string>> = {
   number: 'number',
 };
 
-/** The time a schedule job asks for; the kit adds it, the site does not list it. */
-const AT_FIELD: QuickField = {
-  name: '__publishAt',
-  title: 'When should it go up?',
-  kind: 'datetime',
-  required: true,
-  description: 'It is saved now and goes on the website by itself at this time.',
-};
-
 /** The fields a form shows: its own, or the one file field of an upload job. */
 function formFields(form: QuickForm): QuickField[] {
   const job = form.job;
@@ -96,8 +85,7 @@ function formFields(form: QuickForm): QuickField[] {
     ];
   }
   if (job?.kind === 'toggle') return [];
-  const own = form.fields ?? [];
-  return job?.kind === 'schedule' ? [...own, AT_FIELD] : own;
+  return form.fields ?? [];
 }
 
 /** A datetime-local value ("2026-10-18T09:00") as ISO; anything else unchanged. */
@@ -248,25 +236,18 @@ async function runJob(
       assets[f.name] = a._id;
     }
   }
-  const own = fields.filter((f) => f !== AT_FIELD);
   switch (job.kind) {
-    case 'create':
-    case 'schedule': {
-      const doc = jobDocument(job, own, values, assets);
+    case 'create': {
+      const doc = jobDocument(job, fields, values, assets);
       const id = crypto.randomUUID();
-      if (job.kind === 'schedule') {
-        setPath(doc, job.at ?? 'publishAt', new Date(values[AT_FIELD.name]).toISOString());
-        await client.create({ ...doc, _id: `drafts.${id}` });
-        return { id, type: job.type, live: false };
-      }
       await client.create({ ...doc, _id: job.draft ? `drafts.${id}` : id });
       return { id, type: job.type, live: !job.draft };
     }
     case 'edit':
     case 'upload': {
-      const set = answers(own, values, assets);
+      const set = answers(fields, values, assets);
       // An emptied box clears the field (files and switches are always set).
-      const unset = own
+      const unset = fields
         .filter((f) => f.kind !== 'file' && f.kind !== 'image' && f.kind !== 'boolean')
         .map((f) => f.path ?? f.name)
         .filter((p) => !(p in set));
@@ -278,7 +259,7 @@ async function runJob(
       return { id, type, live: true };
     }
     case 'append': {
-      const item = jobItem(job, own, values, assets);
+      const item = jobItem(job, fields, values, assets);
       const where = `${job.array}${job.at === 'end' ? '[-1]' : '[0]'}`;
       await patchBoth(client, job.doc, job.type ?? job.doc, (p) =>
         p
@@ -442,9 +423,7 @@ function QuickFormView({ form: given, onBack }: { form: QuickForm; onBack: () =>
     const open = target ? linkTo(target) : null;
     const lead = saved.live
       ? 'The website updates itself in a few minutes. Home shows when it is live.'
-      : job?.kind === 'schedule'
-        ? 'It goes on the website by itself at the time you picked. Home lists it under Coming up.'
-        : 'It is saved as a draft. Open it and press Publish when it is ready.';
+      : 'It is saved as a draft. Open it and press Publish when it is ready.';
     return (
       // Card 131: the path laid so far, Saved and now Building, instead of a green box.
       <KitScope>
@@ -469,13 +448,7 @@ function QuickFormView({ form: given, onBack }: { form: QuickForm; onBack: () =>
   const isOn = job?.kind === 'toggle' && getPath(current, job.field) === true;
   const submitText =
     form.submitLabel ??
-    (job?.kind === 'toggle'
-      ? isOn
-        ? 'Turn it off'
-        : 'Turn it on'
-      : job?.kind === 'schedule'
-        ? 'Save it for that time'
-        : 'Put it on the website');
+    (job?.kind === 'toggle' ? (isOn ? 'Turn it off' : 'Turn it on') : 'Put it on the website');
 
   // Card 148: on a wide pane the form has a rail beside it showing where it goes.
   const railStates: StepState[] = busy ? ['done', 'now', 'todo'] : ['now', 'todo', 'todo'];

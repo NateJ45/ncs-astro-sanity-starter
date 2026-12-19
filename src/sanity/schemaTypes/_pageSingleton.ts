@@ -26,7 +26,6 @@
 //   - A hero group: background image, eyebrow, headline, subhead, script accent
 //   - A page-builder group: the full SECTION_TYPES (general blocks) + additionalSections
 //   - A SEO group: seoTitle, seoDescription, seoImage
-//   - A Publishing group: publishAt (free-tier scheduled publishing)
 //   - Any extra groups / fields you append via the `extra` argument
 //
 // IMPORTANT: after adding a new singleton you must run `npm run typegen` and
@@ -36,7 +35,6 @@
 
 import { defineType, defineField } from 'sanity';
 import { SECTION_TYPES, additionalSectionsField, sectionArrayOptions } from './sections';
-import { PUBLISH_AT_GROUP, publishAtField } from './_publishAt';
 import { pageBuilderAuthoring } from '../pageBuilderAuthoring';
 
 interface PageDefaults {
@@ -76,7 +74,6 @@ export function definePageSingleton(
       { name: 'hero', title: 'Hero' },
       { name: 'builder', title: 'Page sections' },
       { name: 'seo', title: 'SEO' },
-      PUBLISH_AT_GROUP,
       ...(extra.groups ?? []),
     ],
     fields: [
@@ -178,10 +175,6 @@ export function definePageSingleton(
         options: { hotspot: true },
         fields: [defineField({ name: 'alt', title: 'Alt text', type: 'string' })],
       }),
-
-      // ── Publishing ────────────────────────────────────────────────────────
-      // Free-tier scheduled publishing; see ./_publishAt.ts.
-      publishAtField(),
 
       // ── Per-page extras ───────────────────────────────────────────────────
       ...(extra.fields ?? []),

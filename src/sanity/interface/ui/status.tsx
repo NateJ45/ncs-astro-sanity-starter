@@ -4,13 +4,12 @@
 // One status language for the whole Studio
 // =============================================================================
 // Every list, table, card and editor header that says where a document stands
-// uses this pill, so "Live", "Draft", "Changes" and "Scheduled" look and read
+// uses this pill, so "Live", "Draft" and "Changes" look and read
 // the same everywhere (the pattern CMSs like Webflow and Framer use):
 //
 //   live       published, nothing waiting           (green)
 //   changes    published, with unpublished changes  (amber)
 //   draft      never published                      (outline in the accent)
-//   scheduled  set to go live by itself later       (blue)
 //   ended      past its end date, still showing     (grey)
 //
 // docStatus() works the state out from what a query already has, so callers
@@ -22,20 +21,13 @@ import type { CSSProperties } from 'react';
 import {
   NEED_HINTS,
   NEED_LABELS,
-  scheduledLabel,
   STATE_HINTS,
   STATE_LABELS,
   type DocState,
   type NeedState,
 } from '../../../lib/studio-status';
 
-export {
-  docStatus,
-  scheduledLabel,
-  STATE_HINTS,
-  STATE_LABELS,
-  type DocState,
-} from '../../../lib/studio-status';
+export { docStatus, STATE_HINTS, STATE_LABELS, type DocState } from '../../../lib/studio-status';
 export { NEED_HINTS, NEED_LABELS, type NeedState } from '../../../lib/studio-status';
 
 interface Tone {
@@ -78,7 +70,6 @@ const TONES: Record<DocState, Tone> = {
   live: TONE.ok,
   changes: TONE.warn,
   draft: TONE.draft,
-  scheduled: TONE.info,
   ended: TONE.quiet,
   archived: TONE.quiet,
   archivedPending: TONE.warn,
@@ -140,19 +131,10 @@ function Pill({
   );
 }
 
-export function StatusPill({
-  state,
-  style,
-  scheduledAt,
-}: {
-  state: DocState;
-  style?: CSSProperties;
-  /** The publish-at time, so a scheduled pill says when ("Scheduled for Sun, Dec 20, 9:00 AM"). */
-  scheduledAt?: string | null;
-}) {
-  const label =
-    state === 'scheduled' && scheduledAt ? scheduledLabel(scheduledAt) : STATE_LABELS[state];
-  return <Pill tone={TONES[state]} label={label} hint={STATE_HINTS[state]} style={style} />;
+export function StatusPill({ state, style }: { state: DocState; style?: CSSProperties }) {
+  return (
+    <Pill tone={TONES[state]} label={STATE_LABELS[state]} hint={STATE_HINTS[state]} style={style} />
+  );
 }
 
 /**

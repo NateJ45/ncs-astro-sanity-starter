@@ -22,9 +22,8 @@ Concretely, an editor with a Studio login can, with no developer:
 - Build their own forms (up to 12 questions) whose answers arrive by
   email with nothing to configure server-side.
 - Save a filled-in section and reuse it on other pages.
-- Publish later (a date field and a half-hour cron), show someone a
-  draft with a one-hour link, run a courtesy pre-publish check, and
-  restore any earlier version of a document.
+- Show someone a draft with a one-hour link, run a courtesy
+  pre-publish check, and restore any earlier version of a document.
 
 ## What stays locked, and why that is the offer
 
@@ -49,8 +48,8 @@ clients Editor. That means:
 - Custom roles, more granular permissions, SSO, and Sanity's own
   scheduled publishing arrive with the Growth plan (~$15/seat/month,
   2026 pricing). Do not promise granularity you have not paid for.
-  The family's publishAt cron (card 20) exists precisely so
-  scheduling does not require the paid plan.
+  There is no scheduled publishing on the free plan, so do not offer it
+  (the family's own version was removed, PORTS.md card 247).
 - Seats are limited on the free plan (check the current limit before
   promising a team of editors).
 

@@ -112,7 +112,7 @@ PR's own CI runs without a manual approval (card 232); without it, approve the r
 Two more workflows ship dormant, gated on repo secrets and variables that do not exist
 in the template: `sanity-backup.yml` (nightly encrypted dataset export: full on Mondays and manual runs, documents only other nights, kept 14 days) and `uptime.yml`
 (hourly 200 check on four key pages). Set the secrets and uncomment the schedule to turn
-either on. `publish-due.yml` works the same way.
+either on.
 
 ---
 

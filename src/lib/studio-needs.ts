@@ -7,7 +7,7 @@
 //
 //   0  "Needs doing" findings from the Checkup (something is broken or missing)
 //   1  new form messages (a person is waiting on an answer)
-//   2  changes saved but not published (scheduled drafts are left to Coming up)
+//   2  changes saved but not published
 //   3  "Worth a look" findings, then things due for a refresh (oldest first)
 //   4  upcoming events with sign-ups (soonest first)
 //
@@ -62,7 +62,6 @@ export interface NeedDraft {
   name: string;
   updatedAt: string;
   published: boolean;
-  publishAt?: string | null;
 }
 
 export interface NeedFinding {
@@ -157,8 +156,6 @@ export function mergeNeeds(src: NeedSources, now: number): NeedItem[] {
 
   const savedSections: NeedDraft[] = [];
   for (const d of src.drafts ?? []) {
-    // A draft set to publish by itself is on its way; Coming up shows it.
-    if (d.publishAt && time(d.publishAt) > now) continue;
     // Saved sections are not pages and are never "not on the website yet": one quiet row for all.
     if (d.type === SAVED_SECTION_TYPE) {
       savedSections.push(d);

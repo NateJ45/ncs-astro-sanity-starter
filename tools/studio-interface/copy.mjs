@@ -61,7 +61,12 @@ const LIBS = [
   'studio-tour',
 ];
 /** Tests with no code file of their own. */
-const TESTS = ['guide-wording', 'studio-css-nested-has', 'studio-tour-anchors'];
+const TESTS = [
+  'guide-wording',
+  'no-scheduled-publishing', // card 247
+  'studio-css-nested-has',
+  'studio-tour-anchors',
+];
 /** The Site Guide (card 242) and the kit files it changed. */
 const GUIDE_FILES = [
   'src/lib/studio-glossary.ts', // the words every Studio shares (card 243)
@@ -97,7 +102,7 @@ const ADDRESS_FILES = [
   'scripts/awkward-build.mjs',
   'scripts/lib/address-rule.test.mjs',
 ];
-/** Shared files card 242 retired. The starter no longer has them, so a site's copy must go too. */
+/** Shared files cards 242 and 247 retired. The starter no longer has them, so a site's copy must go too. */
 const RETIRED = [
   'src/lib/guide-videos.ts',
   'src/lib/guide-videos.test.ts',
@@ -105,6 +110,10 @@ const RETIRED = [
   'src/sanity/kit/guide/GuideIndex.tsx',
   'tools/tutorial-videos/record.mjs',
   'tools/tutorial-videos/checkframes.mjs',
+  // Scheduled publishing (card 247).
+  'src/sanity/schemaTypes/_publishAt.ts',
+  'scripts/publish-due.mjs',
+  '.github/workflows/publish-due.yml',
 ];
 /** Copied only over a shared copy the site already has: a site may write its own. */
 const IF_PRESENT = [
@@ -116,12 +125,20 @@ const IF_PRESENT = [
   'src/lib/short-links.test.ts',
   'src/sanity/components/slugRedirect.tsx',
   'scripts/build-csp.mjs',
-  // Card 246: the honest words about "Publish automatically at", and one list of exempt pictures.
+  // Card 246: one list of exempt pictures. Card 247: scheduled publishing taken out.
   'src/lib/studio-checkup.ts',
   'src/sanity/kit/HomeCards.tsx',
   'src/sanity/kit/harness/Surfaces.tsx',
-  'src/sanity/schemaTypes/_publishAt.ts',
-  'scripts/publish-due.mjs',
+  'src/sanity/kit/QuickUpdateTool.tsx',
+  'src/sanity/kit/ui/surfaces.tsx',
+  'src/lib/studio-quick-jobs.ts',
+  'src/lib/studio-quick-jobs.test.ts',
+  'src/sanity/mail/MailHome.tsx',
+  'src/sanity/mail/index.tsx',
+  'src/sanity/mail/rsvpData.ts',
+  'scripts/audit-studio.mjs',
+  'scripts/change-note.mjs',
+  'scripts/lib/write-gate.mjs',
   'docs/agent/studio-kit.md',
 ];
 
@@ -187,7 +204,7 @@ if (!existsSync(join(site, GLOSSARY))) {
 }
 for (const f of RETIRED) {
   if (!existsSync(join(site, f))) continue;
-  console.log(`  ${apply ? 'removed' : 'to remove'}: ${f} (retired by card 242)`);
+  console.log(`  ${apply ? 'removed' : 'to remove'}: ${f} (retired)`);
   if (apply) rmSync(join(site, f));
 }
 console.log(`${files.length} files: ${fresh} new, ${changed} different, the rest the same.`);
@@ -238,6 +255,26 @@ own(
 );
 own('src/sanity/studioInterface.config.ts', /'videos'/, "take 'videos' out of home.cards");
 own('src/sanity/kit.config.ts', /^(?![\s\S]*\bstart:)/, 'add guide.start, the pages to read first');
+// What card 247 leaves: every line of the site's own that still names scheduled publishing.
+const SCHEDULED =
+  /\bpublishAt\b|\bpublishAtField\b|PUBLISH_AT_GROUP|publish-due|guide:publish-later|(?:guide|slug): 'publish-later'|Publish automatically at|comingUp:|kind: 'schedule'/;
+const siteFiles = (path) => {
+  const full = join(site, path);
+  if (!existsSync(full)) return [];
+  if (!statSync(full).isDirectory()) return [path];
+  return readdirSync(full).flatMap((n) => siteFiles(`${path}/${n}`));
+};
+for (const f of ['src', 'scripts/lib/write-gate.test.mjs', 'sanity.config.ts', 'package.json']
+  .flatMap(siteFiles)
+  .filter((x) => /\.(tsx?|mjs|json|astro)$/.test(x) && !x.endsWith('sanity.types.ts'))) {
+  if (files.includes(f) || RETIRED.includes(f)) continue;
+  const at = read(join(site, f))
+    .split('\n')
+    .flatMap((line, i) => (SCHEDULED.test(line) ? [i + 1] : []));
+  if (at.length)
+    console.log(`  yours: ${f}:${at.join(',')}: take scheduled publishing out (card 247)`);
+}
+own('src/sanity/studioInterface.config.ts', /'coming'/, "take 'coming' out of home.cards");
 // What card 245 leaves.
 const lacks = (f, test, say) => {
   if (existsSync(join(site, f)) && !test.test(read(join(site, f))))

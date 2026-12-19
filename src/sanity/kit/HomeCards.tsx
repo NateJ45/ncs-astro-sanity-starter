@@ -11,9 +11,6 @@
 //   Quick tiles  Home's ways in (Edit the website, Quick update, How do I...?)
 //                and kitConfig.quickActions as job tiles: the colour edge, the
 //                art on a stone, a display-font title and one line.
-//   Coming up    drafts with a "Publish automatically at" time (card 111's
-//                scheduled publishing), soonest first: each a row with its
-//                date on a stone (DateBlock), the time in plain words.
 //   Recent edits / Pick up where you left off: rows with the document type's
 //                art (typeMeaning) and "Not published" as a stone tag. The
 //                fetching and the publish and discard operations stay in
@@ -31,7 +28,7 @@
 //                average place, the searches and the pages.
 //   Your pages   kitConfig.pages: every page the editor can change, grouped.
 //
-// Card 132: the presentational pieces (QuickTiles, ComingUpRows, RecentRows,
+// Card 132: the presentational pieces (QuickTiles, RecentRows,
 // DraftRowView, VisitorsBody, SearchBody) take their data and links by props, so the kit
 // harness (harness/Surfaces.tsx, part=home) draws them with made-up data.
 // =============================================================================
@@ -44,10 +41,10 @@ import {
   type CSSProperties,
   type ReactNode,
 } from 'react';
-import { useClient, useSchema } from 'sanity';
+import { useClient } from 'sanity';
 import { Card, Flex, Grid, Stack, Text } from '@sanity/ui';
 import { countBySeverity, publishedIdOf, type CheckResult } from '../../lib/studio-checkup';
-import { comingUp, fixItList, resolvePageMap, type ComingRow } from '../../lib/studio-home';
+import { fixItList, resolvePageMap } from '../../lib/studio-home';
 import { aiCompare, weekCompare, type VisitorsReport } from '../../lib/studio-analytics';
 import {
   periodCompare,
@@ -58,12 +55,11 @@ import {
 import { timeAgo, type StudioTarget } from '../../lib/studio-kit';
 import { typeIconKey, type BrandIconKey } from '../../lib/studio-icons';
 import { ICON_MAPS } from '../brandIcons';
-import { API_VERSION, studioToken, useStudioLink, useTypeTitle } from './shared';
+import { API_VERSION, studioToken, useStudioLink } from './shared';
 import {
   AllClear,
   ArtRow,
   ArtRows,
-  DateBlock,
   Figure,
   KitAction,
   KitBox,
@@ -196,119 +192,6 @@ export function QuickTiles({ tiles, label }: { tiles: QuickTile[]; label?: strin
         ))}
       </nav>
     </KitScope>
-  );
-}
-
-// -----------------------------------------------------------------------------
-// Coming up
-// -----------------------------------------------------------------------------
-
-/** Document types whose schema has a publishAt field (card 111's _publishAt.ts). */
-export function useScheduledTypes(): string[] {
-  const schema = useSchema();
-  return useMemo(
-    () =>
-      schema.getTypeNames().filter((name) => {
-        const t = schema.get(name) as
-          { type?: { name?: string }; fields?: Array<{ name: string }> } | undefined;
-        return (
-          t?.type?.name === 'document' && Boolean(t.fields?.some((f) => f.name === 'publishAt'))
-        );
-      }),
-    [schema],
-  );
-}
-
-/** The whole date, for a screen reader when the words say "Tomorrow at 9:00 AM". */
-export const fullDate = (iso: string) => {
-  const d = new Date(iso.length <= 10 ? `${iso}T12:00:00` : iso);
-  return Number.isNaN(d.getTime())
-    ? ''
-    : d.toLocaleDateString('en-US', {
-        weekday: 'long',
-        month: 'long',
-        day: 'numeric',
-        year: 'numeric',
-      });
-};
-
-/** Coming up's rows: the date on a stone, the name, then when (in words) and what. */
-export function ComingUpRows({
-  rows,
-  typeTitle,
-  linkTo,
-}: {
-  rows: ComingRow[];
-  typeTitle: (type: string) => string;
-  linkTo: HomeLinkTo;
-}) {
-  return (
-    <ArtRows label="Publishing by itself">
-      {rows.map((r, i) => {
-        const link = linkTo({ doc: r.id, type: r.type });
-        const whole = fullDate(r.publishAt);
-        return (
-          <ArtRow
-            key={r.id}
-            lead={<DateBlock date={r.publishAt} index={i} />}
-            title={r.name || typeTitle(r.type)}
-            meta={
-              <>
-                {r.when}
-                {whole && <span className="ui-sr">{` (${whole})`}</span>}
-                {`, ${typeTitle(r.type)}`}
-              </>
-            }
-            href={link.href}
-            onClick={link.onClick}
-          />
-        );
-      })}
-    </ArtRows>
-  );
-}
-
-export function ComingUp({ types, children }: { types: string[]; children?: ReactNode }) {
-  const client = useClient({ apiVersion: API_VERSION });
-  const typeTitle = useTypeTitle();
-  const linkTo = useStudioLink();
-  const [rows, setRows] = useState<ComingRow[] | null>(null);
-  const [failed, setFailed] = useState(false);
-
-  useEffect(() => {
-    let cancelled = false;
-    client
-      .fetch(
-        `*[_type in $types && _id in path("drafts.**") && defined(publishAt)] | order(publishAt asc)[0...20]{ _id, _type, publishAt, "name": coalesce(title, name, heading, question, label, internalTitle) }`,
-        { types },
-      )
-      .then((docs) => !cancelled && setRows(comingUp(docs ?? [], new Date()).slice(0, 6)))
-      .catch(() => !cancelled && setFailed(true));
-    return () => {
-      cancelled = true;
-    };
-  }, [client, types]);
-
-  return (
-    <Panel title="Coming up" meaning="event" tour="home-coming-up">
-      {failed ? (
-        <Quiet>The list could not load just now.</Quiet>
-      ) : rows === null ? (
-        <KitLoading />
-      ) : rows.length === 0 ? (
-        <Quiet>
-          Nothing is set to publish by itself. To schedule a page, open it, fill in "Publish
-          automatically at" under Publishing, and leave it as a draft.
-        </Quiet>
-      ) : (
-        <Stack gap={3}>
-          <Quiet>These publish by themselves, within a few hours after the time shown.</Quiet>
-          <ComingUpRows rows={rows} typeTitle={typeTitle} linkTo={linkTo} />
-        </Stack>
-      )}
-      {/* Extra rows a site's tools add, like RSVP headcounts (card 127). */}
-      {children}
-    </Panel>
   );
 }
 

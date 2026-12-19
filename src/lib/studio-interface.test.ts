@@ -116,7 +116,7 @@ describe('Home', () => {
       const { cards } = homeSettings({ home: { arrangement } });
       const flat = cards.flat();
       assert.equal(new Set(flat).size, flat.length, arrangement);
-      for (const must of ['website', 'needs', 'recent', 'coming', 'visitors', 'week']) {
+      for (const must of ['website', 'needs', 'recent', 'visitors', 'week']) {
         assert.ok((flat as string[]).includes(must), `${arrangement} has no ${must}`);
       }
       seen.add(JSON.stringify(cards));

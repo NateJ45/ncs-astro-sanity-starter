@@ -109,29 +109,9 @@ describe('mergeNeeds', () => {
     assert.equal(items[2].pill, 'draft');
   });
 
-  it('leaves out scheduled drafts, past events and events with nobody signed up', () => {
+  it('leaves out past events and events with nobody signed up', () => {
     const items = mergeNeeds(
       {
-        drafts: [
-          {
-            id: 's',
-            type: 'announcement',
-            typeTitle: 'Notice',
-            name: 'Later',
-            updatedAt: ago(1),
-            published: false,
-            publishAt: ahead(5),
-          },
-          {
-            id: 'due',
-            type: 'announcement',
-            typeTitle: 'Notice',
-            name: 'Overdue',
-            updatedAt: ago(1),
-            published: false,
-            publishAt: ago(5),
-          },
-        ],
         rsvps: [
           {
             key: 'past',
@@ -166,10 +146,10 @@ describe('mergeNeeds', () => {
     );
     assert.deepEqual(
       items.map((i) => i.key),
-      ['draft:due', 'rsvp:soon'],
+      ['rsvp:soon'],
     );
-    assert.deepEqual(items[1].target, { tool: 'rsvps' });
-    assert.equal(items[1].detail, '0 coming, 2 waiting');
+    assert.deepEqual(items[0].target, { tool: 'rsvps' });
+    assert.equal(items[0].detail, '0 coming, 2 waiting');
   });
 
   it('puts things due for a refresh after worth-a-look, oldest first, before sign-ups', () => {
@@ -259,10 +239,6 @@ describe('saved sections (E7)', () => {
     assert.equal(mergeNeeds({ drafts: [] }, NOW).length, 0);
     const one = mergeNeeds({ drafts: [draft('s', 'sectionPreset', 5)] }, NOW);
     assert.equal(one[0].title, '1 saved section is still a draft');
-  });
-  it('a scheduled saved section is left to Coming up like any draft', () => {
-    const d = { ...draft('s', 'sectionPreset', 5), publishAt: ahead(5) };
-    assert.equal(mergeNeeds({ drafts: [d] }, NOW).length, 0);
   });
 });
 

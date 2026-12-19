@@ -8,7 +8,7 @@
 // site's database through /api/studio/rsvps/ (names never touch Sanity). An
 // event whose block was since deleted still shows, from the database's copy
 // of its name, so its replies are never stranded.
-// Used by the RSVPs tool, Home's "Coming up" and the Messages inbox.
+// Used by the RSVPs tool, Home's RSVPs card and the Messages inbox.
 // =============================================================================
 import { useEffect, useState } from 'react';
 import { useClient } from 'sanity';

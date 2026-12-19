@@ -7,9 +7,9 @@
 //                    issue that went. "Not set up yet" until the Worker has
 //                    the database, a provider and MAIL_SECRET. Card 132: the
 //                    kit's card, a display-font figure, the last issue as a row.
-//   RsvpComingUp     Inside Home's "Coming up": upcoming events with an RSVP
-//                    section and their headcount, as rows with the date on a
-//                    stone (card 132).
+//   RsvpComingUp     Home's "RSVPs" card: upcoming events with an RSVP section and
+//                    their headcount, as rows with the date on a stone (card 132).
+//                    Nothing upcoming, no card.
 //   NewsletterBody, RsvpRows  the drawn parts, data by props, for the kit harness.
 //   RsvpInboxNote    One line at the top of Messages: "VBS: 34 coming".
 // Each fails soft: a quiet sentence, never a blank or a red box.
@@ -29,7 +29,6 @@ import {
   KitBox,
   KitLoading,
   KitScope,
-  SectionRule,
   StoneTag,
 } from '../kit/ui';
 
@@ -159,12 +158,12 @@ export function RsvpComingUp() {
   if (state.kind !== 'ok') return null;
   const upcoming = state.events.filter((e) => isUpcoming(e)).slice(0, 4);
   if (!upcoming.length) return null;
-  // Inside Home's Coming up card, so already in the kit's scope.
   return (
-    <div style={{ display: 'grid', gap: 8, marginTop: 18 }}>
-      <SectionRule label="RSVPs" />
-      <RsvpRows events={upcoming} link={link} />
-    </div>
+    <KitScope>
+      <KitBox title="RSVPs" meaning="event">
+        <RsvpRows events={upcoming} link={link} />
+      </KitBox>
+    </KitScope>
   );
 }
 
