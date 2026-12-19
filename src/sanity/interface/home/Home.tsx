@@ -374,7 +374,7 @@ function SiteCard({ config }: { config: KitConfig }) {
       <div className="ahm-site__row">
         <p className="ahm-site__when">
           {!live ? (
-            <span className="ahm-skel-inline" aria-label="Checking" />
+            <span className="ahm-skel-inline" role="img" aria-label="Checking" />
           ) : live.builtAt ? (
             <>Updated {timeAgo(live.builtAt, now)}</>
           ) : (

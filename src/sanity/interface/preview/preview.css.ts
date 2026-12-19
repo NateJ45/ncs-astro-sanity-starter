@@ -159,6 +159,9 @@ ${PREVIEW}[data-si-viewport=mobile] iframe{
 
 /* The outline needs room for a thumbnail and two lines of words; Sanity sizes the panel by share of the window. */
 @media (min-width:1200px){${NAVIGATOR}{min-width:320px}}
+/* Where three panels do not fit, Sanity takes the whole shortfall from the editor (235px at a 1084px window).
+   It keeps enough to work in, and the page and the outline share what is left. */
+@media (min-width:900px){${CONTENT}{min-width:320px}}
 
 /* ---------- 5. The section editor, wide, beside the preview ---------- */
 @media (min-width:900px){
