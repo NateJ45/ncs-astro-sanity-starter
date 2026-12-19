@@ -13,7 +13,7 @@
 // the rule). With no database bound the tool says "Forms are not set up yet".
 // =============================================================================
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useClient } from 'sanity';
+import { useClient, useWorkspace } from 'sanity';
 import { Box, Button, Card, Container, Flex, Heading, Stack, Text } from '@sanity/ui';
 import { ArrowLeftIcon } from '@sanity/icons/ArrowLeft';
 import { RefreshIcon } from '@sanity/icons/Refresh';
@@ -205,6 +205,8 @@ function Detail({
 }
 
 export function MessagesTool() {
+  // The name the menu uses: a site may call it "Requests" (kit.config.ts toolTitles).
+  const title = useWorkspace().tools.find((t) => t.name === 'messages')?.title ?? 'Messages';
   const client = useClient({ apiVersion: WORKFLOW_API_VERSION });
   const [answer, setAnswer] = useState<ListAnswer | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -242,7 +244,7 @@ export function MessagesTool() {
           <Flex align="center" gap={3}>
             <Box flex={1}>
               <Heading as="h1" size={4}>
-                Messages
+                {title}
               </Heading>
             </Box>
             <Button icon={RefreshIcon} mode="ghost" text="Refresh" onClick={() => void load()} />

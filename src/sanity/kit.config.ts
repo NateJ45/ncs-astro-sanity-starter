@@ -20,7 +20,13 @@ import { genericRules, unconfirmedRule } from '../lib/studio-checkup';
 import { qualityRules } from '../lib/studio-checkup-quality';
 import { exampleTextRule, llmsRules } from '../lib/studio-prepublish';
 import { TOURS, WELCOME, WHATS_NEW } from './studio-tours';
-import { guides, GUIDE_CATEGORIES, GUIDE_FOR_FIELD, GUIDES_FOR_TYPE } from './guides/content';
+import {
+  guides,
+  GUIDE_CATEGORIES,
+  GUIDE_FOR_FIELD,
+  GUIDES_FOR_TYPE,
+  GUIDES_TO_START,
+} from './guides/content';
 import { makeGuideView } from './components/GuideView';
 import { envVal } from './urls';
 import { boardConfig } from '../config/board';
@@ -151,6 +157,8 @@ export const kitConfig: KitConfig = {
     guides,
     categories: GUIDE_CATEGORIES,
     view: makeGuideView,
+    // "Start here" on the guides home (card 242): a few pages to read first, in order.
+    start: GUIDES_TO_START,
     // "Help for this page" (card 110): which guides each document type shows.
     forType: GUIDES_FOR_TYPE,
     // The quiet "How to" chip after a field's description (card 134): which
@@ -248,31 +256,31 @@ export const kitConfig: KitConfig = {
       title: 'This is Home',
       short: 'Home',
       meaning: 'home',
-      body: 'Home opens first every time. It shows what to do this week, whether your last change is on the website yet, and anything that needs fixing.',
+      body: 'Home opens first every time. It shows whether your last change is on the website yet, and anything that needs you.',
     },
     {
       title: 'Content is where you edit',
       short: 'Content',
       meaning: 'content',
-      body: 'Click Content in the top bar to change the words and pictures on any page or add something new.',
+      body: 'Content in the side menu holds every page and list. Open one to change its words or pictures.',
     },
     {
       title: 'Live preview shows the real page',
       short: 'Preview',
       meaning: 'preview',
-      body: 'Live preview shows the website as visitors will see it, with your unpublished changes in place. Click any words on it to edit them right there.',
+      body: 'Live preview shows the website as visitors will see it, with your unpublished changes in place. Turn on Edit mode and click any words to change them.',
     },
     {
       title: 'Nothing is public until you press Publish',
       short: 'Publish',
       meaning: 'publishing',
-      body: 'Your changes are private until you press the green Publish button. After that the website updates itself in a few minutes. Changed your mind? Use Undo, or move a thing to the Trash and bring it back later.',
+      body: 'Your changes are private until you press Publish, at the top right. After that the website updates itself in a few minutes.',
     },
     {
       title: 'Help is always one click away',
       short: 'Help',
       meaning: 'help',
-      body: 'Site Guide in the top bar has step-by-step help for every job, and you can print any of it. Stuck? Home has a card for asking for help.',
+      body: 'The Site Guide, at the foot of the side menu, has a short page for every job. Stuck? Home has a card for asking for help.',
     },
   ],
 

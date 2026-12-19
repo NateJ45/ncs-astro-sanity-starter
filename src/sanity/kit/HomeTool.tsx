@@ -35,10 +35,9 @@
 //      unpublished ones tagged (HomeCards.tsx RecentRows, card 132).
 //   6. Visitors (card 115): Cloudflare Web Analytics through the Worker route
 //      /api/studio/visitors/, or a calm "not set up yet".
-//   6b. Your pages (card 115, kitConfig.pages) and "Watch how it is done"
-//      (guide videos; hidden when no guide has one).
+//   6b. Your pages (card 115, kitConfig.pages).
 //   7. Ask for help, "Need help?" line, the tour again, the staff view switch.
-// Card 115's cards live in HomeCards.tsx and GuideVideos.tsx; the dated
+// Card 115's cards live in HomeCards.tsx; the dated
 // greeting line ("Sunday, October 18") is todayLine() in src/lib/studio-home.ts;
 // the banner is HomeBanner.tsx (card 118).
 //
@@ -53,6 +52,7 @@ import {
 } from 'sanity/_dangerously_use_private_internals_that_do_not_follow_semver/lazy';
 import { Box, Button, Dialog, Flex, Stack, Text } from '@sanity/ui';
 import { useToast } from '@sanity/ui/toast';
+import { publicLine } from '../../lib/studio-home';
 import {
   checklist,
   deployProblem,
@@ -91,7 +91,6 @@ import {
   type QuickTile,
   type RecentRow,
 } from './HomeCards';
-import { GuideVideos, hasVideo } from './GuideVideos';
 import { TourButton, WHATS_NEW_EVENT, startTour } from './StudioTour';
 import { ArtRows, CheckPath, KitAction, KitLoading, KitScope, LiveSteps } from './ui';
 import { LIVE_STEP_WORDS, liveSteps, pathProgress } from '../../lib/studio-look';
@@ -333,7 +332,7 @@ function Welcome({ config }: { config: KitConfig }) {
       hello={greeting(now)}
       firstName={firstName(user?.name)}
       title={title}
-      intro={`This is where you look after ${config.siteName}. Nothing you change here is public until you press Publish, so it is safe to look around.`}
+      intro={`This is where you look after ${config.siteName}. ${publicLine(config.quickUpdate)}`}
       banner={config.homeBanner}
     />
   );
@@ -654,25 +653,6 @@ export function makeHomeTool(config: KitConfig) {
               {pages.length > 0 && (
                 <div className="ui-dash__wide">
                   <PagesMap groups={pages} />
-                </div>
-              )}
-              {config.features.guide && config.guide.guides.some(hasVideo) && (
-                <div className="ui-dash__wide">
-                  <Panel title="Watch how it is done" meaning="preview" tour="home-videos">
-                    <GuideVideos
-                      guides={config.guide.guides}
-                      max={3}
-                      footer={(hidden) =>
-                        hidden > 0 ? (
-                          <Flex>
-                            <KitAction quiet href={guide.href} onClick={guide.onClick}>
-                              {`${hidden} more in the Site Guide`}
-                            </KitAction>
-                          </Flex>
-                        ) : null
-                      }
-                    />
-                  </Panel>
                 </div>
               )}
             </div>

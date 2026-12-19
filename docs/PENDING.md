@@ -130,13 +130,20 @@ domain and their mail.
 
 (PENDING 33, the E-Design switch, closed 2026-10-30 by card 208. PENDING 34, parity failing on the Event details calendar stamp, closed 2026-10-30 by card 211.)
 
+### 36. Card 242: left over from the site audits (opened 2026-12-19)
+
+- **Signed-in check:** "Add to menu" and "Remove from menu" in the Live preview's page list. The test bench draws both and the writing is unit tested (`src/lib/preview-menu.test.ts`), but the bench's stand-in for Sanity does not complete writes from that list (Archive behaves the same there), so press each once in a real Studio.
+- **A hand-ordered list** whose item has no place yet says "Select Reset Order from the menu above". The words are `@sanity/orderable-document-list`'s own, and the new tables have no such menu. Fix: say it in the interface, or give a new item its place when it is made.
+- **"Post a photo"** shows on a site where no page has a photo section yet. It says so and offers nothing to choose. A site that does not use it drops `postPhoto` from `kit.config.ts` and its guide with `phoneGuides(name, ['post-a-photo'])`.
+- **mas-monograms' page type** has a "Show in the top menu" switch that nothing on its website reads. Wire it (card 187) or remove the field from the form.
+
 ### 35. From the nixoncreativestudio overhaul: a Pause motion switch and no-PII GA4 events (opened 2026-10-31)
 
 Cards 212 and 213 took that overhaul's two generic specs. Two more pieces generalise but need foundation edits, so they wait for a planned session rather than going in as unwired files. (a) The site-wide Pause motion switch (WCAG 2.2.2): a persisted `html[data-motion-paused]` state set before first paint by the head bootstrap, `[data-motion-toggle]` buttons with `aria-pressed`, one CSS rule that stops every `[data-motion="loop"]` while paused, off screen or in a hidden tab, and `tests/motion-pause.spec.ts`. The starter has looping motion (the hero slideshow and video, the flow layer) but no switch; the work is a `BaseLayout.astro` bootstrap line, a `globals.css` rule and a footer button. Origin: nixoncreativestudio `src/scripts/motion.ts`, `src/components/MotionToggle.astro`. (b) `track.ts`: a `track()` that is a no-op without `window.gtag`, drops any param that is not a short label, and a click layer driven by `data-cta` attributes (plus `mailto:` links), with `tests/track.spec.ts` stubbing gtag. It needs a privacy-page line per event and wiring into the contact routes, which are PORTABLE. Origin: nixoncreativestudio `src/lib/track.ts`.
 
-### 32. Card 137: tours, clips and jobs per site, and the signed-in checks (opened 2026-10-19)
+### 32. Card 137: tours and jobs per site, and the signed-in checks (opened 2026-10-19)
 
-The engine, the recorder and the capture script are in; each site writes its own `studio-tours.ts`, Quick update jobs, `shots.json` and video scripts, records its clips and fills `videos.ts`. Still to check signed in on a live Studio: a tour stop on a document (`publish`, `document-actions`; the harness opens documents read-only), the staff-view first-run tour, an `upload` and a `schedule` job saving for real. Sanity's own anchor selectors (`SANITY_ANCHORS` in `src/lib/studio-tour.ts`) are pinned to Sanity 6: re-check them on each Sanity upgrade (a stale one centres the popover, nothing breaks). Detail: `docs/agent/studio-kit.md` "Spotlight tours".
+The engine and the capture script are in; each site writes its own `studio-tours.ts`, Quick update jobs and `shots.json`. The clips and their recorder were retired by card 242. Still to check signed in on a live Studio: a tour stop on a document (`publish`, `document-actions`; the harness opens documents read-only), the staff-view first-run tour, an `upload` and a `schedule` job saving for real. Sanity's own anchor selectors (`SANITY_ANCHORS` in `src/lib/studio-tour.ts`) are pinned to Sanity 6: re-check them on each Sanity upgrade (a stale one centres the popover, nothing breaks). Detail: `docs/agent/studio-kit.md` "Spotlight tours".
 
 Asked by the site audits and not built yet: a "This week" job that ticks itself from Messages activity (Messages live in the Worker's D1, so a GROQ `query` cannot see them; it needs a `check: 'messages'` that asks `/api/studio/messages/` for unanswered ones). Also reported by Stone Steps: the card 134 "How to" chip not drawing on its `raceDate` (datetime) field. Not reproduced: Sanity 6's PrimitiveField passes the description the same way for date and datetime, and the lookup is by field name; check the race document signed in.
 
@@ -398,8 +405,7 @@ yet seen, signed in, in light and dark at 375 and 1280: the dated greeting and t
 real scheduled draft (and its empty sentence); the Fix-it list's rows and that each Edit opens the right field; Your
 pages (every link opens, a new custom page appears); the Visitors card with real numbers once a site has the three
 Worker settings (OPERATIONS.md, "Visitor numbers"; compare the week's total with the Cloudflare dashboard, since the
-GraphQL field names were taken from the dashboard's own query and have not been run against a real token yet); and a
-guide with a `video` playing from Home and the Site Guide. first-baptist-auburn is that site; Nathan creates the
+GraphQL field names were taken from the dashboard's own query and have not been run against a real token yet). first-baptist-auburn is that site; Nathan creates the
 token there (Account Analytics: Read).
 
 ### 19. Card 116 (the Studio look): the signed-in checks (opened 2026-10-18)

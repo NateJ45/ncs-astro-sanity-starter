@@ -8,7 +8,7 @@
 // itself), a Fix-it list with names and Edit buttons, a "Your pages" map, and
 // a "Watch how it is done" row. The React cards live in
 // src/sanity/kit/HomeCards.tsx; everything they decide (ordering, plain words,
-// which pages go in which group, which videos can play inline) is here, free
+// which pages go in which group) is here, free
 // of React and Sanity imports, so src/lib/studio-home.test.ts checks it in
 // bare Node.
 // =============================================================================
@@ -238,54 +238,15 @@ export function resolvePageMap<L extends PageMapLinkLike>(
   return out;
 }
 
-// -----------------------------------------------------------------------------
-// "Watch how it is done": guide videos
-// -----------------------------------------------------------------------------
-
-export type VideoSource =
-  { kind: 'file'; src: string } | { kind: 'embed'; src: string } | { kind: 'link'; src: string };
-
-const FILE_RE = /\.(mp4|webm|mov|m4v|ogv)(\?.*)?$/i;
-
 /**
- * How a guide's `video` plays. A path on this site ("/guides/notice.mp4", a
- * file in public/) or a direct video file plays in a <video> player. YouTube
- * and Vimeo links play in their own player (YouTube's no-cookie host). Any
- * other web address opens in a new tab. Anything else (empty, a bad address,
- * javascript:) is null, and the guide simply has no video.
+ * Home's promise about what is public. Quick update puts most of its jobs on the website at
+ * once, so a site that has one says so instead of "nothing is public until you press Publish".
  */
-export function videoSource(video: string | null | undefined): VideoSource | null {
-  const v = (video ?? '').trim();
-  if (!v) return null;
-  if (v.startsWith('/') && !v.startsWith('//')) return { kind: 'file', src: v };
-  let url: URL;
-  try {
-    url = new URL(v);
-  } catch {
-    return null;
-  }
-  if (url.protocol !== 'https:' && url.protocol !== 'http:') return null;
-  const host = url.hostname.replace(/^www\./, '');
-  let yt: string | null = null;
-  if (host === 'youtu.be') yt = url.pathname.slice(1);
-  else if (host === 'youtube.com' || host === 'm.youtube.com' || host === 'youtube-nocookie.com') {
-    yt =
-      url.searchParams.get('v') ??
-      /^\/(?:embed|shorts|live)\/([^/?#]+)/.exec(url.pathname)?.[1] ??
-      null;
-  }
-  if (yt && /^[\w-]{6,20}$/.test(yt)) {
-    return { kind: 'embed', src: `https://www.youtube-nocookie.com/embed/${yt}` };
-  }
-  if (host === 'vimeo.com' || host === 'player.vimeo.com') {
-    const id = /(\d{6,})/.exec(url.pathname)?.[1];
-    if (id) return { kind: 'embed', src: `https://player.vimeo.com/video/${id}` };
-  }
-  if (FILE_RE.test(url.pathname)) return { kind: 'file', src: url.toString() };
-  return { kind: 'link', src: url.toString() };
-}
-
-/** The guides that have a playable video, in their own order. */
-export function guidesWithVideo<G extends { video?: string | null }>(guides: G[]): G[] {
-  return guides.filter((g) => videoSource(g.video) !== null);
+export function publicLine(quick: { job?: { kind: string; draft?: boolean } }[] = []): string {
+  const atOnce = quick.some(
+    ({ job }) => !job || !(job.draft || job.kind === 'link' || job.kind === 'schedule'),
+  );
+  return atOnce
+    ? 'What you edit is private until you press Publish. A quick update goes live straight away.'
+    : 'Nothing is public until you press Publish.';
 }

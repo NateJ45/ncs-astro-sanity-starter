@@ -27,7 +27,7 @@ import config from '../../../../sanity.config';
 import brand from '../../../../brand/brand.config.json';
 import { buildStudioTheme } from '../../studioTheme';
 import { kitConfig } from '../../kit.config';
-import { GuideIndex } from '../guide/GuideIndex';
+import { GuideWiki } from '../guide/GuideWiki';
 import { GuidePage } from '../guide/GuidePage';
 import {
   GuideShot,
@@ -41,7 +41,7 @@ import {
   StepPath,
   UiChip,
 } from '../ui';
-import { PLACEHOLDER_SHOT, type GuideShotData } from '../../../lib/studio-look';
+import { findGuide, PLACEHOLDER_SHOT, type GuideShotData } from '../../../lib/studio-look';
 import { SurfacesBench } from './Surfaces';
 import { HomeBanner } from '../HomeBanner';
 import { BANNER_LOOKS } from './bannerLooks';
@@ -119,19 +119,49 @@ function GuideBench() {
   const view = q.get('view') ?? 'page';
   const theme = useMemo(() => buildStudioTheme(fonts), []);
   const { guides, categories } = kitConfig.guide;
-  const [query, setQuery] = useState(q.get('q') ?? '');
-  const [slug, setSlug] = useState(q.get('g') ?? guides[0]?.slug);
-  const guide = guides.find((g) => g.slug === slug) ?? guides[0];
+  // view=wiki is the whole Site Guide: no &g= is its first page.
+  const [at, setAt] = useState<{ slug?: string; section?: string }>({
+    slug: q.get('g') ?? undefined,
+    section: q.get('s') ?? undefined,
+  });
+  const open = (slug: string, section?: string) => setAt({ slug, section });
+  const guide = findGuide(guides, at.slug ?? '') ?? guides[0];
+  if (view === 'wiki' || view === 'index') {
+    return (
+      <ThemeProvider theme={theme} scheme={scheme}>
+        <Card style={{ height: '100vh' }}>
+          <GuideWiki
+            guides={guides}
+            categories={categories}
+            start={kitConfig.guide.start}
+            helper={kitConfig.helper.name}
+            siteName={kitConfig.siteName}
+            slug={view === 'index' ? undefined : at.slug}
+            section={at.section}
+            onOpen={open}
+            linkTo={() => ({ href: '#', onClick: (e) => e.preventDefault() })}
+            home={{
+              href: '#',
+              onClick: (e) => {
+                e.preventDefault();
+                setAt({});
+              },
+            }}
+          />
+        </Card>
+      </ThemeProvider>
+    );
+  }
   const page = (
     <GuidePage
       guide={guide}
       guides={guides}
       helper={kitConfig.helper.name}
       siteName={kitConfig.siteName}
-      onOpen={setSlug}
+      onOpen={open}
       variant={view === 'panel' ? 'panel' : 'page'}
       // Card 134: &s=<heading> opens at that section, as a field's "How to" does.
-      section={q.get('s') ?? undefined}
+      section={at.section}
       linkTo={() => ({ href: '#', onClick: (e) => e.preventDefault() })}
     />
   );
@@ -145,16 +175,6 @@ function GuideBench() {
             margin: '0 auto',
           }}
         >
-          {view === 'index' && (
-            <GuideIndex
-              guides={guides}
-              categories={categories}
-              helper={kitConfig.helper.name}
-              query={query}
-              onQuery={setQuery}
-              onOpen={setSlug}
-            />
-          )}
           {(view === 'page' || view === 'panel') && page}
           {view === 'surfaces' && <SurfacesBench part={q.get('part') ?? 'all'} />}
           {view === 'banner' && <BannerBench look={q.get('look') ?? 'none'} />}

@@ -197,6 +197,24 @@ export async function setPageArchived(
 }
 
 /**
+ * The id of a document's draft, made from the published copy when there is none yet.
+ * Writing there keeps a change private until somebody presses Publish.
+ */
+export async function ensureDraft(client: PageOpsClient, id: string): Promise<string> {
+  const draftId = `drafts.${id}`;
+  const draft = await client.fetch<string[]>('*[_id == $id]._id', { id: draftId });
+  if (draft?.length) return draftId;
+  const published = await client.fetch<Record<string, unknown> | null>('*[_id == $id][0]', { id });
+  if (!published) throw new Error(`No document to edit at ${id}`);
+  const copy: Record<string, unknown> = { ...published, _id: draftId };
+  delete copy._rev;
+  delete copy._createdAt;
+  delete copy._updatedAt;
+  await client.createIfNotExists(copy);
+  return draftId;
+}
+
+/**
  * Append one saved section to a page's DRAFT and leave it there for the editor
  * to place and publish.
  *
@@ -215,24 +233,57 @@ export async function addSectionToPage(
   field: string,
   section: Record<string, unknown>,
 ): Promise<void> {
-  const draftId = `drafts.${id}`;
-  const draft = await client.fetch<string[]>('*[_id == $id]._id', { id: draftId });
-  if (!draft?.length) {
-    const published = await client.fetch<Record<string, unknown> | null>('*[_id == $id][0]', {
-      id,
-    });
-    if (!published) throw new Error(`No page to add to at ${id}`);
-    const copy: Record<string, unknown> = { ...published, _id: draftId };
-    delete copy._rev;
-    delete copy._createdAt;
-    delete copy._updatedAt;
-    await client.createIfNotExists(copy);
-  }
-
+  const draftId = await ensureDraft(client, id);
   const fresh = regenerateKeys({ ...section, _key: newKey() }) as Record<string, unknown>;
   await client
     .patch(draftId)
     .setIfMissing({ [field]: [] })
     .append(field, [fresh])
     .commit();
+}
+
+/**
+ * Put a page in the top menu or take it out, as drafts (src/lib/preview-menu.ts has the two
+ * modes). Returns which documents now wait to be published: the page, Site settings, or both.
+ */
+export async function setPageInMenu(
+  client: PageOpsClient,
+  page: { id: string; label: string; switchedOn: boolean },
+  add: boolean,
+  mode: 'list' | 'switch',
+  /** Where Site settings' menu points at this page (TopMenu.paths). */
+  paths: string[] = [],
+): Promise<('page' | 'settings')[]> {
+  const changed: ('page' | 'settings')[] = [];
+  if (add && mode === 'list') {
+    const link = {
+      _key: newKey(),
+      _type: 'navLink',
+      label: page.label,
+      linkType: 'internal',
+      // The page itself, not a typed address, so the link follows a change of address.
+      internalPage: { _type: 'reference', _ref: page.id },
+    };
+    await client
+      .patch(await ensureDraft(client, 'siteSettings'))
+      .setIfMissing({ navItems: [] })
+      .append('navItems', [link])
+      .commit();
+    return ['settings'];
+  }
+  if (mode === 'switch' && page.switchedOn !== add) {
+    await client
+      .patch(await ensureDraft(client, page.id))
+      .set({ addToMainNav: add })
+      .commit();
+    changed.push('page');
+  }
+  if (!add && paths.length) {
+    await client
+      .patch(await ensureDraft(client, 'siteSettings'))
+      .unset(paths)
+      .commit();
+    changed.push('settings');
+  }
+  return changed;
 }

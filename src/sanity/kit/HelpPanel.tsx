@@ -24,6 +24,7 @@ import { HelpCircleIcon } from '@sanity/icons/HelpCircle';
 import { Box, Button, Card, Flex, Stack, Text } from '@sanity/ui';
 import type { CheckGroup } from '../../lib/page-checks';
 import { publishedIdOf } from '../../lib/studio-checkup';
+import { findGuide } from '../../lib/studio-look';
 import { KitLoading, KitScope, levelOf, ResultCard, SectionRule } from './ui';
 import { API_VERSION, useCheckup, useStudioLink } from './shared';
 import type { KitConfig } from './types';
@@ -168,12 +169,16 @@ function CheckupFindings({ config, documentId }: { config: KitConfig; documentId
 function Guides({ config, documentType }: { config: KitConfig; documentType: string }) {
   const map = config.guide.forType ?? {};
   const slugs = (map[documentType] ?? map['*'] ?? []).filter((s) =>
-    config.guide.guides.some((g) => g.slug === s),
+    Boolean(findGuide(config.guide.guides, s)),
   );
-  const [open, setOpen] = useState(slugs[0] ?? null);
+  const [at, setAt] = useState<{ slug: string; section?: string } | null>(
+    slugs[0] ? { slug: slugs[0] } : null,
+  );
+  const open = at?.slug;
   const View = useMemo(() => (open ? config.guide.view(open) : null), [open]);
   const linkTo = useStudioLink();
-  const guide = linkTo({ tool: 'site-guide' });
+  // The whole Site Guide, at the guide being read here.
+  const guide = linkTo({ tool: 'site-guide', guide: open });
 
   if (slugs.length === 0) {
     return (
@@ -189,19 +194,23 @@ function Guides({ config, documentType }: { config: KitConfig; documentType: str
           {slugs.map((s) => (
             <Button
               key={s}
-              text={config.guide.guides.find((g) => g.slug === s)?.title ?? s}
+              text={findGuide(config.guide.guides, s)?.title ?? s}
               mode={s === open ? 'default' : 'ghost'}
               tone={s === open ? 'primary' : 'default'}
               fontSize={1}
               padding={2}
-              onClick={() => setOpen(s)}
+              onClick={() => setAt({ slug: s })}
             />
           ))}
         </Flex>
       )}
       {View && (
         <Card radius={2} border>
-          <View variant="panel" onOpen={setOpen} />
+          <View
+            variant="panel"
+            section={at?.section}
+            onOpen={(slug, section) => setAt({ slug, section })}
+          />
         </Card>
       )}
       {config.features.guide && (
@@ -210,7 +219,7 @@ function Guides({ config, documentType }: { config: KitConfig; documentType: str
             as="a"
             href={guide.href}
             onClick={guide.onClick}
-            text="Open the Site Guide"
+            text={open ? 'Open in the Site Guide' : 'Open the Site Guide'}
             mode="ghost"
             fontSize={1}
             padding={2}

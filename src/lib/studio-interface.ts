@@ -37,9 +37,10 @@ export interface HomeAction {
 }
 
 /**
- * The cards Home can show. The last five are the kit's own cards, drawn as they are:
+ * The cards Home can show. The last ones are the kit's own cards, drawn as they are:
  * `week` this week's jobs, `newsletter`, `pages` the map of
- * every page, `videos` short how-to films, `rail` the site's own kit homeRail cards.
+ * every page, `rail` the site's own kit homeRail cards. `videos` is retired (card 242): a config may
+ * still name it, and nothing is drawn.
  */
 export type HomeCardId =
   | 'website'
@@ -267,7 +268,17 @@ export interface StudioInterfaceConfig {
   pageTypes?: string[];
 
   /** The Live preview's page list: which fixed pages, in what order, under what names. */
-  preview?: { pages?: { type: string; label: string }[] };
+  preview?: {
+    pages?: { type: string; label: string }[];
+    /**
+     * "Add to menu" in that list: 'list' writes Site settings' menu (the default), 'switch'
+     * turns on the page's own "Show in the top menu" (only if the Header reads it), false hides
+     * it. src/lib/preview-menu.ts.
+     */
+    menu?: 'list' | 'switch' | false;
+    /** How many items the menu holds. Default 6. */
+    menuMax?: number;
+  };
 
   bell?: { sources?: BellSource[]; hide?: boolean };
 
@@ -424,7 +435,7 @@ const HOME_COLUMNS: Record<Exclude<HomeArrangement, 'kit'>, HomeCardId[][]> = {
   columns: [
     ['website', 'checklist', 'visitors', 'rail'],
     ['needs', 'week', 'newsletter'],
-    ['coming', 'recent', 'videos', 'pages'],
+    ['coming', 'recent', 'pages'],
   ],
   focus: [
     [
@@ -438,7 +449,6 @@ const HOME_COLUMNS: Record<Exclude<HomeArrangement, 'kit'>, HomeCardId[][]> = {
       'visitors',
       'rail',
       'pages',
-      'videos',
     ],
   ],
   board: [
@@ -452,13 +462,12 @@ const HOME_COLUMNS: Record<Exclude<HomeArrangement, 'kit'>, HomeCardId[][]> = {
       'week',
       'newsletter',
       'rail',
-      'videos',
       'pages',
     ],
   ],
   split: [
     ['needs', 'recent', 'week', 'newsletter', 'pages'],
-    ['website', 'checklist', 'coming', 'visitors', 'rail', 'videos'],
+    ['website', 'checklist', 'coming', 'visitors', 'rail'],
   ],
 };
 

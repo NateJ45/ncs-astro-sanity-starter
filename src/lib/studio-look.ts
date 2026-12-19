@@ -599,14 +599,20 @@ export type InlinePart =
   | { kind: 'text'; text: string }
   | { kind: 'bold'; text: string }
   | { kind: 'aside'; text: string }
-  | { kind: 'button'; text: string };
+  | { kind: 'button'; text: string }
+  /** Card 242: [the words](guide:slug#Heading), or an https address. */
+  | { kind: 'link'; text: string; href: string };
 
-/** The guide marks: **bold**, `a thing you click`, _a light aside_ (not inside words). */
+/** The guide marks: **bold**, `a thing you click`, _a light aside_ (not inside words), [a link](guide:slug). */
 export function inlineParts(text: string): InlinePart[] {
   return text
-    .split(/(\*\*[^*]+\*\*|`[^`]+`|(?<![\w])_[^_]+_(?![\w]))/g)
+    .split(
+      /(\[[^\]]+\]\((?:guide:|https:\/\/)[^)]+\)|\*\*[^*]+\*\*|`[^`]+`|(?<![\w])_[^_]+_(?![\w]))/g,
+    )
     .filter((p) => p !== '')
     .map((part): InlinePart => {
+      const link = /^\[([^\]]+)\]\(((?:guide:|https:\/\/)[^)]+)\)$/.exec(part);
+      if (link) return { kind: 'link', text: link[1], href: link[2] };
       if (part.startsWith('**') && part.endsWith('**') && part.length > 4)
         return { kind: 'bold', text: part.slice(2, -2) };
       if (part.startsWith('`') && part.endsWith('`') && part.length > 2)
@@ -643,13 +649,19 @@ export function chipKind(name: string, tools: string[] = TOOL_NAMES): ChipKind {
   return 'button';
 }
 
-/** Which guide is meant by a "See also" line: a title (as the guides write them) or a slug. */
-export function findGuide<T extends { slug: string; title: string }>(
+/**
+ * Which guide is meant by an address or a "See also" line: a slug, a title, or a slug the guide
+ * used to have (`was`, card 242), so an old link still opens the page that took its place.
+ */
+export function findGuide<T extends { slug: string; title: string; was?: string[] }>(
   guides: T[],
   ref: string,
 ): T | undefined {
   const r = ref.trim().toLowerCase();
-  return guides.find((g) => g.slug === ref || g.title.trim().toLowerCase() === r);
+  return (
+    guides.find((g) => g.slug === ref || g.title.trim().toLowerCase() === r) ??
+    guides.find((g) => g.was?.includes(ref.trim()))
+  );
 }
 
 // -----------------------------------------------------------------------------

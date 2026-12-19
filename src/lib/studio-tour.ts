@@ -143,7 +143,10 @@ export function anchorSelectors(anchor: string | undefined): string[] {
   }
   if (a.startsWith('quick:')) return [`[data-quick="${a.slice(6).replace(/"/g, '')}"]`];
   if (SANITY_ANCHORS[a]) return SANITY_ANCHORS[a];
-  return [`[data-tour="${a.replace(/"/g, '')}"]`];
+  const own = `[data-tour="${a.replace(/"/g, '')}"]`;
+  // A row of the side menu. On a phone the menu is shut, so light the button that opens it.
+  if (a.startsWith('tool-')) return [own, '[data-tour="shell-rail"]'];
+  return [own];
 }
 
 // -----------------------------------------------------------------------------

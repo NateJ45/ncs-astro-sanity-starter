@@ -24,7 +24,7 @@
 //                  "clip"?: "css selector" | { "x", "y", "width", "height" },
 //                  "pad"?: 16, "quality"?: 80,
 //                  "measure"?: { "Publish puts it on the website.": "[data-testid=\"action-publish\"]" } } ] }
-// Steps are the video scripts' steps (scripts/lib/studio-media.mjs STEP_KINDS).
+// The steps: STEP_KINDS in scripts/lib/studio-media.mjs.
 // =============================================================================
 
 import { mkdirSync, readFileSync, statSync } from 'node:fs';

@@ -371,6 +371,7 @@ has no column" or "fbcm is not a column" describe the matrix as it was when they
 | 239  | Cloudflare beacon skips test browsers and local builds (CSP lists its origin)             | staged      | yes      | staged           | staged        | n/a                 | staged         | staged     | staged  |
 | 240  | Sanity 7.1, astro 7.5.2, adapter 14.4.11, wrangler 4.176                                  | yes         | yes      | yes              | yes           | n/a                 | yes            | yes        | yes     |
 | 241  | The Studio interface: side menu, Home, tables, editor, one config per site                | no          | yes      | no               | no            | n/a                 | no             | no         | origin  |
+| 242  | The Site Guide as a wiki; guide videos removed; a test on button names in guides          | no          | yes      | no               | no            | n/a                 | no             | no         | no      |
 
 Rows 106 to 135 (2026-10-19) are recorded from the five-site rollout report. fbcm is not a column, so its rollout is on the card status lines only. A cell becomes `yes` only where the report names that card for that site. A broad round or a sync alone leaves the cell as it was, and the card says "synced, not individually verified". Rows 132 and 133 were missing from the matrix and are added here. PRs: fbcm #74 to #81, presacademy #107 to #116, reid-design-site #157 to #165, mas-monograms #117 to #126, stonesteps-50k #131 to #140 (#136 is its design-language PR).
 
@@ -9034,6 +9035,8 @@ presacademy (presacademy#106) and first-baptist-auburn (fbc-auburn#58) took it t
 
 ## Card 115: the Studio Home dashboard: Coming up, Fix-it list, visitors, pages map, guide videos (2026-10-18)
 
+> The guide videos in this card were retired by card 242 (2026-12-19).
+
 **Origin:** first-baptist-auburn, measured against the Theology Matters WordPress admin dashboard, which the same studio
 built: a dated greeting, "Coming up", a Fix-it list with names and Edit buttons, "What readers do" (visitors chart,
 most read, how people found the site), a "Your pages" map and "Watch how it is done" videos. The kit's Home had a
@@ -10266,6 +10269,9 @@ property has been read. docs/PENDING.md item 32.
 studio-status (NateJ45/studio-status#18, the `SiteData` side).
 
 ## Card 137: the Studio teaches itself: spotlight tours, welcome and What's new, the site's own clips, Quick update jobs as data, and capture scripts (2026-10-19)
+
+> The clips, `guide-videos.ts`, `GuideVideos.tsx` and the recorder were retired by card 242 (2026-12-19). Tours, jobs and
+> the capture script stay.
 
 **Origin:** "make each Studio complete for its owner": full tours with pop-ups and modals, Site Guides full of
 screenshots and videos like Theology Matters' and FRT's, and a Quick update that covers the owner's weekly jobs. Six
@@ -13864,3 +13870,78 @@ outline beside the live preview. Sanity writes the place of an added item as one
 parts, so a check that reads `path[0]` misses it.
 
 **Applied (card 241):** starter. fbc-auburn is the origin and keeps its own copy for now.
+
+## Card 242: The Site Guide is a wiki, and the guide videos are gone (2026-12-19)
+
+**Status:** starter, 2026-12-19. Builds on card 241. **How to write a guide, and how to move a site:**
+`docs/agent/studio-guides.md`.
+
+**Why:** the clips showed the Studio before card 241, and the written guides named buttons that had moved. A clip cannot be
+corrected, so there are none now. A written name can be checked, so a test does.
+
+**What it is:** a contents list at the left, one reading column, "On this page" at the right, and on a phone one column
+with Contents and Search. Search reads every word and shows the line that matched. Guides link to each other inside
+sentences, have fold-outs for "if this happens", tick lists, small tables, related pages, previous and next, the reading
+time and the day each was last checked. The first page has search, "Start here", every section and "Something's wrong?".
+The Studio's search box (Ctrl K) finds guides too. Addresses, "Help for this page", a field's "How to", printing one guide
+and guides kept as Sanity documents work as before. Old blocks still draw.
+
+**Optional parts of a guide:** "You will see" under a step, time and cost, a "Have ready" list, a second level of sections
+(`group`), old addresses (`was`), words with a Copy button, and "Take me there" to a website. A guide without them looks
+the same.
+
+**Put right in the same card:** the tabs a site adds to its documents ("Google preview", "Used on") are back when a
+document opens from one of the new tables; the Live preview's page list says `In menu` and has `Add to menu` and
+`Remove from menu` again, written as drafts; Home says when a quick update goes live at once; a tour stop on a side-menu row
+lights the menu button on a phone; the inbox is headed with the name in `toolTitles`; the empty Trash names no types.
+
+**The wording test:** `guide-wording.test.ts` looks up every name in backticks in the Studio's own code, schema and config
+and in Sanity's English. It fails with the guide and the name when a label changes.
+
+**Copy (one command):** `node tools/studio-interface/copy.mjs <site folder> --apply`. New shared files:
+`src/lib/{guide-wiki,studio-words,preview-menu}.ts`, `src/lib/{guide-wiki,guide-wording,preview-menu}.test.ts`,
+`src/sanity/kit/guide/{GuideWiki,GuideHome,GuideTree,GuideSearch,GuideBlocks,links}.tsx`,
+`src/sanity/kit/guide/wikiCss.ts`, `docs/agent/studio-guides.md`. Changed shared files:
+`src/sanity/kit/{FieldGuide,GuideTool,HelpPanel,HomeTool,index,shared,trash}.tsx`, `src/sanity/pageOps.ts`,
+`src/sanity/workflow/MessagesTool.tsx`, `src/sanity/interface/collections/CollectionPane.tsx`,
+`src/sanity/interface/preview/PreviewNavigator.tsx`, `src/sanity/kit/types.ts`,
+`src/sanity/kit/guide/GuidePage.tsx`, `src/sanity/kit/harness/Harness.tsx`,
+`src/sanity/interface/home/{Home,KitCards}.tsx`, `src/sanity/interface/shell/{CommandPalette,Shell}.tsx`,
+`src/lib/{studio-home,studio-interface,studio-kit,studio-look,studio-palette,studio-tour}.ts`, the tests of `studio-home`,
+`studio-palette` and `studio-tour`, `src/lib/studio-guides.test.ts` and `src/sanity/guides/phoneGuides.ts` (these two only over a shared
+copy), `scripts/lib/studio-media.mjs` and its test, `tools/studio-media/session.mjs`, `tools/guide-shots/capture.mjs`.
+
+**Delete.** The command removes: `src/lib/guide-videos.ts` and its test, `src/sanity/kit/GuideVideos.tsx`,
+`src/sanity/kit/guide/GuideIndex.tsx`, `tools/tutorial-videos/{record,checkframes}.mjs`. By hand, because the site owns
+them: `src/sanity/guides/videos.ts`, `public/guide-videos/`, the rest of `tools/tutorial-videos/`, its two `.gitignore`
+lines.
+
+**The site writes:** its guides (`src/sanity/guides/content.ts` and what it adds), `outside.ts`, `shots.ts`,
+`studio-tours.ts`, `kit.config.ts` (`guide.start`, `tourSteps`), `studioInterface.config.ts` (no `'videos'` card;
+`preview: { menu: 'switch' }` only where the Header reads `addToMainNav`), its `GuideView.tsx` (look guides up with
+`findGuide`).
+
+**Order:** a site that has not copied this still builds with its old files, with entries in `videos.ts` or none. Its
+sync check is red until it copies, as after any change to shared files: merge the starter, then open the site's PR.
+
+**Traps:**
+
+- `phoneGuides.ts` uses fold-outs and `checked`, so the site's `Guide` type needs `checked?: string` and its block type
+  has to be `KitGuideBlock`.
+- A page can have an "on/off" for the menu that nothing on the website reads. Check the Header before choosing `'switch'`.
+- With `preview.menu` at `'list'`, "Add to menu" is grayed out while the menu in Site settings is empty: one entry would
+  replace the whole built-in menu.
+- The wording test reads the Studio's code, not its screen. It cannot tell that a button is on the screen the guide says.
+- A symbol in backticks (a plus, three dots) is not a name. Write "the three dots".
+- mas-monograms keeps its own `GuideView.tsx`, block types and `studio-guides.test.ts`. They still fit.
+
+**Verified:** the copy run over a fresh export of each of the six sites: types clean apart from the edits listed above, and
+the only unit tests that fail are the ones that name each guide still to rewrite. On the
+test bench, in the whole Studio: the guides home and a guide at 320, 375, 768, 1280 and 1440, light and dark, with no
+sideways scroll and no page errors; search, Contents, Back, a link to a heading and the checklist ticks from the
+keyboard; guides found from the command palette; all six stops of the welcome tour; the menus and tabs the guides name,
+read off a page and a post; and a guide printed from a light desktop and a dark phone, with every fold-out open. Also there: a site's own document tab
+shows on a page opened from its table; a phone tour lights the menu button; `In menu` and `Remove from menu` draw. Not
+proved on the bench: the menu change saving (PENDING 36; its writing is unit tested).
+
+**Applied (card 242):** starter.

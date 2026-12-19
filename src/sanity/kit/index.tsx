@@ -40,7 +40,7 @@ import { makeBoardTool } from './board/BoardTool';
 import { makeCheckupTool } from './CheckupTool';
 import { EMPTY_LIST_BUNDLE } from './emptyList';
 import { makeFieldGuide } from './FieldGuide';
-import { makeGuideTool } from './GuideTool';
+import { GUIDE_ROUTE, makeGuideTool } from './GuideTool';
 import { makeHelpPanel } from './HelpPanel';
 import { makeHomeTool } from './HomeTool';
 import { makeNavbarStatus } from './NavbarStatus';
@@ -165,6 +165,7 @@ export function ncsStudioKit(config: KitConfig) {
           title: 'Site Guide',
           icon: BookIcon,
           component: GuideTool,
+          router: GUIDE_ROUTE,
         },
         config.features.checkup && {
           name: 'checkup',

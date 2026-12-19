@@ -51,6 +51,11 @@ describe('anchors', () => {
     assert.deepEqual(anchorSelectors('home-this-week'), ['[data-tour="home-this-week"]']);
     assert.ok(anchorSelectors('publish').some((s) => s.includes('action-publish')));
     assert.deepEqual(anchorSelectors('quick:post-notice'), ['[data-quick="post-notice"]']);
+    // A shut phone menu: the row first, then the button that opens it.
+    assert.deepEqual(anchorSelectors('tool-structure'), [
+      '[data-tour="tool-structure"]',
+      '[data-tour="shell-rail"]',
+    ]);
     assert.ok(anchorSelectors('tool:structure')[0].includes('tool-structure'));
     assert.deepEqual(anchorSelectors('css:.x > a'), ['.x > a']);
     assert.deepEqual(anchorSelectors('field:raceDate'), ['[data-testid="field-raceDate"]']);

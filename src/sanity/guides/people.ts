@@ -5,8 +5,7 @@
 // The People tool (src/sanity/people/, rules in src/lib/studio-people.ts).
 // Appended to the guides in content.ts. Not PORTABLE: a site rewords it with its
 // own role words (kitConfig.people.roles) and nouns ("a deacon, a secretary").
-// Same conventions as content.ts: `backticks` for a thing you click, **bold**
-// for a concept, no em-dashes, US spelling.
+// Same conventions as content.ts: docs/agent/studio-guides.md.
 // =============================================================================
 
 import type { Guide } from './content.ts';
@@ -19,50 +18,63 @@ export const peopleGuides = (contactName: string): Guide[] => [
     icon: 'people',
     lead: 'Invite a colleague or a volunteer to edit the website with you.',
     diy: 'self',
+    checked: '2026-12-19',
     body: [
-      {
-        kind: 'path',
-        items: ['People'],
-        link: { tool: 'people' },
-      },
+      { kind: 'path', items: ['People'], link: { tool: 'people' } },
       {
         kind: 'p',
-        text: `\`People\` is in the menu for **administrators** only. If you cannot see it, ask ${contactName} to check your account.`,
+        text: `Only administrators have \`People\` in the menu. If you cannot see it, ask ${contactName}.`,
       },
       {
         kind: 'steps',
         items: [
-          'Click `People` in the menu.',
-          'Under `Invite someone`, type their name and the email address they will sign in with.',
-          'Pick what they can do: `Helper` or `Administrator`.',
+          'Open `People`.',
+          'Under `Invite someone`, type `Their name` and `Their email address`, the one they will sign in with.',
+          'Under `What can they do?`, pick `Helper` or `Administrator`.',
           'Click `Send the invitation`. Sanity, the company that runs this editor, emails them a link.',
-          'Once they accept and sign in, they appear under `Who can edit the website`.',
+          'Once they accept and sign in, they are listed under `Who can edit the website`.',
         ],
       },
       { kind: 'h', text: 'Helper or Administrator?' },
       {
-        kind: 'bullets',
-        items: [
-          '**Helper**: edits pages and posts and publishes them. They see the **simple view** of the Studio, and they cannot delete anything for good (deleted things go to the Trash, where you can bring them back).',
-          '**Administrator**: can do everything, including inviting people and deleting for good. Keep this for one or two people.',
+        kind: 'table',
+        head: ['Kind', 'What they can do'],
+        rows: [
+          [
+            '`Helper`',
+            'Change and publish anything. They see fewer tools, and cannot delete anything for good.',
+          ],
+          [
+            '`Administrator`',
+            'Everything, including inviting people and deleting for good. Keep this for one or two people.',
+          ],
+        ],
+      },
+      { kind: 'h', text: 'Change or remove someone' },
+      {
+        kind: 'p',
+        text: 'This is done on Sanity\u2019s own website: go to **sanity.io/manage**, sign in, pick the website, then `Members`. Removing someone never deletes what they wrote.',
+      },
+      {
+        kind: 'fold',
+        fix: true,
+        title: 'The person I invited never got the email',
+        body: [
+          {
+            kind: 'p',
+            text: 'Ask them to look in their spam folder. Then, under `Waiting to accept`, click `Send again` for a fresh link. `Cancel` stops the old one working.',
+          },
         ],
       },
       {
-        kind: 'callout',
-        tone: 'primary',
-        title: 'Not arrived?',
-        text: 'Ask them to check their spam folder. Under `Waiting to accept`, `Send again` sends a fresh link, and `Cancel` stops the old one working.',
-      },
-      {
-        kind: 'callout',
-        tone: 'caution',
-        title: 'If Helper is greyed out',
-        text: 'The free Sanity plan only has Administrator and Viewer (look, no editing), so there is no Helper. Invite them as an `Administrator`, and once they have accepted, turn on `Simple view` next to their name. They then see the simpler Studio from their next visit.',
-      },
-      { kind: 'h', text: 'Changing or removing someone' },
-      {
-        kind: 'p',
-        text: 'This is done at sanity.io/manage: sign in, pick the website, then `Members`. Change their role there, or remove them. Removing someone never deletes what they wrote.',
+        kind: 'fold',
+        title: 'I cannot pick Helper',
+        body: [
+          {
+            kind: 'p',
+            text: 'The free Sanity plan has no such role. Invite them as an `Administrator`, and once they have accepted, turn on `Simple view` beside their name. From their next visit they see the simpler Studio.',
+          },
+        ],
       },
     ],
   },

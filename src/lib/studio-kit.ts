@@ -186,8 +186,8 @@ export type StudioTarget =
   | { pane: string }
   /** A new document of a type. */
   | { create: string; template?: string }
-  /** A top-bar tool by name. */
-  | { tool: string };
+  /** A tool by name. In the Site Guide, `guide` opens one page, at `section` (a heading) if given. */
+  | { tool: string; guide?: string; section?: string };
 
 export function studioTargetPath(basePath: string, target: StudioTarget): string {
   const base = basePath.replace(/\/+$/, '');
@@ -203,7 +203,11 @@ export function studioTargetPath(basePath: string, target: StudioTarget): string
       (target.template ? `;template=${target.template}` : '')
     );
   }
-  if ('tool' in target) return `${base}/${target.tool}`;
+  if ('tool' in target) {
+    if (!target.guide) return `${base}/${target.tool}`;
+    const at = target.section ? headingSlug(target.section) : '';
+    return `${base}/${target.tool}/${target.guide}${at ? `/${at}` : ''}`;
+  }
   return `${base}/structure/${target.pane}`;
 }
 
@@ -587,11 +591,15 @@ export function drawsOwnHeader(typeNames: readonly string[]): boolean {
   return typeNames.some((n) => n === 'date' || n === 'datetime');
 }
 
-/** The anchor id of a guide section ("What alt text is" -> "what-alt-text-is"). */
-export function guideSectionId(slug: string, heading: string): string {
-  const s = heading
+/** A heading as the end of an address: "What alt text is" -> "what-alt-text-is". */
+export const headingSlug = (text: string): string =>
+  text
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');
+
+/** The anchor id of a guide section. */
+export function guideSectionId(slug: string, heading: string): string {
+  const s = headingSlug(heading);
   return `guide-${slug}--${s || 'section'}`;
 }
