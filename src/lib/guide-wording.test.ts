@@ -64,9 +64,9 @@ describe('what the guides call things', () => {
     );
   });
 
-  // Sanity draws a document's actions in the menu beside Publish, never in the row of icons at
+  // Sanity draws a document's actions in the menu at the bottom right, never in the row of icons at
   // the top. "Share a preview" was once said to be the first icon there (card 246).
-  it('looks for nothing in the row of icons that is in the menu beside Publish', () => {
+  it('looks for nothing in the row of icons that is in the menu at the bottom right', () => {
     const folder = new URL('../sanity/', import.meta.url);
     const actions = new Set<string>();
     for (const name of readdirSync(folder, { recursive: true, encoding: 'utf8' })) {
@@ -86,8 +86,31 @@ describe('what the guides call things', () => {
     assert.deepEqual(
       wrong,
       [],
-      'These are behind the three dots beside Publish, not in the icons.',
+      'These are behind the three dots at the bottom right, not in the icons.',
     );
+  });
+
+  // On a wide screen Publish is in the top bar and the three dots stay at the bottom right; on a
+  // phone both are at the bottom. Only "the three dots at the bottom right" is right on both.
+  it('never says the three dots are beside Publish', () => {
+    const old = /\b(dots|menu|lower)\b[^.]{0,20}\b(beside|next to|by)\b[^.]{0,20}\bPublish\b/i;
+    assert.match('Click the three dots beside the `Publish` button.', old);
+    assert.match('Use Discard changes in the menu next to Publish.', old);
+    const wrong = guides.flatMap((g) =>
+      blocksOf(g)
+        .flatMap(blockTexts)
+        .filter((text) => old.test(text))
+        .map((text) => `${g.slug}: ${text}`),
+    );
+    const folder = new URL('../sanity/', import.meta.url);
+    for (const name of readdirSync(folder, { recursive: true, encoding: 'utf8' })) {
+      if (!/\.tsx$/.test(name)) continue;
+      const lines = readFileSync(new URL(name.replace(/\\/g, '/'), folder), 'utf8').split('\n');
+      lines.forEach((line, i) => {
+        if (old.test(line) && !/^\s*(\/\/|\*|\/\*)/.test(line)) wrong.push(`${name}:${i + 1}`);
+      });
+    }
+    assert.deepEqual(wrong, [], 'Say "the three dots at the bottom right".');
   });
 
   it('points at no video clip', () => {

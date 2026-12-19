@@ -270,7 +270,7 @@ export function makeEarlierVersions(config: KitConfig) {
                     }
                   : {
                       tone: 'positive',
-                      text: `Done. The version from ${nightLabel(pending.date ?? '')} is now the draft. Check it, then press Publish. Changed your mind? Use Discard changes in the menu next to Publish.`,
+                      text: `Done. The version from ${nightLabel(pending.date ?? '')} is now the draft. Check it, then press Publish. Changed your mind? Click the three dots at the bottom right and choose Discard changes.`,
                     },
               );
             }

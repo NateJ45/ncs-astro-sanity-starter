@@ -13896,9 +13896,15 @@ parts, so a check that reads `path[0]` misses it.
 8. **The Helper's description** was right to say Helpers publish: on the shared Studio they do. A site whose Helpers ask
    somebody else says so in `people.roles.helper.description` (fbc-auburn does).
 9. **The guide to sharing a draft** sent people to the first icon at the top. `Share a preview` is behind the three dots
-   beside the lower `Publish`. `guide-wording.test.ts` now fails when a guide looks for a menu item in the row of icons.
-10. Card 245's note named one site for removing `redirect-spaces.ts`; every site that has it removes it.
-11. **A post with no title could stop the whole site.** `BaseLayout.astro` called `title.endsWith()` on an empty title; on
+   at the bottom right. `guide-wording.test.ts` now fails when a guide looks for a menu item in the row of icons.
+10. **Three faults in card 244.** (a) On a wide screen `Publish` is only in the top bar, while the three dots stay at the
+    bottom right, so "the three dots beside `Publish`" was wrong. Every text now says "the three dots at the bottom right",
+    which is true on a phone too; the stand-in drawing and the tour's `publish` stop follow. (b) Pictures of pages took the
+    buttons' corners, so round buttons made pill-shaped pictures; they have `type.pictureCorners` now, slight by default.
+    (c) A table whose rows have their own photo showed two pictures a row; now only the photo. `pagePicture: true` on a
+    table puts the page's picture back.
+11. Card 245's note named one site for removing `redirect-spaces.ts`; every site that has it removes it.
+12. **A post with no title could stop the whole site.** `BaseLayout.astro` called `title.endsWith()` on an empty title; on
     fbc-auburn that ended the build. In the starter the tab read "null · Studio Journal". `src/lib/page-title.ts` (PORTABLE,
     with a test) now gives the site's name when there is no title, and the awkward build fails on an empty or "null" one.
 
@@ -13910,6 +13916,9 @@ parts, so a check that reads `path[0]` misses it.
   `const { clean: cleanTitle, full: fullTitle } = pageTitle(title, site.name);`, adding `'|'` as a third argument where the
   site joins its titles with a bar (fbcm, fbc-auburn, reid-design-site, stonesteps-50k, erin). The copied test fails until it is done. In
   each page that shows an entry's title, use `firstText(entry.title) ?? 'some words'`. `npm run test:awkward` names any page left.
+- **Guides and tours of its own:** "the three dots beside `Publish`" becomes "the three dots at the bottom right".
+  `guide-wording.test.ts` names each one left. A drawing or picture that shows Publish at the bottom on a wide screen is out
+  of date too.
 - Take `'Your pages'` out of `src/sanity/guides/outside.ts` if it was put there to get past the test.
 
 **Applied (card 246):** starter.

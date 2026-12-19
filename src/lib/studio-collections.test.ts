@@ -90,6 +90,15 @@ test('a table is worked out from the schema', () => {
   assert.equal(page.dateLabel, null);
 });
 
+test('a row shows one picture: its own photo, or the page when it has none', () => {
+  assert.equal(COLLECTIONS.page.pagePicture, true);
+  assert.equal(post.hasThumb, true);
+  assert.equal(post.pagePicture, false);
+  assert.equal(deriveCollection(TYPES.post, { pagePicture: true }).pagePicture, true);
+  assert.equal(deriveCollection(TYPES.post, { hasThumb: false }).pagePicture, true);
+  assert.equal(deriveCollection(TYPES.page, { groq: { thumb: 'cover' } }).pagePicture, false);
+});
+
 test('a site overrides any part, and a second table can filter one type', () => {
   const filtered = deriveCollection(TYPES.post, {
     title: 'Press',

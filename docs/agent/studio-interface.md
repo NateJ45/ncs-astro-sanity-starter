@@ -203,7 +203,7 @@ components, after the last card).
 
 `colors.light` and `colors.dark` take any of `ground`, `card`, `ink`, `muted`, `rule`, `soft`, `tint`, `accent`,
 `accentDark`, `onAccent`, `link`, `ring`, `rail`, `railInk`, `railMark`, `railEdge`. Each is checked for contrast and
-nudged if it cannot be read. `colors.tones` sets the status pills (`ok`, `warn`, `alert`, `info`, `quiet`, `draft`, each `{ fg, bg, bd }`). `type` takes `display`, `body`, `headingWeight`, `corners` (pixels), `buttonCorners` (999 for round buttons) and `scale` (1.1 makes every
+nudged if it cannot be read. `colors.tones` sets the status pills (`ok`, `warn`, `alert`, `info`, `quiet`, `draft`, each `{ fg, bg, bd }`). `type` takes `display`, `body`, `headingWeight`, `corners` (pixels), `buttonCorners` (999 for round buttons), `pictureCorners` (pictures of pages; 6 or less by default, whatever the buttons are) and `scale` (1.1 makes every
 field, label, list and menu row a tenth larger).
 
 Field labels and help text follow all of this too. Sanity draws them with a second copy of its UI package that ignores
@@ -323,7 +323,8 @@ export const studioInterfaceConfig = mergeInterface(LOOKS.ledger, {
 - **Page pictures in the Pages table.** Every table whose documents have their own page on the website (the type has a
   `slug` and `pathForDoc` gives it an address, so `def.addressPrefix` is set) shows a small picture of each row that is
   live or has unpublished changes, with a bigger one on hover (`collections/RowPicture.tsx`). Tables narrower than
-  700px (the phone card layout) skip them.
+  700px (the phone card layout) skip them. A table whose rows have their own photo shows only that photo; `pagePicture:
+true` or `false` on the table in `studioInterface.config.ts` decides it by hand.
 - **The command palette** has a preview pane from 860px: a picture of the highlighted page, or its icon, with Open and
   Copy link. Shift and Enter copies the link from the keyboard. With a document open, "Open now" leads the list: Publish
   (only when Sanity's own Publish can be pressed; it presses that button, so every check still runs), Copy its link and

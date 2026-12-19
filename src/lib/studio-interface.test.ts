@@ -16,6 +16,7 @@ import {
   mergeInterface,
   nameLines,
   nameQuery,
+  cornerSizes,
   picturesOn,
   sectionEditorOn,
   setInterface,
@@ -157,6 +158,15 @@ const files = (dir: string): string[] =>
   });
 
 describe('page pictures', () => {
+  it('have their own corners: round buttons never make pill-shaped pictures', () => {
+    assert.deepEqual(cornerSizes({ buttonCorners: 999 }, 12), {
+      card: 12,
+      button: 999,
+      picture: 6,
+    });
+    assert.equal(cornerSizes({}, 3).picture, 2);
+    assert.equal(cornerSizes({ pictureCorners: 0 }, 14).picture, 0);
+  });
   it('are on unless the site turns them off', () => {
     assert.equal(picturesOn(), true);
     setInterface({ pictures: false });

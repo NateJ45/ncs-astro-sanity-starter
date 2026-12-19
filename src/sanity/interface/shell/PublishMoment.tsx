@@ -38,7 +38,7 @@ const CSS = `
 .pbm__x:hover{background:${INK.soft};color:${INK.ink}}
 .pbm__see{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;border-radius:${RADIUS.sm};background:${INK.accent};color:${INK.onAccent};font-weight:600;font-size:15px;text-decoration:none}
 .pbm__see:hover{background:${INK.accentDark}}
-.pbm__shot{display:block;border-radius:${RADIUS.sm};animation:pbm-in ${MOTION.reveal} ${MOTION.easeOut} both}
+.pbm__shot{display:block;border-radius:${RADIUS.pic};animation:pbm-in ${MOTION.reveal} ${MOTION.easeOut} both}
 .pbm__shot .pgp{width:100%}
 .pbm--fold{width:232px;cursor:pointer}
 .pbm--fold .pbm__in{padding:10px 12px;gap:0}

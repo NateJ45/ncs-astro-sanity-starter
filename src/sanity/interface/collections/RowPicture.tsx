@@ -14,8 +14,8 @@ const WAIT_MS = 280;
 
 export const ROW_PICTURE_CSS = `
 .ct-page{position:relative;z-index:1;display:block;width:72px;flex:none}
-.ct-page .pgp{width:72px;border-radius:5px}
-.ct-page--none{height:45px;border-radius:5px;border:1px dashed ${INK.rule};box-sizing:border-box}
+.ct-page .pgp{width:72px}
+.ct-page--none{height:45px;border-radius:${RADIUS.pic};border:1px dashed ${INK.rule};box-sizing:border-box}
 .ct-big{position:fixed;z-index:1800000;width:${BIG_W}px;padding:6px;box-sizing:border-box;background:${INK.card};border:1px solid ${INK.rule};border-radius:${RADIUS.md};box-shadow:0 18px 44px -16px color-mix(in srgb, ${INK.ink} 45%, transparent);pointer-events:none;animation:ct-big ${MOTION.base} ${MOTION.ease} both}
 .ct-big .pgp{width:100%}
 @keyframes ct-big{from{opacity:0;transform:translateX(-6px) scale(.985)}to{opacity:1;transform:none}}
