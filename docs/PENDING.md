@@ -130,6 +130,10 @@ domain and their mail.
 
 (PENDING 33, the E-Design switch, closed 2026-10-30 by card 208. PENDING 34, parity failing on the Event details calendar stamp, closed 2026-10-30 by card 211.)
 
+### 37. A reliable clock for "Publish automatically at" (opened 2026-12-19)
+
+GitHub runs `publish-due.yml` about every 8 hours instead of every half hour (card 246 has the numbers), so the Studio promises only "a few hours". To keep a real time, something outside GitHub has to start the job: a Cloudflare cron trigger on the site's own Worker calling GitHub's dispatch, for example. That needs a token stored on each Worker, so it is Nathan's decision.
+
 ### 36. Card 242: left over from the site audits (opened 2026-12-19)
 
 - **Signed-in check:** "Add to menu" and "Remove from menu" in the Live preview's page list. The test bench draws both and the writing is unit tested (`src/lib/preview-menu.test.ts`), but the bench's stand-in for Sanity does not complete writes from that list (Archive behaves the same there), so press each once in a real Studio.

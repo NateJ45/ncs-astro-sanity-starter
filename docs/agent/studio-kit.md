@@ -104,7 +104,7 @@ person or a document type; everything site-specific comes in through `kitConfig`
   (`useCheckup`): the generic rules now return `items` (`{ name, target }` per document, built by `itemsOf()`) and a
   short `itemLabel`. A site rule without `items` still shows, as one row from its label. "For information" never shows.
 - **Coming up** (card 115): drafts with a `publishAt` ("Publish automatically at", card 111), soonest first, the time in
-  plain words ("Tomorrow at 9:00 AM"; a passed time reads "Any minute now", since the job runs half-hourly), each with
+  plain words ("Tomorrow at 9:00 AM"; a passed time reads "Soon", since the job runs every few hours), each with
   Open (`comingUp()` and `whenWords()`). It appears only when some document type in the schema has a `publishAt`
   field, and `features.comingUp: false` hides it. Empty: one sentence on how to schedule a page.
 - **Recent edits**: the last eight things changed, unpublished ones flagged.
@@ -364,7 +364,7 @@ export const WHATS_NEW: WhatsNewEntry[] = [{ date: '2026-10-19', title, items: s
 | `quick:<form id>`                                             | one Quick update tile (`data-quick`; `quick:post-photo` for Post a photo)                                                                                                                                                                                                     |
 | `tool:<name>`                                                 | a tool tab in the top bar (`tool:structure`, `tool:quick-update`)                                                                                                                                                                                                             |
 | `tools`, `search`, `account`                                  | the tool row, the search box, the avatar menu                                                                                                                                                                                                                                 |
-| `publish`, `document-actions`, `document-menu`                | the Publish button, the bar at the foot of an open document, the "..." beside Publish                                                                                                                                                                                         |
+| `publish`, `document-actions`, `document-menu`                | the Publish button, the bar at the foot of an open document, the "..." at its right end                                                                                                                                                                                       |
 | `document-form`, `pane:list`, `pane:document`, `new-document` | the open form, the first list pane, the document pane, the "+" on a list                                                                                                                                                                                                      |
 | `css:<selector>`                                              | anything else                                                                                                                                                                                                                                                                 |
 
@@ -1019,7 +1019,7 @@ choose meanings the site has art for where one fits.
 
 ## Checkup rules
 
-Generic (`genericRules()`): pictures with no description (skipping `altExemptFields` such as the logo), pages with no
+Generic (`genericRules()`): pictures with no description (skipping `altExemptFields` such as the logo; the "Ready to publish" list skips the same ones), pages with no
 Google description (`seoTypes`, unless hidden from search), links to anything unpublished or gone, changes waiting more
 than 14 days, recent unpublished changes, the Trash, and the last publish. Opt-in: `unconfirmedRule()` (text containing
 "to be confirmed" or `[confirm]`, or any `confirmed` or `...Confirmed` box left unticked at any depth; PORTS.md card

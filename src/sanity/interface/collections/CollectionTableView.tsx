@@ -438,7 +438,9 @@ export function CollectionTableView({
   const [wrap, mode] = useMode();
   // A table whose documents each have a page on the website shows a small picture of it. Phones
   // skip it (each one is a real page load), and a site can turn it off (`pictures: false`).
-  const pictures = Boolean(def.addressPrefix) && mode !== 'cards' && picturesOn();
+  // A table whose rows have their own photo shows only that one, unless the site says otherwise.
+  const pictures =
+    Boolean(def.addressPrefix) && def.pagePicture !== false && mode !== 'cards' && picturesOn();
   const [tab, setTab] = useState<string>(def.defaultTab ?? tabsFor(def)[0].key);
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState<{ key: SortKey; dir: SortDir }>(

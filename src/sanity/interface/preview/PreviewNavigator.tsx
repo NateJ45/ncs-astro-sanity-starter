@@ -27,6 +27,7 @@ import { sectionLabel } from '../../../lib/page-checks';
 import { startNav, stepNav, toPreviewPath, type PendingNav } from '../../../lib/preview-navigation';
 import {
   menuControl,
+  menuPaths,
   readTopMenu,
   type PreviewMenuMode,
   type RawMenuSettings,
@@ -134,6 +135,8 @@ export interface NavRow {
   label: string;
   href: string;
   liveHref?: string;
+  /** Its address on the website, published or not. */
+  address?: string;
   hasDraft: boolean;
   hasPublished: boolean;
   archived: boolean;
@@ -221,6 +224,7 @@ export async function fetchRows(client: ReturnType<typeof useClient>): Promise<N
     label,
     href: SINGLETON_PREVIEW_PATHS[type],
     liveHref: byType.get(type)?.published ? livePathFor(type) : undefined,
+    address: livePathFor(type) ?? undefined,
     hasDraft: byType.get(type)?.draft ?? false,
     hasPublished: byType.get(type)?.published ?? false,
     archived: false,
@@ -238,6 +242,7 @@ export async function fetchRows(client: ReturnType<typeof useClient>): Promise<N
       href: `/preview/${slug}`,
       // No live link for an archived page: it is not built any more.
       liveHref: published && !archived ? `/${slug}` : undefined,
+      address: slug ? `/${slug}` : undefined,
       hasDraft: draft,
       hasPublished: published,
       archived,
@@ -518,7 +523,7 @@ export function PreviewNavigator() {
           { id: row.id, label: row.label, switchedOn: row.switchedOn === true },
           add,
           menuMode,
-          menu?.paths.get(row.id),
+          menu ? menuPaths(menu, { id: row.id, address: row.address }) : undefined,
         );
         refetch();
         const names = changed.map((c) => (c === 'page' ? `"${row.label}"` : 'Site settings'));
@@ -723,7 +728,7 @@ export function PreviewNavigator() {
                         ? menuControl(
                             menuMode,
                             menu,
-                            { id: r.id, switchedOn: r.switchedOn === true },
+                            { id: r.id, switchedOn: r.switchedOn === true, address: r.address },
                             menuMax,
                           )
                         : null;

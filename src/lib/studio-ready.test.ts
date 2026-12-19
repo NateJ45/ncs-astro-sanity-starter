@@ -4,6 +4,7 @@
 
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import { genericRules } from './studio-checkup.ts';
 import {
   deriveReadyRules,
   GOOGLE_SUMMARY_MAX,
@@ -11,6 +12,7 @@ import {
   linkIsFine,
   openCount,
   readyItems,
+  setAltExempt,
   toDoWords,
   type ReadyItem,
 } from './studio-ready.ts';
@@ -217,6 +219,17 @@ describe('links', () => {
       pageBuilder: [{ _key: 'k3', link: { externalUrl: 'example.org' } }],
     });
     assert.equal(byId(cta, 'links')?.done, false);
+  });
+});
+
+describe('pictures that need no description', () => {
+  it('are the ones the site tells its Checkup about', () => {
+    const doc = { title: 'A', photo: img() };
+    assert.equal(byId(check('page', doc), 'pictures')?.done, false);
+    genericRules({ altExemptFields: ['logo', 'photo'] });
+    assert.equal(byId(check('page', doc), 'pictures')?.done, true);
+    setAltExempt();
+    assert.equal(byId(check('page', doc), 'pictures')?.done, false);
   });
 });
 

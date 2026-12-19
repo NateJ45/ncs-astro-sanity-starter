@@ -36,7 +36,12 @@ export const FONT = {
 /** The 8px spacing scale: space(1) is 8px, space(0.5) is 4px. */
 export const space = (n: number) => `${n * 8}px`;
 
-export const RADIUS = { sm: 'var(--si-r-sm)', md: 'var(--si-r-md)', pill: '999px' } as const;
+export const RADIUS = {
+  sm: 'var(--si-r-sm)',
+  md: 'var(--si-r-md)',
+  pic: 'var(--si-r-pic)',
+  pill: '999px',
+} as const;
 
 /**
  * Fades are 150 to 200ms; anything longer reads as slow in a tool. The small moments in

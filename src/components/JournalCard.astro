@@ -10,6 +10,7 @@
 import SanityImage from '@/components/SanityImage.astro';
 import JournalCategoryChip from '@/components/JournalCategoryChip.astro';
 import { formatDate } from '@/lib/format-date';
+import { firstText } from '@/lib/page-title';
 import ShotRequest from '@/components/ShotRequest.astro';
 import { journalCoverShot } from '@/data/shot-list';
 
@@ -90,7 +91,7 @@ const titleClass = featured
       )}
     </div>
     <h3 class:list={[titleClass, 'mt-s transition-colors group-hover:text-primary-dark']}>
-      {entry.title}
+      {firstText(entry.title) ?? 'Journal post'}
     </h3>
     {entry.excerpt && (
       <p

@@ -84,8 +84,10 @@ export const WIKI_CSS = `
 .wk-top{display:grid;justify-items:start;gap:8px;padding-bottom:20px;border-bottom:1px solid var(--ui-rule)}
 .wk-top h1{font-family:var(--ui-display);font-weight:var(--ui-display-weight);font-size:clamp(28px,2.2vw + 16px,38px);line-height:1.15;color:var(--ui-ink);text-wrap:balance;margin-top:4px}
 .wk-top__lead{font-size:19px;line-height:1.5;color:var(--ui-muted);text-wrap:pretty}
-.wk-top__meta{list-style:none;padding:0;display:flex;flex-wrap:wrap;column-gap:10px;font-size:14px;color:var(--ui-muted)}
-.wk-top__meta li+li::before{content:'';display:inline-block;width:4px;height:4px;border-radius:50%;background:currentColor;vertical-align:.2em;margin-right:10px}
+.wk-top .wk-top__meta{list-style:none;padding:0;margin-left:-20px;clip-path:inset(0 0 0 20px);display:flex;flex-wrap:wrap;font-size:14px;color:var(--ui-muted)}
+.wk-top__meta li{position:relative;padding-left:20px}
+/* The dot sits in the space before each one, and the list hides that space at the start of a line. */
+.wk-top__meta li::before{content:'';position:absolute;left:8px;top:calc(50% - 2px);width:4px;height:4px;border-radius:50%;background:currentColor}
 .wk-body{display:grid;gap:16px}
 .wk-body>*{min-width:0}
 .wk-h{display:flex;align-items:center;gap:8px;margin-top:20px}

@@ -80,14 +80,18 @@ const GUIDE_FILES = [
   'scripts/lib/studio-media.test.mjs',
   'tools/studio-media/session.mjs',
   'tools/guide-shots/capture.mjs',
+  'public/guide-shots/example-editor.svg',
   'docs/agent/studio-guides.md',
 ];
 /** One bad address can never stop a site updating (card 245). */
 const ADDRESS_FILES = [
-  ...['web-address', 'deploy-files', 'sanity-gaps', 'studio-checkup-addresses'].flatMap((n) => [
-    `src/lib/${n}.ts`,
-    `src/lib/${n}.test.ts`,
-  ]),
+  ...[
+    'web-address',
+    'deploy-files',
+    'sanity-gaps',
+    'studio-checkup-addresses',
+    'page-title',
+  ].flatMap((n) => [`src/lib/${n}.ts`, `src/lib/${n}.test.ts`]),
   'src/sanity/addressRule.ts',
   'scripts/check-deploy-files.mjs',
   'scripts/awkward-build.mjs',
@@ -112,6 +116,13 @@ const IF_PRESENT = [
   'src/lib/short-links.test.ts',
   'src/sanity/components/slugRedirect.tsx',
   'scripts/build-csp.mjs',
+  // Card 246: the honest words about "Publish automatically at", and one list of exempt pictures.
+  'src/lib/studio-checkup.ts',
+  'src/sanity/kit/HomeCards.tsx',
+  'src/sanity/kit/harness/Surfaces.tsx',
+  'src/sanity/schemaTypes/_publishAt.ts',
+  'scripts/publish-due.mjs',
+  'docs/agent/studio-kit.md',
 ];
 
 const walk = (dir) =>

@@ -15,7 +15,7 @@
 
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { guides } from '../sanity/guides/content.ts';
 import { blocksOf, blockTexts, guideTexts, type KitGuideBlock } from './guide-wiki.ts';
 import { inlineParts } from './studio-look.ts';
@@ -64,6 +64,55 @@ describe('what the guides call things', () => {
     );
   });
 
+  // Sanity draws a document's actions in the menu at the bottom right, never in the row of icons at
+  // the top. "Share a preview" was once said to be the first icon there (card 246).
+  it('looks for nothing in the row of icons that is in the menu at the bottom right', () => {
+    const folder = new URL('../sanity/', import.meta.url);
+    const actions = new Set<string>();
+    for (const name of readdirSync(folder, { recursive: true, encoding: 'utf8' })) {
+      if (!/\.tsx?$/.test(name)) continue;
+      const code = readFileSync(new URL(name.replace(/\\/g, '/'), folder), 'utf8');
+      if (!code.includes('DocumentActionComponent')) continue;
+      for (const m of code.matchAll(/\blabel: '([^']+)'/g)) actions.add(plainName(m[1]));
+    }
+    assert.ok(actions.size > 0, 'found no document actions to check against');
+    const wrong = guides.flatMap((g) =>
+      blocksOf(g)
+        .flatMap(blockTexts)
+        .filter((text) => /\bicons\b/.test(text))
+        .flatMap((text) => buttons(text).filter((n) => actions.has(plainName(n))))
+        .map((n) => `${g.slug}: "${n}"`),
+    );
+    assert.deepEqual(
+      wrong,
+      [],
+      'These are behind the three dots at the bottom right, not in the icons.',
+    );
+  });
+
+  // On a wide screen Publish is in the top bar and the three dots stay at the bottom right; on a
+  // phone both are at the bottom. Only "the three dots at the bottom right" is right on both.
+  it('never says the three dots are beside Publish', () => {
+    const old = /\b(dots|menu|lower)\b[^.]{0,20}\b(beside|next to|by)\b[^.]{0,20}\bPublish\b/i;
+    assert.match('Click the three dots beside the `Publish` button.', old);
+    assert.match('Use Discard changes in the menu next to Publish.', old);
+    const wrong = guides.flatMap((g) =>
+      blocksOf(g)
+        .flatMap(blockTexts)
+        .filter((text) => old.test(text))
+        .map((text) => `${g.slug}: ${text}`),
+    );
+    const folder = new URL('../sanity/', import.meta.url);
+    for (const name of readdirSync(folder, { recursive: true, encoding: 'utf8' })) {
+      if (!/\.tsx$/.test(name)) continue;
+      const lines = readFileSync(new URL(name.replace(/\\/g, '/'), folder), 'utf8').split('\n');
+      lines.forEach((line, i) => {
+        if (old.test(line) && !/^\s*(\/\/|\*|\/\*)/.test(line)) wrong.push(`${name}:${i + 1}`);
+      });
+    }
+    assert.deepEqual(wrong, [], 'Say "the three dots at the bottom right".');
+  });
+
   it('points at no video clip', () => {
     for (const g of guides) {
       const text = [g.title, ...guideTexts(g)].join(' ');
@@ -86,6 +135,7 @@ describe('what the guides call things', () => {
       'Add a section',
       'Site Guide',
       'Discard changes',
+      'Your pages', // drawn by a part of the old Home that the new one still uses
     ])
       assert.ok(studioHas(name), `"${name}" is in the Studio`);
     for (const name of ['Presentation', '+ Add item', 'Watch how it is done', 'A made-up button'])

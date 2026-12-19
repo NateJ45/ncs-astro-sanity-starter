@@ -66,6 +66,8 @@ export interface CollectionDef {
   /** The date column is a span with an end. */
   dateIsRange: boolean;
   hasThumb: boolean;
+  /** A small picture of the live page on each row. Default: on, unless the rows have their own photo. */
+  pagePicture?: boolean;
   /** The documents happen at a time, so the tabs are Coming up and Past. */
   timed?: boolean;
   defaultSort: { key: SortKey; dir: SortDir };
@@ -284,6 +286,7 @@ export function deriveCollection(
   if (groq?.extra && rest.extraLabel === undefined && !def.extraLabel) merged.extraLabel = 'About';
   if (groq?.thumb && rest.hasThumb === undefined) merged.hasThumb = true;
   if (groq?.date && rest.dateLabel === undefined && !def.dateLabel) merged.dateLabel = 'Date';
+  merged.pagePicture ??= !merged.hasThumb;
   return merged;
 }
 

@@ -15,7 +15,8 @@
 //   3. Sanity's own words, from the language files it ships, minus the ones this Studio
 //      rewords (i18n bundles) or renames (REPLACED_NAMES).
 // Left out, because they would let a guide agree with itself or with a screen nobody sees:
-// the guides, the tours, the test bench, and the kit's old Home (the interface draws its own).
+// the guides, the tours, the test bench, and the kit's old Home (the interface draws its own,
+// so from the old one only the parts it imports by name count, such as "Your pages").
 // =============================================================================
 
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
@@ -74,6 +75,15 @@ const asModule = (path: string): string | null => {
   return null;
 };
 
+function resolveImport(file: string, to: string): string | null {
+  const path = to.startsWith('.')
+    ? resolve(dirname(file), to)
+    : to.startsWith('@/')
+      ? join(ROOT, 'src', to.slice(2))
+      : null;
+  return path && asModule(path);
+}
+
 function walk(dir: string, out: string[] = []): string[] {
   if (!existsSync(dir)) return out;
   for (const name of readdirSync(dir)) {
@@ -84,8 +94,17 @@ function walk(dir: string, out: string[] = []): string[] {
   return out;
 }
 
-/** The text in one file, and the files it imports. */
-function readSource(file: string, words: StudioWords, keys: Map<string, string>): string[] {
+/** Names one file takes from another: file path to names. */
+type Taken = Map<string, Set<string>>;
+
+/** The text in one file (or only in the parts of it named in `only`), and the files it imports. */
+function readSource(
+  file: string,
+  words: StudioWords,
+  keys: Map<string, string>,
+  taken: Taken,
+  only?: Set<string>,
+): string[] {
   let text = readFileSync(file, 'utf8');
   // The compiler does not read .astro: take its script tags and frontmatter as they are.
   if (file.endsWith('.astro'))
@@ -104,8 +123,17 @@ function readSource(file: string, words: StudioWords, keys: Map<string, string>)
   };
   const visit = (n: ts.Node): void => {
     if (ts.isImportDeclaration(n) || ts.isExportDeclaration(n)) {
-      if (n.moduleSpecifier && ts.isStringLiteral(n.moduleSpecifier))
-        imports.push(n.moduleSpecifier.text);
+      if (n.moduleSpecifier && ts.isStringLiteral(n.moduleSpecifier)) {
+        const from = n.moduleSpecifier.text;
+        imports.push(from);
+        const named = ts.isImportDeclaration(n) ? n.importClause?.namedBindings : undefined;
+        const path = named && ts.isNamedImports(named) && resolveImport(file, from);
+        if (path && ts.isNamedImports(named)) {
+          const set = taken.get(path) ?? new Set<string>();
+          for (const e of named.elements) set.add((e.propertyName ?? e.name).text);
+          taken.set(path, set);
+        }
+      }
       return;
     }
     if (
@@ -139,7 +167,16 @@ function readSource(file: string, words: StudioWords, keys: Map<string, string>)
       keys.set(n.name.text, n.initializer.text);
     ts.forEachChild(n, visit);
   };
-  visit(src);
+  if (!only) visit(src);
+  else
+    for (const s of src.statements) {
+      const names = ts.isVariableStatement(s)
+        ? s.declarationList.declarations.map((d) => d.name)
+        : ts.isFunctionDeclaration(s) && s.name
+          ? [s.name]
+          : [];
+      if (names.some((x) => ts.isIdentifier(x) && only.has(x.text))) visit(s);
+    }
   return imports;
 }
 
@@ -170,6 +207,7 @@ export function studioWords(): StudioWords {
   const words: StudioWords = { exact: new Set(), patterns: [], files: 0 };
   const reworded = new Map<string, string>();
   const seen = new Set<string>();
+  const taken: Taken = new Map();
   const queue = [
     join(ROOT, 'sanity.config.ts'),
     ...walk(join(ROOT, 'src', 'components', 'preview')),
@@ -181,15 +219,15 @@ export function studioWords(): StudioWords {
     const name = relative(ROOT, file).replace(/\\/g, '/');
     if (NOT_A_SCREEN.test(name)) continue;
     words.files += 1;
-    for (const to of readSource(file, words, reworded)) {
-      const path = to.startsWith('.')
-        ? resolve(dirname(file), to)
-        : to.startsWith('@/')
-          ? join(ROOT, 'src', to.slice(2))
-          : null;
-      const next = path && asModule(path);
+    for (const to of readSource(file, words, reworded, taken)) {
+      const next = resolveImport(file, to);
       if (next) queue.push(next);
     }
+  }
+  for (const part of ['HomeCards', 'HomeBanner']) {
+    const file = join(ROOT, 'src', 'sanity', 'kit', `${part}.tsx`);
+    const names = taken.get(file);
+    if (names) readSource(file, words, reworded, taken, names);
   }
   sanityWords(reworded, words);
   for (const n of REPLACED_NAMES) words.exact.delete(plainName(n));

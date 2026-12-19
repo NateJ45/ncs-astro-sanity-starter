@@ -44,12 +44,12 @@ const clock = (d: Date) => d.toLocaleTimeString('en-US', { hour: 'numeric', minu
 /**
  * A scheduled time in plain words, local time: "Today at 3:00 PM", "Tomorrow at
  * 9:00 AM", "Friday at 9:00 AM" (inside a week), "Friday, October 30 at 9:00 AM".
- * A time already passed reads "Any minute now": the half-hourly job has not run yet.
+ * A time already passed reads "Soon": the job that publishes has not run yet.
  */
 export function whenWords(iso: string, now: Date): string {
   const at = new Date(iso);
   if (Number.isNaN(at.getTime())) return 'At a time that could not be read';
-  if (at.getTime() <= now.getTime()) return 'Any minute now';
+  if (at.getTime() <= now.getTime()) return 'Soon';
   const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
   if (sameDay(at, now)) return `Today at ${clock(at)}`;
   if (sameDay(at, tomorrow)) return `Tomorrow at ${clock(at)}`;

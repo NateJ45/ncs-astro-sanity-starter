@@ -104,7 +104,7 @@ a.ahm-row__hit:focus-visible{outline:2px solid ${ACCENT};outline-offset:2px;bord
 .ahm-pill-wait{display:inline-block;width:64px;height:22px;border-radius:${RADIUS.pill};background:${SOFT}}
 /* The thumbnail: a slim address bar, then the live page scaled to fit. Shown only once the
    page has painted something; until then a skeleton, and if it never does, no frame at all. */
-.ahm-shot{position:relative;display:block;border-radius:${RADIUS.sm};overflow:hidden;border:${HAIRLINE};background:var(--si-card);text-decoration:none;color:inherit;transition:border-color ${FADE}}
+.ahm-shot{position:relative;display:block;border-radius:${RADIUS.pic};overflow:hidden;border:${HAIRLINE};background:var(--si-card);text-decoration:none;color:inherit;transition:border-color ${FADE}}
 .ahm-shot:hover{border-color:color-mix(in srgb, ${ACCENT} 55%, ${RULE})}
 .ahm-shot:focus-visible{outline:2px solid ${ACCENT};outline-offset:2px}
 .ahm-shot__bar{display:flex;align-items:center;gap:${space(1)};height:28px;padding:0 ${space(1.5)};border-bottom:${HAIRLINE};background:${GROUND};font-size:12px;color:${MUTED};white-space:nowrap;overflow:hidden}

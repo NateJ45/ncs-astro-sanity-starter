@@ -12,7 +12,7 @@
 
 import brand from '../../../../brand/brand.config.json';
 import { HEADING_WEIGHT, STUDIO_COLORS } from '../../studioTheme';
-import { menuSettings, ui } from '../../../lib/studio-interface';
+import { cornerSizes, menuSettings, ui } from '../../../lib/studio-interface';
 import { fieldTextCss } from '../../../lib/studio-field-text';
 import { interfaceColors, paletteCss } from '../../../lib/studio-interface-palette';
 
@@ -54,6 +54,7 @@ export function interfaceVars(): string {
     dark: { ...b.palette?.dark, '--background': STUDIO_COLORS.black },
     chrome: STUDIO_COLORS.chrome.bg,
   };
+  const corner = cornerSizes(type, corners);
   const palette = paletteCss(input, menu.treatment, colors);
   // Field labels and help text, which Sanity draws outside the theme (studio-field-text.ts).
   const fieldText = fieldTextCss(
@@ -69,6 +70,6 @@ export function interfaceVars(): string {
     `--ui-radius:var(--si-r-md)!important;--ui-display-weight:var(--si-heading-weight)!important}\n`;
   return (
     `${palette}\n:root{--si-body:${body};--si-display:${display};--si-heading-weight:${weight};` +
-    `--si-r-md:${corners}px;--si-r-sm:${type.buttonCorners ?? Math.round((corners * 2) / 3)}px;--si-menu-width:${menu.width}px;--si-scale:${type.scale ?? 1};--si-menu-texture:${ui().menu?.texture ?? 'none'}}\n${kit}${fieldText}`
+    `--si-r-md:${corner.card}px;--si-r-sm:${corner.button}px;--si-r-pic:${corner.picture}px;--si-menu-width:${menu.width}px;--si-scale:${type.scale ?? 1};--si-menu-texture:${ui().menu?.texture ?? 'none'}}\n${kit}${fieldText}`
   );
 }

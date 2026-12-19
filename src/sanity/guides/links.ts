@@ -80,7 +80,7 @@ export const linkGuides: Guide[] = [
         kind: 'steps',
         items: [
           'Open the [short link](guide:short-links) or the page people should reach. It must be published.',
-          'Click the three dots beside `Publish` at the bottom right and choose `QR code`.',
+          'Click the three dots at the bottom right and choose `QR code`.',
           'Press `Download SVG` for anything printed, or `Download PNG` for Word or slides.',
           'Print it at least an inch wide, with white space around it, and scan it with your own phone before printing a whole run.',
         ],

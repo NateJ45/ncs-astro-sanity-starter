@@ -104,11 +104,15 @@ export const SANITY_ANCHORS: Record<string, string[]> = {
   search: ['[data-testid="studio-search"]', 'button[aria-label="Search"]'],
   /** The account avatar menu, top right. */
   account: ['[data-testid="user-menu-button"]', 'button[aria-label="Open user menu"]'],
-  /** The Publish button at the foot of an open document. */
-  publish: ['[data-testid="action-publish"]', '[data-testid="action-Publish"]'],
+  /** The Publish button of an open document: in the top bar on a wide screen, at the foot on a phone. */
+  publish: [
+    '[data-si-shell][data-wide] .fb-publish',
+    '[data-testid="action-publish"]',
+    '[data-testid="action-Publish"]',
+  ],
   /** The bar at the foot of an open document (Publish and the "..." menu). */
   'document-actions': ['[data-testid="document-panel-footer"]', '[data-ui="DocumentStatusBar"]'],
-  /** The "..." beside Publish (Discard, Duplicate, Move to Trash). */
+  /** The "..." at the foot of an open document (Discard, Duplicate, Move to Trash). */
   'document-menu': ['[data-testid="action-menu-button"]'],
   /** The open document's form. */
   'document-form': ['[data-testid="document-panel-scroller"]', '[data-testid="form-view"]'],

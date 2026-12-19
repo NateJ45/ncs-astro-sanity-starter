@@ -19,6 +19,7 @@ import { urlFor } from '@/lib/sanity';
 import { localBusinessSchema } from '@/lib/schemas';
 import { getActiveAnnouncement, getPopups, getSiteCode } from '@/lib/queries';
 import { pickPopup, popupShowsOn } from '@/lib/popup';
+import { pageTitle } from '@/lib/page-title';
 import { isSiteCodeRoute } from '@/lib/custom-code';
 import { resolveShareImage, type CardRequest } from '@/lib/og-card-marker';
 import Header from '@/components/Header.astro';
@@ -38,7 +39,8 @@ import '@/styles/starwind.css';
 import '@/styles/print.css';
 
 interface Props {
-  title: string;
+  /** An entry's own title may be empty; the site's name stands in (src/lib/page-title.ts). */
+  title?: string | null;
   description: string;
   /** A picture this page shares instead of its generated card (a post's cover). If omitted, the build draws /og/&lt;route&gt;.jpg for the page (src/lib/og-card-marker.ts, PORTS.md card 169). */
   ogImage?: string;
@@ -108,14 +110,8 @@ function ogUrlFromImage(img: any): string | null {
 // the brand name anywhere, use it verbatim. Otherwise append " — {site.name}"
 // so the tab + search-result line carries the brand. Strips a trailing suffix
 // once before evaluating so any legacy pre-baked suffix is handled.
-const brandSuffix = ` — ${site.name}`;
-const cleanTitle = title.endsWith(brandSuffix)
-  ? title.slice(0, -brandSuffix.length)
-  : title;
-const hasBrandInline = cleanTitle.toLowerCase().includes(site.name.toLowerCase());
-const fullTitle = cleanTitle === site.name || hasBrandInline
-  ? cleanTitle
-  : `${cleanTitle} — ${site.name}`;
+// An entry with no title gets the site's name; it must never stop the build (card 246).
+const { clean: cleanTitle, full: fullTitle } = pageTitle(title, site.name);
 
 // The share image (PORTS.md card 169; src/lib/og-card-marker.ts has the order). Every
 // prerendered page without a picture of its own gets a card drawn at build time by

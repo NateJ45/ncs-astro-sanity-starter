@@ -302,7 +302,7 @@ export function ComingUp({ types, children }: { types: string[]; children?: Reac
         </Quiet>
       ) : (
         <Stack gap={3}>
-          <Quiet>These publish by themselves, within half an hour of the time shown.</Quiet>
+          <Quiet>These publish by themselves, within a few hours after the time shown.</Quiet>
           <ComingUpRows rows={rows} typeTitle={typeTitle} linkTo={linkTo} />
         </Stack>
       )}

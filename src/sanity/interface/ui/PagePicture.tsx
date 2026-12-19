@@ -54,7 +54,7 @@ function takeTurn(start: () => void): () => void {
 // The frame shows the page as a visitor sees it: the browser's own canvas (light) behind it, in
 // either Studio theme, because a site's page paints its own background over that.
 export const PAGE_PICTURE_CSS = `
-.pgp{position:relative;display:block;overflow:hidden;flex:none;background:${INK.soft};border:${HAIRLINE};border-radius:${RADIUS.sm}}
+.pgp{position:relative;display:block;overflow:hidden;flex:none;background:${INK.soft};border:${HAIRLINE};border-radius:${RADIUS.pic}}
 .pgp iframe{position:absolute;top:0;left:0;max-width:none;max-height:none;border:0;transform-origin:0 0;pointer-events:none;color-scheme:light;background:Canvas;transition:opacity ${MOTION.base} ease}
 @media (prefers-reduced-motion:reduce){.pgp iframe{transition:none}}
 `;
