@@ -781,7 +781,7 @@ function PhoneBarHooks({ children }: { children: ReactNode }) {
  * the name to it and says only the date or the way back; scroll the heading away and the name
  * comes into the bar.
  */
-function useHeadingInView(name: string): boolean {
+function useHeadingInView(name: string, anyHeading: boolean): boolean {
   const [inView, setInView] = useState(false);
   useEffect(() => {
     const main = document.querySelector('.si-shell__main');
@@ -792,7 +792,8 @@ function useHeadingInView(name: string): boolean {
       const heads = main.querySelectorAll<HTMLElement>('h1');
       setInView(
         [...heads].some((h) => {
-          if (h.textContent?.trim() !== name) return false;
+          // A list may head itself more exactly than the menu does ("Custom pages" under Pages).
+          if (!anyHeading && h.textContent?.trim() !== name) return false;
           const r = h.getBoundingClientRect();
           return r.height > 0 && r.bottom > 60 && r.top < window.innerHeight;
         }),
@@ -812,7 +813,7 @@ function useHeadingInView(name: string): boolean {
       window.removeEventListener('scroll', soon, { capture: true });
       window.removeEventListener('resize', soon);
     };
-  }, [name]);
+  }, [name, anyHeading]);
   return inView;
 }
 
@@ -836,7 +837,7 @@ function BarLead() {
   // Opened from a link that names it: those words stand in until the document's own title loads.
   const opening = useOpeningTitle();
   const name = docTitle ?? opening ?? (where.intent ? 'Untitled' : title);
-  const repeated = useHeadingInView(name);
+  const repeated = useHeadingInView(name, !docTitle && !where.intent);
   return (
     <div className="ash-bar__lead">
       <div className="ash-bar__where" data-heading={repeated ? 'in-view' : undefined}>

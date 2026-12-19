@@ -297,6 +297,7 @@ body [data-ui="Popover"] [data-ui="Menu"]:has([data-testid^="action-"]){max-heig
   padding-top:6px!important;padding-bottom:6px!important;
 }
 [data-si-shell] [data-tour="navbar-status"] [data-ui="Text"]{font-size:14px!important}
+[data-si-shell] [data-tour="navbar-status"] a{color:inherit!important;text-decoration:underline;text-underline-offset:3px}
 
 /* Content lists (the desk). Roomier rows and a clear title on every column, the way the
    list screens in Stripe, Kajabi and Linear read: one line per item, 44px to hit, the
