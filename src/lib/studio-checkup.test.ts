@@ -12,6 +12,7 @@ import {
   listNames,
   runCheckup,
   unconfirmedRule,
+  withoutIgnored,
   type Doc,
 } from './studio-checkup.ts';
 
@@ -78,6 +79,31 @@ describe('generic checkup rules', () => {
     assert.ok(!ids(ok).includes('link-to-missing'));
     const bad: Doc[] = [...ok, { _id: 'nav2', _type: 'nav', link: { _ref: 'drafts-only' } }];
     assert.ok(ids(bad).includes('link-to-missing'));
+  });
+
+  it('a link to a type the Checkup skips is good, unless that thing is gone or never published (card 248)', () => {
+    const check = (ref: string) => {
+      const all: Doc[] = [
+        { _id: 'c', _type: 'page', title: 'Contact', seoDescription: 'x', form: { _ref: ref } },
+        { _id: 'form1', _type: 'form', title: 'Contact form', image: img('') },
+        { _id: 'drafts.form2', _type: 'form', title: 'Not published yet' },
+      ];
+      const { docs, publishedIds } = withoutIgnored(all, new Set(['form']));
+      assert.deepEqual(
+        docs.map((d) => d._id),
+        ['c'],
+      );
+      return runCheckup(docs, rules, { ...opts, publishedIds }).map((r) => r.id);
+    };
+    const good = check('form1');
+    assert.ok(!good.includes('link-to-missing'), 'a published form is on the website');
+    assert.ok(check('form2').includes('link-to-missing'), 'never published');
+    assert.ok(check('gone').includes('link-to-missing'), 'deleted');
+    // The skipped form's own faults stay out of the list.
+    assert.deepEqual(
+      good,
+      run([{ _id: 'c', _type: 'page', title: 'Contact', seoDescription: 'x' }]).map((r) => r.id),
+    );
   });
 
   it('splits drafts into old (worth a look) and recent (for information)', () => {

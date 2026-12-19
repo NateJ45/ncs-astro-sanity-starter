@@ -34,6 +34,7 @@ import {
   CHECKUP_QUERY,
   defaultNameOf,
   runCheckup,
+  withoutIgnored,
   type CheckResult,
   type Doc,
   type SiteFiles,
@@ -308,8 +309,8 @@ export function useCheckup(config: KitConfig) {
       // The kit's weekly tick documents (card 111) and marks (card 175) are bookkeeping, never content.
       const ignore = new Set([...config.checkup.ignoreTypes, ...KIT_BOOKKEEPING_TYPES]);
       const [all, site] = await Promise.all([client.fetch<Doc[]>(CHECKUP_QUERY), readSiteFiles()]);
-      const docs = (all ?? []).filter((d) => !ignore.has(d._type));
-      setResults(runCheckup(docs, config.checkup.rules, { nameOf, typeTitle, site }));
+      const { docs, publishedIds } = withoutIgnored(all ?? [], ignore);
+      setResults(runCheckup(docs, config.checkup.rules, { nameOf, typeTitle, site, publishedIds }));
     } catch {
       setFailed(true);
     } finally {

@@ -36,7 +36,7 @@ import {
   publishedIdOf,
   runCheckup,
   walk,
-  type CheckupContext,
+  type CheckupOptions,
   type CheckupRule,
   type Doc,
   type Severity,
@@ -237,7 +237,7 @@ export function forDocument(
   docs: Doc[],
   rules: CheckupRule[],
   current: Doc | null | undefined,
-  opts: Pick<CheckupContext, 'nameOf' | 'typeTitle' | 'site'> & { now?: number },
+  opts: CheckupOptions,
 ): DocFinding[] {
   if (!current) return [];
   const id = publishedIdOf(current._id);

@@ -73,6 +73,14 @@ describe('before you publish', () => {
     assert.equal(byRule['unpublished-changes'], undefined);
   });
 
+  it('does not call a link to a skipped type broken, only one that is not on the website (card 248)', () => {
+    const draft: Doc = { ...published, _id: 'drafts.p1', form: { _ref: 'form1' } };
+    const rulesFound = (publishedIds: ReadonlySet<string>) =>
+      forDocument([published, draft], rules, draft, { ...opts, publishedIds }).map((x) => x.ruleId);
+    assert.ok(!rulesFound(new Set(['p1', 'form1'])).includes('link-to-missing'));
+    assert.ok(rulesFound(new Set(['p1'])).includes('link-to-missing'));
+  });
+
   it('says nothing about other documents', () => {
     const other: Doc = { _id: 'p2', _type: 'page', title: 'Other', hero: { ...IMG } };
     assert.deepEqual(forDocument([published, other], rules, published, opts), []);

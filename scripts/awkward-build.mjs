@@ -241,7 +241,11 @@ async function main() {
       `${untitled.length} page(s) have an empty or "null" title, such as ${untitled[0]}. Use firstText() from src/lib/page-title.ts.`,
     );
   }
-  if (!/^\/fine\/?\s+\/contact/m.test(read('_redirects'))) {
+  // Only a site with a `redirect` type had the good one to lose (card 248).
+  if (
+    docs.some((d) => d._type === 'redirect') &&
+    !/^\/fine\/?\s+\/contact/m.test(read('_redirects'))
+  ) {
     throw new Error('the good redirect (/fine to /contact) was lost along with the bad ones.');
   }
   console.log('awkward-build: the build finished, and Cloudflare would take its files.');

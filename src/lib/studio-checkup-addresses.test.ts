@@ -8,6 +8,7 @@ const rules = addressRules({ routes: { page: (s) => `/${s}` }, reserved: new Set
 const run = (published: Doc[]) => {
   const ctx = {
     docs: published,
+    publishedIds: new Set(published.map((d) => d._id)),
     published,
     drafts: [],
     reports: [],

@@ -135,7 +135,11 @@ describe('what the guides call things', () => {
       'Add a section',
       'Site Guide',
       'Discard changes',
-      'Your pages', // drawn by a part of the old Home that the new one still uses
+      // Drawn by a part of the old Home that the new one still uses. A site with its own Home and
+      // no shared interface (fbc-auburn) does not have it (card 248).
+      ...(existsSync(new URL('../sanity/interface/home/Home.tsx', import.meta.url))
+        ? ['Your pages']
+        : []),
     ])
       assert.ok(studioHas(name), `"${name}" is in the Studio`);
     for (const name of ['Presentation', '+ Add item', 'Watch how it is done', 'A made-up button'])
