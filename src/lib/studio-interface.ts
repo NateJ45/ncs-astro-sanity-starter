@@ -267,6 +267,15 @@ export interface StudioInterfaceConfig {
   /** Types with Archive and Restore (an `archived` field). Default: `page`. */
   pageTypes?: string[];
 
+  /**
+   * Small pictures of the website's pages (the Pages table, the command palette's preview, the
+   * card after Publish). Default on. Each is the real page in a small same-origin frame, so the
+   * site must let its own pages be framed: `Content-Security-Policy: frame-ancestors 'self'` in
+   * public/_headers (the starter has it), and no `X-Frame-Options: DENY`. A site that cannot
+   * send that sets `pictures: false`: the pictures go, everything beside them stays.
+   */
+  pictures?: boolean;
+
   /** The Live preview's page list: which fixed pages, in what order, under what names. */
   preview?: {
     pages?: { type: string; label: string }[];
@@ -302,6 +311,8 @@ export function setInterface(next: StudioInterfaceConfig): void {
 /** The site's settings. Read it inside a function, never while a module loads. */
 export const ui = (): StudioInterfaceConfig => config;
 
+/** Page pictures are on unless the site turned them off (`pictures: false`). */
+export const picturesOn = (c: StudioInterfaceConfig = config): boolean => c.pictures !== false;
 export const interfaceOn = (c: StudioInterfaceConfig = config): boolean => c.enabled !== false;
 export const editorOn = (c: StudioInterfaceConfig = config): boolean =>
   interfaceOn(c) && c.editor?.enabled !== false;
