@@ -16,6 +16,7 @@ import {
   mergeInterface,
   nameLines,
   nameQuery,
+  picturesOn,
   sectionEditorOn,
   setInterface,
 } from './studio-interface.ts';
@@ -154,6 +155,16 @@ const files = (dir: string): string[] =>
     const p = join(dir, n);
     return statSync(p).isDirectory() ? files(p) : [p];
   });
+
+describe('page pictures', () => {
+  it('are on unless the site turns them off', () => {
+    assert.equal(picturesOn(), true);
+    setInterface({ pictures: false });
+    assert.equal(picturesOn(), false);
+    setInterface({ pictures: true });
+    assert.equal(picturesOn(), true);
+  });
+});
 
 describe('the shared code', () => {
   it("takes Sanity's private names in one file only", () => {

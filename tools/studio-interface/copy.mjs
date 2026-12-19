@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Foundation, edit with care
 // =============================================================================
-// Copy the Studio interface and the Site Guide (PORTS.md cards 241 and 242) into a site
+// Copy the Studio interface and the Site Guide (PORTS.md cards 241, 242 and 244) into a site
 // =============================================================================
 //   node tools/studio-interface/copy.mjs ../../clients/some-site            # only says what it would do
 //   node tools/studio-interface/copy.mjs ../../clients/some-site --apply    # copies
@@ -47,6 +47,7 @@ const LIBS = [
   'studio-kit',
   'studio-launch',
   'studio-look',
+  'studio-motion',
   'studio-needs',
   'studio-notifications',
   'studio-palette',

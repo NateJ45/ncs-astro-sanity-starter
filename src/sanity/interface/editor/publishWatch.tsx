@@ -15,6 +15,9 @@
 // straight away when the tab comes back. Several publishes in a row share the
 // one toast (same toast id); the link goes to the newest one.
 //
+// With the shell on the page, its card (shell/PublishMoment.tsx) draws the same news as three
+// labelled steps and a picture of the page, and no toast is pushed.
+//
 // This is module state, not React state, on purpose: the document pane that
 // pressed Publish can close long before the site is live. The rules are in
 // src/lib/studio-editor-polish.ts (unit tested); this file only does the timing
@@ -32,6 +35,7 @@ import {
   shouldPoll,
   startWatch,
   watchCopy,
+  type WatchCopy,
   type WatchKind,
   type WatchState,
 } from '../../../lib/studio-editor-polish';
@@ -76,9 +80,46 @@ async function readBuiltAt(): Promise<string | null> {
   }
 }
 
+// -----------------------------------------------------------------------------
+// What the shell's card draws
+// -----------------------------------------------------------------------------
+
+export interface PublishNote {
+  /** Goes up by one for each publish, so the card starts again. */
+  n: number;
+  phase: 'updating' | 'live' | 'unsure';
+  kind: WatchKind;
+  copy: WatchCopy;
+  /** The page's address, or null when it has no page of its own. */
+  url: string | null;
+  /** The same page on this origin, fresh past any cache, for its picture. */
+  path: string | null;
+}
+
+let note: PublishNote | null = null;
+let publishes = 0;
+const listeners = new Set<() => void>();
+function setNote(next: PublishNote | null) {
+  note = next;
+  listeners.forEach((l) => l());
+}
+export const publishNote = () => note;
+export function subscribePublish(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+/** Hides the card. The watch goes on, so it can come back with the news. */
+export const dismissPublishNote = () => setNote(null);
+
 function draw() {
   const copy = watchCopy(state);
-  if (!copy || !push) return;
+  if (!copy || !push || state.phase === 'idle') return;
+  if (listeners.size) {
+    const url = copy.link ? viewUrl : null;
+    const path = url ? `${new URL(url, window.location.origin).pathname}?seen=${Date.now()}` : null;
+    setNote({ n: publishes, phase: state.phase, kind: state.kind ?? 'publish', copy, url, path });
+    return;
+  }
   const live = copy.link && viewUrl;
   push({
     id: TOAST_ID,
@@ -168,6 +209,7 @@ export function reportPublish(
     if (reported.get(meta.id) === meta.rev) return;
     reported.set(meta.id, meta.rev);
   }
+  publishes += 1;
   watchedId = meta?.id ?? null;
   push = toastPush;
   viewUrl = meta?.kind === 'remove' ? null : url; // the newest publish's page; null means no link
@@ -200,6 +242,7 @@ export function cancelPublishWatch(id: string) {
   state = { phase: 'idle' };
   watchedId = null;
   viewUrl = null;
+  if (note) return setNote(null);
   // Replace the toast with an empty one that closes at once (Sanity UI has no close call).
   push?.({ id: TOAST_ID, status: 'info', title: '', duration: 1, closable: true });
 }

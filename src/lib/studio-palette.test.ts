@@ -159,3 +159,18 @@ describe('create rows', () => {
     assert.equal(find('add a page')[0], 'Add a page');
   });
 });
+
+describe('Open now', () => {
+  const open = item('open:view', 'Open now', 'See it on the website');
+  it('leads the list, ahead of Recent, when nothing is typed', () => {
+    const groups = arrangePalette([open, ...ITEMS], '', ['go:home']);
+    assert.deepEqual(
+      groups.map((g) => g.title),
+      ['Open now', 'Recent', 'Go to', 'Create', 'Do'],
+    );
+  });
+  it('is found by what it says when something is typed', () => {
+    const groups = arrangePalette([open, ...ITEMS], 'website', []);
+    assert.equal(groups[0].title, 'Open now');
+  });
+});
