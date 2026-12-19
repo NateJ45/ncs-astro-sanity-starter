@@ -4,6 +4,7 @@ import { afterEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { evaluate, parse } from 'groq-js';
 import {
   DEFAULT_GROUPS,
   editorOn,
@@ -14,11 +15,25 @@ import {
   menuSettings,
   mergeInterface,
   nameLines,
+  nameQuery,
   sectionEditorOn,
   setInterface,
 } from './studio-interface.ts';
 
 afterEach(() => setInterface({}));
+
+describe('the name a document goes by', () => {
+  it("uses the site's own field for a type, and the usual ones for the rest", async () => {
+    const dataset = [
+      { _type: 'photo', image: { alt: 'A red barn' } },
+      { _type: 'page', title: 'Visit' },
+    ];
+    const run = async (names?: Record<string, string>) =>
+      (await evaluate(parse(`*[]{"n": ${nameQuery(names)}}.n`), { dataset })).get();
+    assert.deepEqual(await run({ photo: 'image.alt' }), ['A red barn', 'Visit']);
+    assert.deepEqual(await run(), [null, 'Visit']);
+  });
+});
 
 describe('switches', () => {
   it('everything is on for an empty config', () => {

@@ -404,6 +404,13 @@ export function groupTools<T extends { name: string }>(
   return groups.filter((g) => g.tools.length > 0);
 }
 
+/** GROQ for the name a document goes by: the site's own field for its type, else the usual ones. */
+export function nameQuery(names: Record<string, string> = {}): string {
+  const usual = 'coalesce(title, name, heading, question, eventName, label, internalTitle)';
+  const own = Object.entries(names).map(([t, groq]) => `_type == ${JSON.stringify(t)} => ${groq}`);
+  return own.length ? `select(${own.join(', ')}, ${usual})` : usual;
+}
+
 // -----------------------------------------------------------------------------
 // Home
 // -----------------------------------------------------------------------------

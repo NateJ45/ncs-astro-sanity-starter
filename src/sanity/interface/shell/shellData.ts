@@ -21,7 +21,7 @@ import { useClient, useSchema } from 'sanity';
 import { API_VERSION, PUBLISHED_EVENT } from '../../kit/shared';
 import { KIT_BOOKKEEPING_TYPES } from '../../../lib/studio-kit';
 import { isRecentWorthy } from '../../../lib/studio-needs';
-import { ui } from '../../../lib/studio-interface';
+import { nameQuery, ui } from '../../../lib/studio-interface';
 import { studioApi } from '../../workflow/studioApi';
 
 /** Real content only: no Sanity system records, release versions or kit bookkeeping. */
@@ -32,12 +32,7 @@ export const contentDocs = () =>
   )})`;
 
 /** The name a document goes by, whichever field its type uses. */
-const NAME = `coalesce(title, name, heading, question, eventName, label, internalTitle)`;
-export function nameOf(): string {
-  const own = Object.entries(ui().content?.names ?? {});
-  if (!own.length) return NAME;
-  return `select(${own.map(([t, groq]) => `_type == ${JSON.stringify(t)} => ${groq}`).join(', ')}, ${nameOf()})`;
-}
+export const nameOf = (): string => nameQuery(ui().content?.names);
 
 /** Types the kit's config keeps out of every "recently edited" list (set by ../index.ts). */
 let notRecent: string[] = [];
