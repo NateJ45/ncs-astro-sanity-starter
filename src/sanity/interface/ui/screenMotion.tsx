@@ -117,7 +117,8 @@ export function useOpeningTitle(place: string, loaded: string | null): string | 
     if (loaded) setOpening(null);
   }, [loaded]);
   useEffect(() => {
-    if (opening === null) return;
+    // "structure/intent" is a doorway: the document's real address follows a moment later.
+    if (opening === null || place.includes('/intent')) return;
     if (openedAt === null) openedAt = place;
     else if (openedAt !== place) setOpening(null);
   }, [place]);

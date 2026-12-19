@@ -44,5 +44,7 @@ describe('resume', () => {
   it('keeps the same object when nothing changed, and skips intent doorways', () => {
     assert.equal(rememberPlace(a, '/studio/structure/pages;page;abc', '/studio'), a);
     assert.equal(rememberPlace(a, '/studio/intent/edit/id=x', '/studio'), a);
+    assert.equal(rememberPlace(a, '/studio/structure/intent/edit/id=x/', '/studio'), a);
+    assert.equal(rememberPlace(a, '/studio/structure/__resolve__x%2Ctype%3Dpage', '/studio'), a);
   });
 });

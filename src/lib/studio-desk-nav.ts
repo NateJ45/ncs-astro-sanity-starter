@@ -151,12 +151,19 @@ export function tableForType(type: string | null | undefined): string[] | null {
   return (type && current.typeTables[type]) || null;
 }
 
+/**
+ * A document opened by a link rather than from its list. "__edit__<id>" is the open document;
+ * "__resolve__<id>" is the same document for the moment Sanity 7 is still finding its list, which
+ * on a slow connection lasts seconds. Neither is an address Content does not know.
+ */
+const BY_LINK = /^__(edit|resolve)__/;
+
 /** "__edit__abc,type=post" -> { id: 'abc', type: 'post' }; null for any other group. */
 export function parseIntentGroup(group: string | undefined): { id: string; type: string } | null {
-  if (!group || !group.startsWith('__edit__')) return null;
+  if (!group || !BY_LINK.test(group)) return null;
   const [head, ...settings] = group.split('|')[0].split(',');
   const type = settings.find((p) => p.startsWith('type='))?.slice(5);
-  return type ? { id: head.replace(/^__edit__/, ''), type } : null;
+  return type ? { id: head.replace(BY_LINK, ''), type } : null;
 }
 
 /** The pane id a group starts with ("abc123,view=edit" -> "abc123"; siblings split by "|"). */
@@ -164,7 +171,7 @@ export function groupId(group: string): string {
   return group
     .split('|')[0]
     .split(',')[0]
-    .replace(/^__edit__/, '');
+    .replace(BY_LINK, '');
 }
 
 /**
@@ -177,7 +184,7 @@ export function unknownPaneRedirect(
   isType: (name: string) => boolean = () => false,
 ): string[] | null {
   if (groups.length === 0) return null;
-  if (groups[0].startsWith('__edit__')) return null;
+  if (BY_LINK.test(groups[0])) return null;
   const id = groupId(groups[0]);
   if (!id) return null;
   // Before the desk has been read there is nothing to judge by: leave the address alone.
@@ -233,7 +240,7 @@ export function backLinkFor(
   if (at < 0 || at >= groups.length) return null;
   // A document opened by intent (a New button, the New menu, a guide link) arrives as the
   // only group ("__edit__<id>,type=post"): the list it belongs to comes from its type.
-  const byIntent = at === 0 && groups[0].startsWith('__edit__');
+  const byIntent = at === 0 && BY_LINK.test(groups[0]);
   const table = byIntent ? tableForType(parseIntentGroup(groups[0])?.type ?? documentType) : null;
   if (table) {
     return { label: current.labels[table[table.length - 1]] ?? 'Back', groups: table };

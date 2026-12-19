@@ -14033,3 +14033,9 @@ starter, then open the site's PR.
   browser's own and presses the link a second time inside it.
 
 **Applied (card 244):** starter.
+
+**Also fixed here (found on Auburn, in every site with card 241).** Sanity 7 shows a document opened by a link
+at `__resolve__<id>` until it has found the list. `unknownPaneRedirect` took that for an address Content does not
+have and sent people to the overview, so on a slow connection a click on "Recently edited" was lost
+(`src/lib/studio-desk-nav.ts`, tested). Long guide titles wrap in "Help for this page" (`kit/HelpPanel.tsx`). From 900
+to 1200px the search box no longer slides under Sanity's own Drafts menu.

@@ -225,7 +225,10 @@ button.ash-group__title:focus-visible{outline:2px solid var(--ash-label);outline
 /* Narrow windows (E13): the lead and its 220px search box have no room below the wide rule, so they never draw there, and above it they may shrink instead of pushing the bar past the screen. */
 .ash-search{max-width:100%;flex:0 1 auto}
 @media (max-width:899px){.ash-bar__lead{display:none!important}}
-.ash-bar__sanity{flex:1 1 auto;min-width:0}
+/* Sanity's own controls (Drafts, people, help) do not report their width, so the search box used to slide under them on a small laptop. */
+.ash-bar__sanity{flex:1 1 auto;min-width:184px}
+@media (max-width:1199px){.ash-search__keys{display:none}}
+@media (max-width:999px){.ash-search{flex:none;width:40px;padding:0;justify-content:center}.ash-search__text{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
 /* Inside Content, the line under the title is the way back: Content / Pages. */
 .ash-crumbs{display:flex;align-items:center;gap:6px;min-width:0;font-size:12.5px;white-space:nowrap}
 .ash-crumbs a{color:var(--si-muted);text-decoration:none;overflow:hidden;text-overflow:ellipsis}
