@@ -76,11 +76,13 @@ const CSS = `
 .apo-handle{flex:none;display:grid;place-items:center;width:20px;height:36px;border:0;padding:0;background:none;color:${MUTED};font-size:18px;cursor:grab;border-radius:6px}
 .apo-handle:active{cursor:grabbing}
 .apo-handle:hover{color:${INK};background:${WASH}}
-.apo-open{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:10px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;border-radius:8px}
+.apo-open{container-type:inline-size;flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:10px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;border-radius:8px}
 .apo-open:focus-visible{outline:2px solid ${ACCENT};outline-offset:3px}
 .apo-thumb{flex:none;display:block;width:60px;aspect-ratio:3/2;border-radius:6px;overflow:hidden;background:${WASH};box-shadow:inset 0 0 0 1px ${RULE}}
 .apo-thumb img{display:block;width:100%;height:100%;object-fit:cover;object-position:top center}
 .apo-thumb--icon{display:grid;place-items:center;font-size:20px;color:${MUTED};background:${TINT}}
+/* A narrow outline gives up the picture, not the name. */
+@container (max-width:170px){.apo-thumb{display:none}}
 .apo-words{min-width:0;display:grid;gap:2px}
 .apo-name{font-size:13.5px;font-weight:600;line-height:1.25;color:${INK};overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .apo-name--empty{color:${MUTED};font-style:italic;font-weight:500}

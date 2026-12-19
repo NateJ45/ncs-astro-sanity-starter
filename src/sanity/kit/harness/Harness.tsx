@@ -59,6 +59,9 @@ function mockStudioConfig(): Config {
     dataset: base.dataset,
     apiVersion: '2025-02-19',
     useCdn: false,
+    // Not a real one: the live preview will not start without a token, and the bench answers for Sanity.
+    token: 'bench',
+    ignoreBrowserTokenWarning: true,
   });
   return {
     ...base,

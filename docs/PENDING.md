@@ -432,16 +432,8 @@ schema, every icon at 16, 20 and 24px, light and dark). Not yet seen signed in: 
 their tiles, a row with its own photo next to rows without, field-group tabs with icons, the create menu and page
 templates, a reference field's preview, and the tools' icons in the phone sidebar at 375px.
 
-### 34. Card 241 (Studio interface): held until the six site PRs have landed (opened 2026-12-19)
+### 34. Scaffold leftovers (opened 2026-12-19)
 
-Shared files are frozen while the sites ship, unless a fault stops a Studio from working. Then, in one PR:
-
-- Guide wording: `src/sanity/guides/phoneGuides.ts`, `src/sanity/guides/content.ts` and `people.ts` still say a tool
-  is "in the top bar". With the interface on it is in the side menu.
-- Phone menu button (`button[data-tour="shell-rail"]`, Sanity's own) has no accessible name at 375px. `Shell.tsx`
-  already marks it; set `aria-label="Menu"` there. Found by stonesteps-50k.
-- A menu row for a desk folder with no document type shows a count of 0. It should show none. Found by stonesteps-50k.
-- `.ahm-skel-inline` on Home is a span with an `aria-label` and no role. Found by stonesteps-50k.
 - `npm run scaffold -- --remove` leaves half an entry in `src/sanity/structure.ts` (testimonials, FAQ), and one test in
   `src/lib/popup.test.ts` fails with all seven capabilities removed. Older than card 241.
 

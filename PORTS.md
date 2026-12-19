@@ -13837,4 +13837,10 @@ is not repeated under "More".
 Found by mas-monograms: setting `content.names` stopped the Studio (the name lookup called itself). It is `nameQuery()` in
 `studio-interface.ts` now, with a test.
 
+Found on the first two live sites and by stonesteps-50k: section rows stack when their LIST is narrow (the editor beside the
+live preview, 235px at a 1084px window), that editor keeps at least 320px, and a narrow page outline drops its pictures; a table takes links to its own type when a
+drag-to-order list is beside it, so Back and the menu name the table; the phone's menu button and Home's loading line have
+names a screen reader can use; the guides say "in the menu", not "in the top bar". The bench
+can open the live preview now (add it to `screens.json`); it could not, which is how the squeezed rows got through.
+
 **Applied (card 241):** starter. fbc-auburn is the origin and keeps its own copy for now.

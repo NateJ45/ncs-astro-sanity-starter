@@ -220,6 +220,8 @@ field, list and menu row a tenth larger).
 - `view: { label: 'Photos', component: PhotoGrid, first: true }`: a second way to see the list, drawn by the site. It is
   handed the rows on screen (`rows`, with `thumb`, `title`, `state`) and `renderLink(row, children, className)`, which
   opens one. Type it with `CollectionViewProps`. Ticks and bulk actions stay in the list.
+  `renderLink` returns a span with your class and the link inside it, so a layer that makes the whole tile clickable goes
+  on `.your-class a::after`. On `.your-class::after` it covers the link and nothing opens with a mouse.
 - `readOnly: true`: a list an import writes. No New, no ticks, nothing to publish or bin from the list.
 - **Order.** A type with an `orderRank` field starts in that order; `groq.rank` names any other. A table cannot be dragged:
   a drag list (`orderableDocumentListDeskItem`) stays a drag list, in the menu and in the row of links over its folder.
