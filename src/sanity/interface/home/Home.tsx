@@ -16,7 +16,7 @@
 //   coming      changes set to publish by themselves
 //   recent      the last five documents changed (shell/shellData.ts)
 //   visitors    visits this week and Google clicks, one slim row
-//   week, newsletter, pages, videos, rail   the kit's own cards (KitCards.tsx)
+//   week, newsletter, pages, rail   the kit's own cards (KitCards.tsx)
 //
 // Every card reserves its height while it loads and shows one skeleton, so the page never
 // jumps. Only a card that needs attention gets a color edge. CSS: home.css.ts (container
@@ -49,7 +49,7 @@ import { useScheduledTypes } from '../../kit/HomeCards';
 import { homeSettings, ui, type HomeAction, type HomeCard } from '../../../lib/studio-interface';
 import { getDeskModel } from '../../../lib/studio-desk-nav';
 import { contentPlaces } from '../../../lib/studio-places';
-import { NewsCard, PagesCard, RailCards, VideosCard, WeekCard } from './KitCards';
+import { NewsCard, PagesCard, RailCards, WeekCard } from './KitCards';
 import {
   API_VERSION,
   studioToken,
@@ -68,7 +68,7 @@ import {
   timeAgo,
   type StudioTarget,
 } from '../../../lib/studio-kit';
-import { comingUp, fixItList, todayLine } from '../../../lib/studio-home';
+import { comingUp, fixItList, publicLine, todayLine } from '../../../lib/studio-home';
 import {
   launchItems,
   launchProgress,
@@ -221,7 +221,7 @@ function Greeting({ config }: { config: KitConfig }) {
           <span className="ahm-greet__sep" aria-hidden>
             ·
           </span>
-          <span className="ahm-greet__safe">Nothing is public until you press Publish.</span>
+          <span className="ahm-greet__safe">{publicLine(config.quickUpdate)}</span>
         </p>
         {line ? <p className="ahm-greet__line">{line}</p> : null}
       </header>
@@ -1300,7 +1300,7 @@ function Cards({ config, drafts }: { config: KitConfig; drafts: QueueState<Draft
       case 'pages':
         return <PagesCard config={config} />;
       case 'videos':
-        return <VideosCard config={config} />;
+        return null; // Retired (card 242): the clips are gone, and a site's config may still name it.
       case 'rail':
         return <RailCards config={config} />;
     }

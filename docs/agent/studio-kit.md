@@ -13,10 +13,11 @@ history, administrators only): a failed deploy said plainly with "Try again", a 
 a phone-sized Quick update tool, empty lists that explain themselves, and `scripts/restore-doc.mjs` for "put it back
 the way it was on Tuesday". Round four (2026-10-18, PORTS.md card 115) brought Home up to the WordPress staff
 dashboard: a dated greeting, "Coming up" (what publishes by itself), a Fix-it list by name with Edit buttons, real
-visitor numbers from Cloudflare Web Analytics, a "Your pages" map and a "Watch how it is done" row of guide videos.
+visitor numbers from Cloudflare Web Analytics and a "Your pages" map.
 Card 137 (2026-10-19) made the Studio teach itself: spotlight tours anchored to real Studio UI, a welcome and a
-dated "What's new", the site's own recorded clips with captions, Quick update jobs written as data, and scripts
-that photograph and film the local Studio.
+dated "What's new", Quick update jobs written as data, and a script that photographs the local Studio. Card 242
+(2026-12-19) made the Site Guide a wiki and retired the guide videos of cards 115 and 137:
+`docs/agent/studio-guides.md`.
 
 This doc is PORTABLE: it describes the kit, never one site. A site's own choices (its staff, weekly jobs, extra rules)
 are commented in that site's `src/sanity/kit.config.ts`.
@@ -47,7 +48,6 @@ are commented in that site's `src/sanity/kit.config.ts`.
 | Icons (119)             | `src/sanity/brandIcons.tsx`, `src/sanity/artIcon.tsx`, `src/lib/studio-icons.ts`                                                                     | Not the kit plugin: icons by meaning and list-row pictures; the site's art in `brandIconArt.tsx`; tests in `studio-icons.test.ts`                         |
 | Design language (128)   | `src/sanity/kit/ui/`, `src/lib/studio-look.ts`                                                                                                       | Shared primitives in the site's own devices (`brand.config.json` `studio.look`); tests in `studio-look.test.ts`                                           |
 | Surfaces (131)          | `src/sanity/kit/ui/surfaces.tsx`, `src/sanity/kit/harness/Surfaces.tsx`                                                                              | Tool headings, Home cards, findings, the path checklist, Is it live, quick-update tiles, Home rows and figures (132); see "Every surface in the language" |
-| Guide videos (115)      | `src/sanity/kit/GuideVideos.tsx`                                                                                                                     | "Watch how it is done" on Home and in the Site Guide; `videoSource()` in `studio-home.ts`                                                                 |
 | Visitors route (115)    | `src/pages/api/studio/visitors.ts`, `src/lib/studio-analytics.ts`                                                                                    | Cloudflare Web Analytics GraphQL through the Worker (same origin + Sanity session); tests in `studio-analytics.test.ts`                                   |
 | Weekly ticks (111)      | `src/sanity/kit/weekType.ts`                                                                                                                         | `studioWeek` document per week for hand-ticked jobs; `checklist()` and `weekKey()` in `studio-kit.ts`                                                     |
 | Quick update (111)      | `src/sanity/kit/QuickUpdateTool.tsx`                                                                                                                 | Tool `quick-update`, forms from `kitConfig.quickUpdate`; `quickFormErrors()` in `studio-kit.ts`                                                           |
@@ -120,8 +120,6 @@ person or a document type; everything site-specific comes in through `kitConfig`
   `{ title, target, detail?, icon? }`, and optionally `listType`, which lists every document of that type by name, so a
   custom page built tomorrow appears without a config change; `resolvePageMap()` skips anything already linked and marks
   never-published ones). Missing or empty hides the card.
-- **Watch how it is done** (card 115): the guides with a `video`, three on Home ("N more in the Site Guide"), all of them
-  at the top of the Site Guide, and a Watch button on an open guide. Hidden when no guide has one. See "Guide videos".
 - **Dated greeting** (card 115): "Sunday, October 18" above "Good morning, Ann" (`todayLine()`), and a footer line
   "Need help? Site Guide or Ask <helper>" (the Ask link is the mailto when `PUBLIC_STUDIO_HELP_EMAIL` is set).
 - **Welcome** (card 110, a banner since card 118): "Good morning, Ann" and the workspace title (the site's name, from
@@ -301,20 +299,6 @@ an RSVP sends the event, the name and the party size. No binding or no key: noth
 route (mas-monograms' `/api/quote/`) calls `reportToInbox()` the same way. Setting it up is step 2 above; a site with
 no GA4 property still needs its key in studio-status's `SITE_DATA`, or the call answers `unknown-site`.
 
-## Guide videos (card 115)
-
-A guide in `src/sanity/guides/content.ts` takes an optional `video`:
-
-- a file in `public/`, written as its path (`video: '/guides/post-a-notice.mp4'`), played in a `<video>` player;
-- a YouTube link (watch, youtu.be, shorts or embed; played through `youtube-nocookie.com`) or a Vimeo link, played in
-  their own player;
-- any other https address, opened in a new tab.
-
-Anything else (`javascript:`, `//host`, empty) is ignored (`videoSource()`, tested). Nothing loads until Watch is pressed
-(a dialog), so Home never pulls in YouTube on its own. Keep clips under two minutes, record at 1280 wide, and say the
-job in the guide's title. A site with a full CSP must allow `frame-src https://www.youtube-nocookie.com
-https://player.vimeo.com` on `/studio/*`.
-
 ## Quick update (card 111)
 
 A tool for the jobs an editor does from a phone: `kitConfig.quickUpdate` is a list of forms, each a few plain fields
@@ -371,18 +355,18 @@ export const WHATS_NEW: WhatsNewEntry[] = [{ date: '2026-10-19', title, items: s
 
 **Anchors** (`anchorSelectors()`):
 
-| Anchor                                                        | Lights up                                                                                                                                                                                                                                                                                                    |
-| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| a kit hook                                                    | `home-banner`, `home-quick-actions`, `home-pick-up`, `home-this-week`, `home-is-it-live`, `home-fix-it`, `home-coming-up`, `home-recent`, `home-ask`, `home-visitors`, `home-pages`, `home-videos`, `home-help`, `quick-list`, `guide-index`, `guide-videos`, `navbar-status` (each a `data-tour` attribute) |
-| `quick-submit`, `quick-pick`, `quick-field-<name>`            | an open Quick update form's button, its pick list, one of its fields                                                                                                                                                                                                                                         |
-| `newsletter-send-everyone`                                    | the newsletter's "Yes, send it to everyone" (card 127)                                                                                                                                                                                                                                                       |
-| `field:<path>`                                                | a field in the open document (`field:raceDate`; Sanity's `data-testid="field-<path>"`)                                                                                                                                                                                                                       |
-| `quick:<form id>`                                             | one Quick update tile (`data-quick`; `quick:post-photo` for Post a photo)                                                                                                                                                                                                                                    |
-| `tool:<name>`                                                 | a tool tab in the top bar (`tool:structure`, `tool:quick-update`)                                                                                                                                                                                                                                            |
-| `tools`, `search`, `account`                                  | the tool row, the search box, the avatar menu                                                                                                                                                                                                                                                                |
-| `publish`, `document-actions`, `document-menu`                | the Publish button, the bar at the foot of an open document, the "..." beside Publish                                                                                                                                                                                                                        |
-| `document-form`, `pane:list`, `pane:document`, `new-document` | the open form, the first list pane, the document pane, the "+" on a list                                                                                                                                                                                                                                     |
-| `css:<selector>`                                              | anything else                                                                                                                                                                                                                                                                                                |
+| Anchor                                                        | Lights up                                                                                                                                                                                                                                                                     |
+| ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| a kit hook                                                    | `home-banner`, `home-quick-actions`, `home-pick-up`, `home-this-week`, `home-is-it-live`, `home-fix-it`, `home-coming-up`, `home-recent`, `home-ask`, `home-visitors`, `home-pages`, `home-help`, `quick-list`, `guide-index`, `navbar-status` (each a `data-tour` attribute) |
+| `quick-submit`, `quick-pick`, `quick-field-<name>`            | an open Quick update form's button, its pick list, one of its fields                                                                                                                                                                                                          |
+| `newsletter-send-everyone`                                    | the newsletter's "Yes, send it to everyone" (card 127)                                                                                                                                                                                                                        |
+| `field:<path>`                                                | a field in the open document (`field:raceDate`; Sanity's `data-testid="field-<path>"`)                                                                                                                                                                                        |
+| `quick:<form id>`                                             | one Quick update tile (`data-quick`; `quick:post-photo` for Post a photo)                                                                                                                                                                                                     |
+| `tool:<name>`                                                 | a tool tab in the top bar (`tool:structure`, `tool:quick-update`)                                                                                                                                                                                                             |
+| `tools`, `search`, `account`                                  | the tool row, the search box, the avatar menu                                                                                                                                                                                                                                 |
+| `publish`, `document-actions`, `document-menu`                | the Publish button, the bar at the foot of an open document, the "..." beside Publish                                                                                                                                                                                         |
+| `document-form`, `pane:list`, `pane:document`, `new-document` | the open form, the first list pane, the document pane, the "+" on a list                                                                                                                                                                                                      |
+| `css:<selector>`                                              | anything else                                                                                                                                                                                                                                                                 |
 
 Sanity's own names are lists of selectors tried in order (`SANITY_ANCHORS`), because Sanity renames test ids between
 majors. When one stops matching, fix it there and here; the tour still runs (centred) meanwhile. A stop on a document
@@ -454,20 +438,9 @@ drift), creating the published document if it is missing; an emptied box in an e
 the type to have the `publishAt` field (`publishAtField()`) and the publish-due workflow; Home's "Coming up" lists it.
 Like card 111, a job skips the Studio's validation: put every required field of the type in `fields` or `defaults`.
 
-## Guide videos, the site's own clips (card 137)
+## Pictures from the local Studio (card 137)
 
-On top of card 115's links, a site keeps its own recorded clips in `src/sanity/guides/videos.ts` (site-owned,
-`GuideVideoData` in `src/lib/guide-videos.ts`): `{ title, src: '/guide-videos/x.mp4', webm?, poster, captions (.vtt),
-duration?, width?, height? }`, files in `public/guide-videos/`. A guide names a clip by KEY, as its `video`
-(`video: 'post-a-notice'`) or as a body block (`{ kind: 'video', key: 'post-a-notice', caption? }`). The Home "Watch
-how it is done" row and the Site Guide's row show the poster (a lazy image) with Play; pressing it puts the `<video>`
-in place (webm then mp4 sources, English captions on by default), so nothing heavy loads until asked. An unknown key
-plays nothing and the row hides itself. `guide-videos.test.ts` checks every entry's files, poster and captions, an
-8 MB ceiling, and that every key a guide names exists.
-
-## Pictures and videos from the local Studio (card 137)
-
-Two scripts drive the LOCAL Studio in Playwright's Chromium, through `tools/studio-media/session.mjs`: by default the
+One script drives the LOCAL Studio in Playwright's Chromium, through `tools/studio-media/session.mjs`: by default the
 kit harness (`http://localhost:4321/kit-harness/studio`, the real Studio signed in as a pretend administrator, reading
 the dataset; set `base` for another address). They cover the account avatar and the editor's name (the harness's
 "Ann Harness", plus `cover.selectors` and `cover.names`), refuse every write to Sanity (mutations, actions and uploads
@@ -483,20 +456,6 @@ is CSS, `text:Words` or `role:button|Name`.
 quality?, measure?: { "label": "selector" } }] }`), writes `public/guide-shots/<key>.webp`, and prints the size, the
 weight and the entry for `src/sanity/guides/shots.ts` with a ring and a stone already placed for every `measure`
 control. Write the alt text yourself.
-
-**Videos**: `node tools/tutorial-videos/record.mjs tools/tutorial-videos/scripts/<slug>.json [--serve] [--music <path>]`.
-A script is `{ slug, title, start?: '/', viewport?, ready?, settle?, tail?, cover?, steps }`; a step with
-`poster: true` is the poster (else the screen after the first step). Captions: plain, second person, at most two lines
-of about 44 characters, no em-dashes. With ffmpeg on PATH it trims the boot, writes an H.264 mp4 and a VP9 webm;
-without, it keeps Playwright's webm. Always a VTT and a poster. It prints the `videos.ts` entry. Then
-`node tools/tutorial-videos/checkframes.mjs <slug>` tiles one frame per caption into `tools/tutorial-videos/chk/`:
-look at every one (caption matches the screen, no name or avatar). Keep clips 30 to 90 seconds at 1280 by 800.
-
-**Music.** `--music <path>` or `TUTORIAL_MUSIC=<path>` mixes a bed under the clip: levelled to -22 LUFS, faded in over
-1 s and out over the last 2 s, looped when the clip is longer and trimmed to it. No path: silent. Keep the track
-OUTSIDE the repo (Nathan's is in `_assets/video-music/` at the Projects root): the repos are public and the track's
-licence is not theirs. Only the finished clips are committed; `.gitignore` drops `*.mp3`, `*.wav`, `work/` and `chk/`
-under `tools/`.
 
 ## Empty lists (card 111)
 
@@ -978,7 +937,7 @@ piece with made-up data in light or dark (`&scheme=dark`), since the real screen
 
 **Empty Trash (card 146).** `trashListItem()` (`kit/trash.tsx`) is the desk's Trash item: the list when something is in it, `EmptyTrashPane` (the kit's `EmptyState`) when not. Keep the id `trash`. Bench: `part=trash`.
 
-**Home as a dashboard (card 145).** The status rail runs the full height at the right, from the top of the page, so "Is it live?" is on screen with the greeting. `HomeTool.tsx` lays Home out as `.ui-dash` (`kit/ui/css.ts`): the banner and the ways in at the top left, a main column (Pick up, Coming up, Newsletter, Recent edits, Visitors, Your pages, videos) and a status rail (Is it live, Checkup, This week, Ask). The layout follows the pane's width with container queries: 960px and up puts the rail at the right (sticky), 1500px and up lays the main cards two across, and anything narrower is one column with the status first. A new Home card goes in the main column, or in the rail only if it is a status.
+**Home as a dashboard (card 145).** The status rail runs the full height at the right, from the top of the page, so "Is it live?" is on screen with the greeting. `HomeTool.tsx` lays Home out as `.ui-dash` (`kit/ui/css.ts`): the banner and the ways in at the top left, a main column (Pick up, Coming up, Newsletter, Recent edits, Visitors, Your pages) and a status rail (Is it live, Checkup, This week, Ask). The layout follows the pane's width with container queries: 960px and up puts the rail at the right (sticky), 1500px and up lays the main cards two across, and anything narrower is one column with the status first. A new Home card goes in the main column, or in the rail only if it is a status.
 
 **Checkup in columns (card 147).** `CheckupView` shows a `LevelSummary` strip (counts per level) and the levels as columns (`.ui-checkup`, `auto-fill` from 340px), so a wide pane is used and a phone gets one column. Bench: `part=checkup`.
 

@@ -33,6 +33,7 @@ Read these on demand. They are NOT auto-loaded, and they are referenced as plain
 | Social links read by URL host (platform and icon from the pasted link; card 167)                            | `docs/agent/sanity.md`                                               |
 | Custom code: the trust model (pasted widgets, the box, the opt-outs, the embed provider registry)           | `docs/agent/custom-code.md`                                          |
 | Studio kit (Home, Site Guide, Checkup, staff view, Trash; `kit.config.ts`)                                  | `docs/agent/studio-kit.md`                                           |
+| Writing the Studio's guides (blocks, wording test, moving a site)                                           | `docs/agent/studio-guides.md`                                        |
 | The Studio interface (side menu, Home, tables, editor; `studioInterface.config.ts`; the bench; card 241)    | `docs/agent/studio-interface.md`                                     |
 | People: invite a Helper or an Administrator from the Studio, Simple view, roles by plan, the members secret | `docs/agent/studio-people.md`                                        |
 | Popups (one at a time, date-windowed, the guard rails; card 170)                                            | `docs/agent/popups.md`                                               |

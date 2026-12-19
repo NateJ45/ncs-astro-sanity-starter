@@ -55,6 +55,16 @@ describe('matchScore', () => {
 });
 
 describe('arrangePalette', () => {
+  it('shows guides only once something is typed, five at most', () => {
+    const guides = Array.from({ length: 8 }, (_, i) =>
+      item(`guide:${i}`, 'Guides', `Change part ${i}`),
+    );
+    const all = [...ITEMS, ...guides];
+    assert.ok(!arrangePalette(all, '', []).some((g) => g.title === 'Guides'));
+    const typed = arrangePalette(all, 'change', []);
+    assert.equal(typed.at(-1)?.title, 'Guides');
+    assert.equal(typed.at(-1)?.items.length, 5);
+  });
   it('shows recents first, then the rest, when nothing is typed', () => {
     const g = arrangePalette(ITEMS, '', ['create:event', 'gone', 'go:home']);
     assert.deepEqual(

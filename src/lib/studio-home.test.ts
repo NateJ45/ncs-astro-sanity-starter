@@ -7,10 +7,9 @@ import assert from 'node:assert/strict';
 import {
   comingUp,
   fixItList,
-  guidesWithVideo,
+  publicLine,
   resolvePageMap,
   todayLine,
-  videoSource,
   whenWords,
 } from './studio-home.ts';
 import { genericRules, runCheckup, unconfirmedRule, type Doc } from './studio-checkup.ts';
@@ -173,39 +172,14 @@ describe('Your pages map', () => {
   });
 });
 
-describe('guide videos', () => {
-  it('plays files on the site and direct files inline', () => {
-    assert.deepEqual(videoSource('/guides/notice.mp4'), {
-      kind: 'file',
-      src: '/guides/notice.mp4',
-    });
-    assert.deepEqual(videoSource('https://cdn.example.org/a.webm'), {
-      kind: 'file',
-      src: 'https://cdn.example.org/a.webm',
-    });
-  });
-
-  it('turns YouTube and Vimeo links into their players', () => {
-    const yt = { kind: 'embed', src: 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ' };
-    assert.deepEqual(videoSource('https://www.youtube.com/watch?v=dQw4w9WgXcQ'), yt);
-    assert.deepEqual(videoSource('https://youtu.be/dQw4w9WgXcQ'), yt);
-    assert.deepEqual(videoSource('https://youtube.com/shorts/dQw4w9WgXcQ'), yt);
-    assert.deepEqual(videoSource('https://vimeo.com/123456789'), {
-      kind: 'embed',
-      src: 'https://player.vimeo.com/video/123456789',
-    });
-  });
-
-  it('opens other addresses in a new tab and refuses anything unsafe', () => {
-    assert.equal(videoSource('https://www.loom.com/share/abc')?.kind, 'link');
-    assert.equal(videoSource('javascript:alert(1)'), null);
-    assert.equal(videoSource('//evil.example/x.mp4'), null);
-    assert.equal(videoSource(''), null);
-    assert.equal(videoSource(undefined), null);
-  });
-
-  it('hides the row when no guide has a video', () => {
-    assert.deepEqual(guidesWithVideo([{ slug: 'a' }, { slug: 'b', video: '' }]), []);
-    assert.equal(guidesWithVideo([{ slug: 'a', video: '/x.mp4' }]).length, 1);
+describe('what Home promises', () => {
+  it('owns up to quick updates that publish at once', () => {
+    assert.match(publicLine(), /^Nothing is public/);
+    assert.match(
+      publicLine([{ job: { kind: 'link' } }, { job: { kind: 'schedule' } }]),
+      /^Nothing/,
+    );
+    assert.match(publicLine([{ job: { kind: 'create', draft: true } }]), /^Nothing/);
+    assert.match(publicLine([{ job: { kind: 'toggle' } }]), /straight away/);
   });
 });

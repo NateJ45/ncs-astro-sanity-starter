@@ -38,7 +38,9 @@ with their own markers and density, and five Homes, below.
    `studio-needs`, `studio-notifications`, `studio-palette`, `studio-phone-preview`, `studio-places`, `studio-ready`,
    `studio-shortcuts`, `studio-stale`, `studio-status`, `studio-time-groups`), two tests with no library
    (`studio-css-nested-has`, `studio-tour-anchors`), `tools/studio-bench/{server,shoot,docs}.mjs` and this guide. Then it
-   names any file or package the site lacks. No existing PORTABLE file changes.
+   names any file or package the site lacks. Since card 242 it also copies the Site Guide (`src/sanity/kit/guide/` and the
+   kit files it touches), removes the shared files that card retired, and lists what is left for the site to change
+   (`docs/agent/studio-guides.md`, "Move a site to it").
 
 2. **If it says `src/sanity/pageBuilderConfig.ts` is missing** (a site with no page builder), write one with
    `export const SECTION_HOST_TYPES: Readonly<Record<string, string>> = {};`.
@@ -190,7 +192,7 @@ column), `board` (greeting beside the actions, then an even grid), `split` (a wi
 Studio kit's own Home, unchanged).
 
 `home.cards` is an array of columns, each an array of card names or components of the site's own: `website`, `needs`, `coming`, `recent`, `visitors`,
-`checklist`, and the kit's `week`, `newsletter`, `pages`, `videos`, `rail` (the site's `homeRail` cards). Leave it out for
+`checklist`, and the kit's `week`, `newsletter`, `pages`, `rail` (the site's `homeRail` cards). Leave it out for
 the arrangement's own order. A card with nothing to say does not draw. Also `actions` (default: the kit's
 `quickActions`), `line` (a sentence under the greeting), `art`, `greeting` (`band`, `plain`, `filled`), `checklist` (a
 setup list with steps that tick themselves from a query), `thumbnail: false` (no live picture of the website) and `extra` (the site's own
@@ -240,7 +242,10 @@ stylesheet and fails if a Sanity upgrade renames one.
 - `sections.words`, `sections.suggested`, `sections.tabs`, `sections.picture`, `sections.drawings`: the "Add a section"
   window and the section editor.
 - `stale`: what "Needs you" calls out of date. `bell.sources`: the site's own notices. `emptyArt`: drawings for empty
-  lists. `preview.pages`: the fixed pages in the Live preview's list. `timeZone`.
+  lists. `preview.pages`: the fixed pages in the Live preview's list. `preview.menu`: how
+  "Add to menu" in that list works, `'list'` (an entry in Site settings' `navItems`, the default), `'switch'` (the page's own
+  `addToMainNav`, only where the Header reads it) or `false`; `preview.menuMax`: how many items fit, 6 unless said. Both write
+  drafts (`src/lib/preview-menu.ts`). `timeZone`.
 
 ### Limits on a page's sections
 

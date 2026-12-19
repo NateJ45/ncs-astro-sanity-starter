@@ -29,11 +29,14 @@ import { useClient, useSchema, useWorkspace } from 'sanity';
 import { useRouter } from 'sanity/router';
 import { ArrowRightIcon } from '@sanity/icons/ArrowRight';
 import { BoltIcon } from '@sanity/icons/Bolt';
+import { BookIcon } from '@sanity/icons/Book';
 import { EarthGlobeIcon } from '@sanity/icons/EarthGlobe';
 import { HelpCircleIcon } from '@sanity/icons/HelpCircle';
 import { SearchIcon } from '@sanity/icons/Search';
 import { API_VERSION, TOUR_OPEN_EVENT } from '../../kit/shared';
 import { studioTargetPath, type StudioTarget } from '../../../lib/studio-kit';
+import { guideContents } from '../../../lib/guide-wiki';
+import type { KitConfig } from '../../kit/types';
 import {
   arrangePalette,
   canSearchDocs,
@@ -76,7 +79,7 @@ function readRecents(): string[] {
   }
 }
 
-export function CommandPalette() {
+export function CommandPalette({ guide }: { guide?: KitConfig['guide'] }) {
   const [open, setOpen] = useState(false);
   const returnTo = useRef<HTMLElement | null>(null);
   const skipReturn = useRef(false);
@@ -116,10 +119,16 @@ export function CommandPalette() {
   }, [open]);
 
   if (!open || typeof document === 'undefined') return null;
-  return createPortal(<PaletteDialog onClose={close} />, document.body);
+  return createPortal(<PaletteDialog onClose={close} guide={guide} />, document.body);
 }
 
-function PaletteDialog({ onClose }: { onClose: (restore?: boolean) => void }) {
+function PaletteDialog({
+  onClose,
+  guide,
+}: {
+  onClose: (restore?: boolean) => void;
+  guide?: KitConfig['guide'];
+}) {
   const { tools, basePath } = useWorkspace();
   const schema = useSchema();
   const client = useClient({ apiVersion: API_VERSION });
@@ -198,6 +207,22 @@ function PaletteDialog({ onClose }: { onClose: (restore?: boolean) => void }) {
         Icon: a.icon ?? BoltIcon,
       });
     }
+    // The Site Guide's pages (card 242), found by title, summary or heading.
+    if (tools.some((t) => t.name === 'site-guide')) {
+      for (const g of guide?.guides ?? []) {
+        rows.push({
+          id: `guide:${g.slug}`,
+          section: 'Guides',
+          label: g.title,
+          hint: g.lead,
+          keywords: guideContents(g)
+            .map((h) => h.text)
+            .join(' '),
+          action: { kind: 'go', target: { tool: 'site-guide', guide: g.slug } },
+          Icon: BookIcon,
+        });
+      }
+    }
     rows.push(
       {
         id: 'do:site',
@@ -235,7 +260,7 @@ function PaletteDialog({ onClose }: { onClose: (restore?: boolean) => void }) {
       },
     );
     return rows;
-  }, [tools, hasContent, makes.length]);
+  }, [tools, hasContent, makes.length, guide]);
 
   // Documents: from the second letter, after a short pause, newest guess wins.
   useEffect(() => {

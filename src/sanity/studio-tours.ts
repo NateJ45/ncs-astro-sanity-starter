@@ -10,8 +10,8 @@
 // Each stop's `anchor` is what gets the spotlight:
 //   - a kit hook: 'home-banner', 'home-quick-actions', 'home-this-week',
 //     'home-is-it-live', 'home-fix-it', 'home-coming-up', 'home-recent',
-//     'home-pick-up', 'home-ask', 'home-visitors', 'home-pages', 'home-videos',
-//     'home-help', 'quick-list', 'guide-index', 'guide-videos', 'navbar-status';
+//     'home-pick-up', 'home-ask', 'home-visitors',
+//     'home-help', 'quick-list', 'guide-index', 'navbar-status';
 //   - a Quick update tile: 'quick:<form id>' ('quick:post-photo');
 //   - the side menu and top bar: 'tool-<tool name>' ('tool-structure'), 'shell-rail',
 //     'shell-search', 'shell-new', 'shell-bell', 'shell-account'; the tables, the editor and the
@@ -38,14 +38,14 @@ export const TOURS: TourDef[] = [
         title: 'This is Home',
         short: 'Home',
         meaning: 'home',
-        body: 'Home opens first every time. It shows what to do this week, whether your last change is on the website yet, and anything that needs fixing.',
+        body: 'Home opens first every time. It shows whether your last change is on the website yet, and anything that needs you.',
       },
       {
         anchor: 'home-quick-actions',
         title: 'The jobs you do most',
         short: 'Jobs',
         meaning: 'post',
-        body: 'These tiles go straight to the everyday jobs. Quick update has the short ones, made for a phone.',
+        body: 'These buttons go straight to the everyday jobs. Quick update has the short ones, made for a phone.',
       },
       {
         anchor: 'tool-structure',
@@ -55,17 +55,24 @@ export const TOURS: TourDef[] = [
         body: 'Content in the side menu holds every page and list. Open one, change the words or pictures, and nothing is public yet.',
       },
       {
+        anchor: 'shell-search',
+        title: 'Find anything',
+        short: 'Search',
+        meaning: 'search',
+        body: 'Type part of the name of a page, a list or a guide, and press Enter.',
+      },
+      {
         title: 'Nothing is public until you press Publish',
         short: 'Publish',
         meaning: 'publishing',
-        body: 'Your changes are private until you press the green Publish button. After that the website updates itself in a few minutes.',
+        body: 'Your changes are private until you press Publish, at the top right of whatever you are editing. After that the website updates itself in a few minutes. A quick update is the exception: its button puts it on the website straight away.',
       },
       {
         anchor: 'home-help',
         title: 'Help is always one click away',
         short: 'Help',
         meaning: 'help',
-        body: 'The Site Guide has step-by-step help for every job, and you can print any of it. "Show me around" here brings this tour back.',
+        body: 'The Site Guide has a short page for every job, and you can search it or print it. "Show me around" here brings this tour back.',
       },
     ],
   },
@@ -75,16 +82,16 @@ export const TOURS: TourDef[] = [
     tool: 'home',
     steps: [
       {
-        anchor: 'home-this-week',
-        title: 'This week',
-        meaning: 'step',
-        body: 'The jobs that come around every week. Each one checks itself when it is done.',
-      },
-      {
         anchor: 'home-is-it-live',
-        title: 'Is it live?',
+        title: 'Your website',
         meaning: 'publishing',
         body: 'After you publish, this says when the website has caught up, usually within a few minutes.',
+      },
+      {
+        anchor: 'home-fix-it',
+        title: 'Needs you',
+        meaning: 'checkup',
+        body: 'Drafts you have not published, new messages, and things worth fixing. The button on a row opens it.',
       },
       {
         anchor: 'home-recent',
@@ -111,7 +118,7 @@ export const TOURS: TourDef[] = [
 
 export const WELCOME: WelcomeConfig = {
   title: 'Welcome to your website editor',
-  body: 'This is where you look after the website. You cannot break anything by looking around: nothing changes for visitors until you press Publish.',
+  body: 'This is where you look after the website. You cannot break anything by looking around: visitors see a change only once you publish it.',
   points: [
     'Home shows what needs doing this week.',
     'Quick update has the short jobs, made for a phone.',
@@ -120,6 +127,15 @@ export const WELCOME: WelcomeConfig = {
 };
 
 export const WHATS_NEW: WhatsNewEntry[] = [
+  {
+    date: '2026-12-19',
+    title: 'A new Site Guide',
+    items: [
+      'Every page is rewritten for the new editor, one job to a page.',
+      'Search it by any word, or from the search box at the top of the Studio.',
+      '"Something\u2019s wrong?" lists the common problems and how to fix them.',
+    ],
+  },
   {
     date: '2026-12-18',
     title: 'A new look for the editor',
@@ -132,11 +148,10 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   },
   {
     date: '2026-10-19',
-    title: 'Tours and videos',
+    title: 'Show me around',
     items: [
       'Show me around, on Home and in the Site Guide, walks you through the editor.',
       'How this screen works explains the screen you are on.',
-      'Some guides now have a short video showing the job.',
     ],
     tour: 'first-run',
   },

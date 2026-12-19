@@ -77,6 +77,8 @@ Clients build their own pages (PORTS.md card 109): page templates (`src/sanity/p
 
 The Studio's frame (side menu, top bar, Home, tables, editor, section windows, preview outline; PORTS.md card 241) is `src/sanity/interface/`, all PORTABLE. This site's choices are ONE file, `src/sanity/studioInterface.config.ts`; `{}` is a complete Studio, `enabled: false` puts the old frame back and `editor.enabled: false` only the plain editor. Sanity's private names are imported in `internals.ts` and nowhere else. Look at any Studio change with `node tools/studio-bench/shoot.mjs` (no sign-in, writes nothing). `...studio.last` is the last plugin. Full notes: `docs/agent/studio-interface.md`.
 
+The Studio's guides (`src/sanity/guides/`, card 242) are a wiki with no video clips. Rename a button, menu or field and `guide-wording.test.ts` names each guide to fix; how to write one is in `docs/agent/studio-guides.md`.
+
 ## Live draft preview
 
 The `/preview/**` stack (second Sanity client with stega, SSE proxy, instant text, morph refresh, in-canvas controls) is the most fragile area. Never compare or measure a stega-encoded string, never poll instead of the SSE proxy, `/preview/**` must send `Cache-Control: no-store`, and the `/preview/live` listen must stay `visibility: 'query'`. Everything else is in `.claude/rules/preview-stack.md`, which loads when you touch preview files; read PORTS.md cards 29-29d before touching the refresh loop.

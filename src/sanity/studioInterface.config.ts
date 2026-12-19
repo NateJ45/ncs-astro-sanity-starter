@@ -17,6 +17,8 @@ import { site } from '../data/site';
 
 export const studioInterfaceConfig: StudioInterfaceConfig = {
   timeZone: site.timeZone,
+  // Header.astro reads a page's "Show in the top menu" switch, so "Add to menu" turns it on.
+  preview: { menu: 'switch' },
   content: {
     // The New menu, most used first.
     newItems: [

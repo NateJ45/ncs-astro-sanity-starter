@@ -4,7 +4,7 @@
 // The Studio kit's own cards, inside this Home
 // =============================================================================
 // Nothing the kit's Home offered is lost: this week's jobs, the newsletter, the map of
-// every page, the how-to films and the site's own rail cards are drawn here from the same
+// every page and the site's own rail cards are drawn here from the same
 // kit.config.ts settings. A card whose setting is empty draws nothing.
 //
 // This week keeps the kit's rules (checklist() in src/lib/studio-kit.ts) and the kit's
@@ -17,7 +17,6 @@ import { useToast } from '@sanity/ui/toast';
 import type { KitConfig } from '../../kit/types';
 import { API_VERSION, useStudioLink } from '../../kit/shared';
 import { PagesMap, Panel, Quiet } from '../../kit/HomeCards';
-import { GuideVideos, hasVideo } from '../../kit/GuideVideos';
 import { CheckPath, KitAction, KitLoading } from '../../kit/ui';
 import { NewsletterCard } from '../../mail/MailHome';
 import { checklist, weekDocId, weekKey, weekStart, WEEK_TYPE } from '../../../lib/studio-kit';
@@ -146,27 +145,6 @@ export function NewsCard({ config }: { config: KitConfig }) {
 
 export function PagesCard({ config }: { config: KitConfig }) {
   return config.pages?.length ? <PagesMap groups={config.pages} /> : null;
-}
-
-export function VideosCard({ config }: { config: KitConfig }) {
-  const linkTo = useStudioLink();
-  const guide = linkTo({ tool: 'site-guide' });
-  if (!config.features.guide || !config.guide.guides.some(hasVideo)) return null;
-  return (
-    <Panel title="Watch how it is done" meaning="preview" tour="home-videos">
-      <GuideVideos
-        guides={config.guide.guides}
-        max={3}
-        footer={(hidden) =>
-          hidden > 0 ? (
-            <KitAction quiet href={guide.href} onClick={guide.onClick}>
-              {`${hidden} more in the Site Guide`}
-            </KitAction>
-          ) : null
-        }
-      />
-    </Panel>
-  );
 }
 
 export function RailCards({ config }: { config: KitConfig }) {

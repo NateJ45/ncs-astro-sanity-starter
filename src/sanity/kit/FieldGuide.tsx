@@ -23,6 +23,7 @@ import { useState, type ComponentType } from 'react';
 import type { FieldProps, SchemaType } from 'sanity';
 import { Dialog } from '@sanity/ui';
 import { drawsOwnHeader, fieldGuideLookup, type FieldGuideLink } from '../../lib/studio-kit';
+import { findGuide } from '../../lib/studio-look';
 import type { GuideViewProps, KitConfig } from './types';
 import { KitScope, Marker } from './ui';
 
@@ -59,9 +60,9 @@ export function makeFieldGuide(config: KitConfig): ComponentType<FieldProps> | n
   };
 
   function GuideDialog({ link, onClose }: { link: FieldGuideLink; onClose: () => void }) {
-    // "See also" inside the dialog opens that guide here, at its top.
+    // A link to another guide opens it here.
     const [at, setAt] = useState<FieldGuideLink>(link);
-    const guide = config.guide.guides.find((g) => g.slug === at.guide);
+    const guide = findGuide(config.guide.guides, at.guide);
     const View = viewFor(at.guide);
     return (
       <Dialog
@@ -73,7 +74,7 @@ export function makeFieldGuide(config: KitConfig): ComponentType<FieldProps> | n
         <View
           variant="panel"
           section={at.section}
-          onOpen={(slug) => known.has(slug) && setAt({ guide: slug })}
+          onOpen={(slug, section) => known.has(slug) && setAt({ guide: slug, section })}
         />
       </Dialog>
     );

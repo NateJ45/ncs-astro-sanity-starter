@@ -220,8 +220,8 @@ export interface TourStep {
 export interface GuideViewProps {
   /** 'panel' in the narrow "Help for this page" inspector. */
   variant?: 'page' | 'panel';
-  /** Opens another guide in place (See also). Without it the view decides. */
-  onOpen?: (slug: string) => void;
+  /** Opens another guide in place (a link in the text, a related guide). Without it the view decides. */
+  onOpen?: (slug: string, section?: string) => void;
   /**
    * A heading of this guide to open at (card 134, the field "How to" chip):
    * the view scrolls to it and moves focus there. Unknown text is ignored.
@@ -245,12 +245,16 @@ export interface KitGuide {
   /** Who does this job (card 41): drawn as a stone tag under the title. */
   diy?: 'self' | 'ask' | 'mixed';
   /**
-   * A short clip showing the job (PORTS.md card 115): a file in public/
-   * ("/guides/post-a-notice.mp4"), a YouTube or Vimeo link, or any https
-   * address (opens in a new tab). Guides with one show in "Watch how it is
-   * done" on Home and in the Site Guide; with none, the row hides itself.
+   * The day someone last followed the guide in the Studio and found it right, "2026-12-19"
+   * (card 242). Shown under the title. Change it only after doing that.
    */
-  video?: string;
+  checked?: string;
+  /** Optional page facts and filing (card 242): see WikiGuide in src/lib/guide-wiki.ts. */
+  group?: string;
+  was?: string[];
+  takes?: string;
+  cost?: string;
+  ready?: string[];
 }
 
 /**
@@ -357,6 +361,8 @@ export interface KitConfig {
   guide: {
     guides: KitGuide[];
     categories: readonly string[];
+    /** Slugs for "Start here" on the Site Guide's first page (card 242). Default: the first four. */
+    start?: string[];
     /**
      * Renders one guide by slug (the site's GuideView), for the desk and the
      * "Help for this page" panel, which passes variant 'panel' (card 128).

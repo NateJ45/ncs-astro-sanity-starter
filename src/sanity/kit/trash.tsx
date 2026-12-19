@@ -310,7 +310,7 @@ export function EmptyTrashPane() {
           meaning="trash"
           icon={TrashIcon}
           title="Nothing in the Trash"
-          lead='When you press "Move to Trash" on a page, a post or anything else, a copy waits here, so you can bring it back with one click.'
+          lead='When you press "Move to Trash" on something, a copy waits here, so you can bring it back with one click.'
         />
       </KitScope>
     </Box>

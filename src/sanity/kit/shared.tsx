@@ -88,7 +88,7 @@ export function tabStorage(): Storage | null {
 }
 
 /** localStorage, or null where the browser blocks it. */
-function siteStorage(): Storage | null {
+export function siteStorage(): Storage | null {
   try {
     return typeof window === 'undefined' ? null : window.localStorage;
   } catch {

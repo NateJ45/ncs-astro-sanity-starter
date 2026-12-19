@@ -1,16 +1,17 @@
 // PORTABLE: canonical copy - ncs-astro-sanity-starter is the library of record for this file
 // Foundation, edit with care
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useClient } from 'sanity';
+import { useClient, useSchema } from 'sanity';
 import { usePresentationNavigate, usePresentationParams } from 'sanity/presentation';
 import { Box, Button, Card, Flex, Spinner, Stack, Text } from '@sanity/ui';
-import { Menu, MenuButton, MenuItem } from '@sanity/ui/menu';
+import { Menu, MenuButton, MenuDivider, MenuItem } from '@sanity/ui/menu';
 import { useToast } from '@sanity/ui/toast';
 import { AddIcon } from '@sanity/icons/Add';
 import { ArchiveIcon } from '@sanity/icons/Archive';
 import { CopyIcon } from '@sanity/icons/Copy';
 import { EllipsisVerticalIcon } from '@sanity/icons/EllipsisVertical';
 import { LaunchIcon } from '@sanity/icons/Launch';
+import { RemoveCircleIcon } from '@sanity/icons/RemoveCircle';
 import { RestoreIcon } from '@sanity/icons/Restore';
 import { ShareIcon } from '@sanity/icons/Share';
 import { SINGLETON_PREVIEW_PATHS } from '../../resolve';
@@ -18,11 +19,19 @@ import {
   addSectionToPage,
   duplicatePage,
   setPageArchived,
+  setPageInMenu,
   type PageOpsClient,
 } from '../../pageOps';
 import { SECTION_HOST_TYPES } from '../../pageBuilderConfig';
 import { sectionLabel } from '../../../lib/page-checks';
 import { startNav, stepNav, toPreviewPath, type PendingNav } from '../../../lib/preview-navigation';
+import {
+  menuControl,
+  readTopMenu,
+  type PreviewMenuMode,
+  type RawMenuSettings,
+  type TopMenu,
+} from '../../../lib/preview-menu';
 import { sectionEditorOn, ui } from '../../../lib/studio-interface';
 import { navigatorTab, pageLabel, type NavigatorTab } from '../../../lib/preview-outline';
 import { SHARE_LINK_TTL_PHRASE, useShareDraftLink } from '../../components/shareDraftLink';
@@ -42,6 +51,8 @@ import { usePreviewStyles } from './preview.css';
 //  - Grouping: "Main pages" (the built-in singletons, in site-nav order) and
 //    "Custom pages" (`page` docs an editor created).
 //  - A live-page link per published row.
+//  - An "In menu" mark, with Add to menu / Remove from menu in the row's "..."
+//    (src/lib/preview-menu.ts). Both write drafts: nothing changes until Publish.
 //  - A "Copy share link" button per row: mints a one-hour link that shows the
 //    CURRENT DRAFT of that page to someone with no Sanity login. See
 //    ../../components/shareDraftLink.tsx for the handshake and why an hour is the ceiling.
@@ -83,6 +94,16 @@ const TAB_KEY = 'ncs.preview.navigatorTab';
 
 const APIV = '2026-05-01';
 
+/** How this site puts a page in its menu, or null when it cannot be done from here. */
+function menuModeFor(schema: ReturnType<typeof useSchema>): PreviewMenuMode | null {
+  const asked = ui().preview?.menu ?? 'list';
+  if (asked === false) return null;
+  const [type, field] =
+    asked === 'switch' ? ['page', 'addToMainNav'] : ['siteSettings', 'navItems'];
+  const t = schema.get(type) as { fields?: { name: string }[] } | undefined;
+  return t?.fields?.some((f) => f.name === field) ? asked : null;
+}
+
 /**
  * Main pages in the order a visitor meets them: the site's own list (`preview.pages` in
  * studioInterface.config.ts), else every page with a fixed address (src/sanity/resolve.ts). The
@@ -117,6 +138,8 @@ export interface NavRow {
   hasPublished: boolean;
   archived: boolean;
   group: Group;
+  /** The page's own "Show in the top menu" switch (src/lib/preview-menu.ts). */
+  switchedOn?: boolean;
 }
 
 /** One saved section (a `sectionPreset` document), ready to add to a page. */
@@ -177,8 +200,9 @@ export async function fetchRows(client: ReturnType<typeof useClient>): Promise<N
         title?: string;
         slug?: { current?: string };
         archived?: boolean;
+        addToMainNav?: boolean;
       }[]
-    >('*[_type == "page"]{ _id, _type, title, slug, archived }'),
+    >('*[_type == "page"]{ _id, _type, title, slug, archived, addToMainNav }'),
   ]);
 
   const byType = new Map<string, { draft: boolean; published: boolean }>();
@@ -218,9 +242,18 @@ export async function fetchRows(client: ReturnType<typeof useClient>): Promise<N
       hasPublished: published,
       archived,
       group: archived ? 'Archived' : 'Custom pages',
+      switchedOn: doc.addToMainNav === true,
     });
   }
   return rows;
+}
+
+/** Site settings' menu, for the "In menu" mark. Both twins: the draft wins. */
+async function fetchMenu(client: ReturnType<typeof useClient>): Promise<TopMenu> {
+  const settings = await client.fetch<RawMenuSettings[]>(
+    '*[_id in ["siteSettings", "drafts.siteSettings"]]{ _id, navItems }',
+  );
+  return readTopMenu(settings ?? []);
 }
 
 /**
@@ -289,6 +322,11 @@ export function PreviewNavigator() {
   const toast = useToast();
   const { share, sharing } = useShareDraftLink();
 
+  const schema = useSchema();
+  const [menu, setMenu] = useState<TopMenu | null>(null);
+  const menuMode = menuModeFor(schema);
+  const menuMax = ui().preview?.menuMax ?? 6;
+
   const refetch = useCallback(() => {
     fetchRows(client)
       .then(setRows)
@@ -296,7 +334,12 @@ export function PreviewNavigator() {
     fetchPresets(client)
       .then(setPresets)
       .catch(() => setPresets([]));
-  }, [client]);
+    if (menuMode) {
+      fetchMenu(client)
+        .then(setMenu)
+        .catch(() => setMenu(null));
+    }
+  }, [client, menuMode]);
 
   useEffect(() => {
     refetch();
@@ -306,7 +349,7 @@ export function PreviewNavigator() {
     let timer: ReturnType<typeof setTimeout> | undefined;
     const sub = client
       .listen(
-        '*[_type in ["page", "sectionPreset"]]',
+        '*[_type in ["page", "sectionPreset", "siteSettings"]]',
         {},
         { visibility: 'query', events: ['mutation'] },
       )
@@ -462,6 +505,39 @@ export function PreviewNavigator() {
       }
     },
     [client, refetch, toast],
+  );
+
+  // ---- Add to menu / Remove from menu (src/lib/preview-menu.ts) ----
+  const changeMenu = useCallback(
+    async (row: NavRow, add: boolean) => {
+      setBusyId(row.id);
+      try {
+        if (!menuMode) return;
+        const changed = await setPageInMenu(
+          client as unknown as PageOpsClient,
+          { id: row.id, label: row.label, switchedOn: row.switchedOn === true },
+          add,
+          menuMode,
+          menu?.paths.get(row.id),
+        );
+        refetch();
+        const names = changed.map((c) => (c === 'page' ? `"${row.label}"` : 'Site settings'));
+        toast.push({
+          status: 'success',
+          title: add
+            ? `"${row.label}" is in the top menu`
+            : `"${row.label}" is out of the top menu`,
+          description: `Publish ${names.join(' and ')} to make that live.`,
+          duration: 8000,
+        });
+      } catch (err) {
+        console.error('[navigator] menu change failed', err);
+        toast.push({ status: 'error', title: 'Could not change the menu. Please try again.' });
+      } finally {
+        setBusyId(null);
+      }
+    },
+    [client, menu, menuMode, refetch, toast],
   );
 
   const grouped = useMemo(() => {
@@ -642,6 +718,15 @@ export function PreviewNavigator() {
                 <Stack gap={1}>
                   {group.rows.map((r) => {
                     const active = pending ? pending.href === r.href : current === r.href;
+                    const inMenu =
+                      menuMode && menu && r.type === 'page' && !r.archived
+                        ? menuControl(
+                            menuMode,
+                            menu,
+                            { id: r.id, switchedOn: r.switchedOn === true },
+                            menuMax,
+                          )
+                        : null;
                     return (
                       <Flex key={r.id} align="center" gap={1}>
                         <Card
@@ -673,6 +758,11 @@ export function PreviewNavigator() {
                             >
                               {r.label}
                             </Text>
+                            {inMenu?.inMenu && (
+                              <Text size={0} muted style={{ flex: 'none', whiteSpace: 'nowrap' }}>
+                                In menu
+                              </Text>
+                            )}
                             <StatusDot row={r} />
                           </Flex>
                         </Card>
@@ -714,7 +804,7 @@ export function PreviewNavigator() {
                                 padding={2}
                                 icon={EllipsisVerticalIcon}
                                 disabled={busyId === r.id}
-                                title="Copy or archive this page"
+                                title="Copy this page, archive it, or change the top menu"
                                 aria-label={`More actions for ${r.label}`}
                               />
                             }
@@ -725,6 +815,26 @@ export function PreviewNavigator() {
                                   text="Duplicate"
                                   onClick={() => void duplicateRow(r)}
                                 />
+                                {inMenu && (
+                                  <>
+                                    <MenuDivider />
+                                    <MenuItem
+                                      icon={inMenu.inMenu ? RemoveCircleIcon : AddIcon}
+                                      text={inMenu.inMenu ? 'Remove from menu' : 'Add to menu'}
+                                      disabled={Boolean(inMenu.blocked)}
+                                      title={inMenu.blocked}
+                                      onClick={() => void changeMenu(r, !inMenu.inMenu)}
+                                    />
+                                    {inMenu.blocked && (
+                                      <Box paddingX={3} paddingBottom={2} style={{ maxWidth: 240 }}>
+                                        <Text size={0} muted>
+                                          {inMenu.blocked}
+                                        </Text>
+                                      </Box>
+                                    )}
+                                    <MenuDivider />
+                                  </>
+                                )}
                                 {r.archived ? (
                                   <MenuItem
                                     icon={RestoreIcon}

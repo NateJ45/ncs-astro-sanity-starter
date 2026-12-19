@@ -1,13 +1,12 @@
 // PORTABLE: canonical copy - ncs-astro-sanity-starter is the library of record for this file
 // Foundation, edit with care
 // =============================================================================
-// A local Studio to film and photograph (PORTS.md card 137)
+// A local Studio to photograph (PORTS.md card 137)
 // =============================================================================
-// Shared by tools/guide-shots/capture.mjs and tools/tutorial-videos/record.mjs.
-// It finds or starts the dev server, opens the Studio in Playwright's Chromium
+// Used by tools/guide-shots/capture.mjs. It finds or starts the dev server, opens the Studio in Playwright's Chromium
 // (light, 1280 wide by default), covers the account avatar and the editor's
 // name, refuses every write to Sanity unless asked, and plays steps (click,
-// type, wait, a highlight ring, a visible cursor) from a script file.
+// type, wait) from shots.json.
 //
 // Where it points: `base`, default http://localhost:4321/kit-harness/studio,
 // the real Studio signed in as a pretend administrator (card 128). Reads of a
@@ -16,7 +15,7 @@
 //
 // One run at a time: runLock() takes tools/.studio-media.lock (git-ignored).
 // Wrap the whole command in the machine's build lock too when other agents
-// may be building (docs/agent/studio-kit.md, "Pictures and videos").
+// may be building (docs/agent/studio-kit.md, "Pictures").
 // =============================================================================
 
 import { spawn, execFileSync } from 'node:child_process';
@@ -136,40 +135,17 @@ function coverScript(selectors, names) {
   })();`;
 }
 
-/** The visible cursor and the highlight ring, drawn over the page for videos. */
-const CURSOR_SCRIPT = `(() => {
-  const ready = () => {
-    if (!document.body) return requestAnimationFrame(ready);
-    const c = document.createElement('div');
-    c.id = '__tut-cursor';
-    c.style.cssText = 'position:fixed;left:0;top:0;width:22px;height:30px;z-index:2147483647;pointer-events:none;transition:transform .45s cubic-bezier(.3,.7,.3,1);transform:translate(640px,360px)';
-    c.innerHTML = '<svg width="22" height="30" viewBox="0 0 26 34"><path d="M2 2 L2 26 L8 20.5 L12.5 31 L16.5 29.3 L12 19 L20 19 Z" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/></svg>';
-    document.body.appendChild(c);
-  };
-  ready();
-  window.__tutMove = (x, y) => { const c = document.getElementById('__tut-cursor'); if (c) c.style.transform = 'translate(' + x + 'px,' + y + 'px)'; };
-  window.__tutRing = (r, ms) => {
-    const d = document.createElement('div');
-    d.style.cssText = 'position:fixed;z-index:2147483646;pointer-events:none;border:3px solid #c2410c;border-radius:10px;box-shadow:0 0 0 4px rgba(255,255,255,.85)';
-    Object.assign(d.style, { left: r.x - 6 + 'px', top: r.y - 6 + 'px', width: r.width + 12 + 'px', height: r.height + 12 + 'px' });
-    document.body.appendChild(d);
-    setTimeout(() => d.remove(), ms);
-  };
-})();`;
-
 /**
- * Chromium on the Studio. `video` records to that folder (Playwright's webm).
+ * Chromium on the Studio.
  * `quiet` marks the kit's welcome, tours and What's new as seen, so they do not
- * cover the screen (pass false to film them).
+ * cover the screen (pass false to photograph them).
  */
 export async function openStudio({
   base = DEFAULT_BASE,
   viewport = { width: 1280, height: 800 },
   cover = {},
   allowWrites = false,
-  video,
   quiet = true,
-  cursor = false,
 } = {}) {
   let chromium;
   try {
@@ -183,19 +159,17 @@ export async function openStudio({
     deviceScaleFactor: 1,
     colorScheme: 'light',
     reducedMotion: 'reduce',
-    ...(video ? { recordVideo: { dir: video, size: viewport } } : {}),
   });
   const selectors = [...DEFAULT_COVER_SELECTORS, ...(cover.selectors ?? [])];
   const names = [...DEFAULT_COVER_NAMES, ...(cover.names ?? [])];
   await context.addInitScript({ content: coverScript(selectors, names) });
-  if (cursor) await context.addInitScript({ content: CURSOR_SCRIPT });
   if (quiet) {
     await context.addInitScript({
       content: `try { localStorage.setItem('ncs-studio-kit:quiet', '1'); } catch {}`,
     });
   }
   if (!allowWrites) {
-    // Never change the dataset from a recording: refuse mutations and actions.
+    // Never change the dataset from a picture run: refuse mutations and actions.
     await context.route(/\.sanity\.io\/.*\/data\/(mutate|actions)\//, (route) => route.abort());
     await context.route(/\.sanity\.io\/.*\/assets\/(images|files)\//, (route) =>
       route.request().method() === 'GET' ? route.continue() : route.abort(),
@@ -252,23 +226,8 @@ export function locate(page, target) {
   return page.locator(target).first();
 }
 
-async function moveCursor(page, loc) {
-  const box = await loc.boundingBox();
-  if (!box) return;
-  await page.evaluate(
-    ([x, y]) => window.__tutMove?.(x, y),
-    [box.x + box.width / 2, box.y + box.height / 2],
-  );
-  await page.waitForTimeout(500);
-}
-
-/**
- * Play one step. `onCaption(text)` is called when a caption starts. A click with
- * `fake: true` is drawn as a ring only (use it for Publish: writes are refused anyway).
- */
-export async function playStep(page, go, step, { onCaption = () => {}, cursor = false } = {}) {
-  const caption = step.do === 'caption' ? step.text : step.caption;
-  if (caption) onCaption(caption);
+/** Play one step (STEP_KINDS in scripts/lib/studio-media.mjs), then pause. */
+export async function playStep(page, go, step) {
   const t = step.target ? locate(page, step.target) : null;
   switch (step.do) {
     case 'goto':
@@ -281,47 +240,21 @@ export async function playStep(page, go, step, { onCaption = () => {}, cursor = 
       await t.scrollIntoViewIfNeeded();
       break;
     case 'hover':
-      if (cursor) await moveCursor(page, t);
       await t.hover();
       break;
     case 'click':
-      if (cursor) await moveCursor(page, t);
-      if (step.fake) {
-        const box = await t.boundingBox();
-        if (box) await page.evaluate(([b]) => window.__tutRing?.(b, 900), [box]);
-      } else {
-        await t.click();
-      }
+      await t.click();
       break;
     case 'type':
-      if (cursor) await moveCursor(page, t);
       await t.click();
       await page.keyboard.type(step.text, { delay: step.delay ?? 45 });
       break;
     case 'press':
       await page.keyboard.press(step.key);
       break;
-    case 'ring': {
-      if (cursor) await moveCursor(page, t);
-      const box = await t.boundingBox();
-      if (box)
-        await page.evaluate(([b, ms]) => window.__tutRing?.(b, ms), [box, step.hold ?? 1600]);
-      break;
-    }
     case 'wait':
-    case 'caption':
       break;
   }
-  const pause = step.do === 'wait' ? step.ms : (step.ms ?? (caption ? 1800 : 500));
+  const pause = step.do === 'wait' ? step.ms : (step.ms ?? 500);
   if (pause) await page.waitForTimeout(pause);
-}
-
-/** Is ffmpeg on PATH? */
-export function hasFfmpeg() {
-  try {
-    execFileSync('ffmpeg', ['-version'], { stdio: 'ignore' });
-    return true;
-  } catch {
-    return false;
-  }
 }

@@ -885,7 +885,7 @@ export const interfaceShell = definePlugin<ShellOptions>((options) => {
         data-icons={ui().menu?.showIcons === false ? 'off' : undefined}
       >
         <style>{interfaceVars() + atScale(SHELL_CSS)}</style>
-        <CommandPalette />
+        <CommandPalette guide={options.kit?.guide} />
         <StartFrom />
         <ShortcutsSheet />
         {!wide && <PhonePreviewOpener />}

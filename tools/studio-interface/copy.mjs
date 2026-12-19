@@ -1,24 +1,34 @@
 #!/usr/bin/env node
 // Foundation, edit with care
 // =============================================================================
-// Copy the Studio interface (PORTS.md card 241) from this starter into a site
+// Copy the Studio interface and the Site Guide (PORTS.md cards 241 and 242) into a site
 // =============================================================================
 //   node tools/studio-interface/copy.mjs ../../clients/some-site            # only says what it would do
 //   node tools/studio-interface/copy.mjs ../../clients/some-site --apply    # copies
 //
 // Run it from a starter checkout that is on the latest main. It copies the PORTABLE files byte for
-// byte and then reads every import in them: a file the site lacks is listed, with "copy it too"
+// byte, removes the shared files that card 242 retired, and then reads every import in them: a file the site lacks is listed, with "copy it too"
 // when the starter's copy is PORTABLE and "the site writes its own" when it is not. It never
-// touches sanity.config.ts or any file the site owns. The rest of the job is in
+// touches sanity.config.ts or any file the site owns; what is left to change there is listed at the end. The rest of the job is in
 // docs/agent/studio-interface.md, "Put it in a site".
 // =============================================================================
-import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+} from 'node:fs';
 import { dirname, join, posix, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const LIBS = [
   'editor-layout',
+  'guide-wiki',
+  'preview-menu',
   'preview-outline',
   'section-editor',
   'section-hidden',
@@ -29,9 +39,12 @@ const LIBS = [
   'studio-desk-nav',
   'studio-editor-polish',
   'studio-field-text',
+  'studio-home',
   'studio-interface',
   'studio-interface-palette',
+  'studio-kit',
   'studio-launch',
+  'studio-look',
   'studio-needs',
   'studio-notifications',
   'studio-palette',
@@ -42,9 +55,40 @@ const LIBS = [
   'studio-stale',
   'studio-status',
   'studio-time-groups',
+  'studio-tour',
 ];
 /** Tests with no code file of their own. */
-const TESTS = ['studio-css-nested-has', 'studio-tour-anchors'];
+const TESTS = ['guide-wording', 'studio-css-nested-has', 'studio-tour-anchors'];
+/** The Site Guide (card 242) and the kit files it changed. */
+const GUIDE_FILES = [
+  'src/lib/studio-words.ts', // what guide-wording.test.ts reads the Studio's labels with
+  'src/sanity/kit/FieldGuide.tsx',
+  'src/sanity/kit/GuideTool.tsx',
+  'src/sanity/kit/HelpPanel.tsx',
+  'src/sanity/kit/HomeTool.tsx',
+  'src/sanity/kit/index.tsx',
+  'src/sanity/kit/shared.tsx',
+  'src/sanity/kit/types.ts',
+  'src/sanity/kit/trash.tsx',
+  'src/sanity/pageOps.ts',
+  'src/sanity/workflow/MessagesTool.tsx',
+  'scripts/lib/studio-media.mjs',
+  'scripts/lib/studio-media.test.mjs',
+  'tools/studio-media/session.mjs',
+  'tools/guide-shots/capture.mjs',
+  'docs/agent/studio-guides.md',
+];
+/** Shared files card 242 retired. The starter no longer has them, so a site's copy must go too. */
+const RETIRED = [
+  'src/lib/guide-videos.ts',
+  'src/lib/guide-videos.test.ts',
+  'src/sanity/kit/GuideVideos.tsx',
+  'src/sanity/kit/guide/GuideIndex.tsx',
+  'tools/tutorial-videos/record.mjs',
+  'tools/tutorial-videos/checkframes.mjs',
+];
+/** Copied only over a shared copy the site already has: a site may write its own. */
+const IF_PRESENT = ['src/sanity/guides/phoneGuides.ts', 'src/lib/studio-guides.test.ts'];
 
 const walk = (dir) =>
   readdirSync(join(ROOT, dir)).flatMap((n) => {
@@ -55,6 +99,8 @@ const files = [
   ...walk('src/sanity/interface'),
   ...LIBS.flatMap((n) => [`src/lib/${n}.ts`, `src/lib/${n}.test.ts`]),
   ...TESTS.map((n) => `src/lib/${n}.test.ts`),
+  ...walk('src/sanity/kit/guide'),
+  ...GUIDE_FILES,
   // The page the bench opens, so the two cannot drift apart.
   'src/sanity/kit/harness/Harness.tsx',
   'tools/studio-bench/server.mjs',
@@ -74,6 +120,10 @@ const site = resolve(target);
 if (site === ROOT) throw new Error('That is the starter itself.');
 
 const read = (f) => readFileSync(f, 'utf8').replace(/\r\n/g, '\n');
+for (const f of IF_PRESENT)
+  if (existsSync(join(site, f)) && read(join(site, f)).split('\n')[0].includes('PORTABLE:'))
+    files.push(f);
+
 let fresh = 0;
 let changed = 0;
 for (const f of files) {
@@ -86,6 +136,11 @@ for (const f of files) {
     mkdirSync(dirname(to), { recursive: true });
     copyFileSync(join(ROOT, f), to);
   }
+}
+for (const f of RETIRED) {
+  if (!existsSync(join(site, f))) continue;
+  console.log(`  ${apply ? 'removed' : 'to remove'}: ${f} (retired by card 242)`);
+  if (apply) rmSync(join(site, f));
 }
 console.log(`${files.length} files: ${fresh} new, ${changed} different, the rest the same.`);
 
@@ -102,7 +157,7 @@ for (const f of files.filter((x) => /\.(tsx?|mjs)$/.test(x))) {
         .split('/')
         .slice(0, spec.startsWith('@') ? 2 : 1)
         .join('/');
-      if (!have[name]) lacking.add(name);
+      if (!have[name] && !(name === 'playwright' && have['@playwright/test'])) lacking.add(name);
       continue;
     }
     const base = posix.join(posix.dirname(f), spec);
@@ -120,6 +175,27 @@ for (const [f, portable] of missing)
 for (const name of lacking) console.log(`  missing package: ${name}`);
 if (!existsSync(join(site, 'src/sanity/studioInterface.config.ts')))
   console.log('  to write: src/sanity/studioInterface.config.ts (the site owns it)');
+
+// What card 242 leaves for the site to change in files it owns.
+const own = (f, test, say) => {
+  if (existsSync(join(site, f)) && test.test(read(join(site, f))))
+    console.log(`  yours: ${f}: ${say}`);
+};
+for (const f of ['src/sanity/guides/videos.ts', 'public/guide-videos', 'tools/tutorial-videos'])
+  if (existsSync(join(site, f))) console.log(`  yours: delete ${f} (nothing reads it now)`);
+own(
+  'src/sanity/studio-tours.ts',
+  /anchor: '(guide-videos|home-videos)'/,
+  'a tour stop points at the clips, which are gone',
+);
+own('src/sanity/studioInterface.config.ts', /'videos'/, "take 'videos' out of home.cards");
+own('src/sanity/kit.config.ts', /^(?![\s\S]*\bstart:)/, 'add guide.start, the pages to read first');
+for (const f of ['content.ts', 'types.ts'])
+  own(
+    `src/sanity/guides/${f}`,
+    /\bvideo\??:|kind: 'video'|across: true|kind: 'h2'/,
+    "has clip fields; type the blocks as KitGuideBlock, add 'checked?' and rewrite the guides",
+  );
 console.log(
   apply ? `Copied into ${relative(process.cwd(), site) || site}.` : 'Nothing copied. Add --apply.',
 );
