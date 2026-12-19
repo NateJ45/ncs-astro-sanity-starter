@@ -13823,4 +13823,8 @@ or a secret). A site can still add such a tool as a plugin; the menu, the bell a
 sideways scroll and no page errors; the copied tests run inside a copy of each of the six sites. The starter has no
 Sanity project, so a signed-in check waits for the first site.
 
+**Fixed after the first merge:** a row that marks a section built into the page (`{ section: 'hero' }`) read "No heading
+yet" in the list and the preview outline. It now takes that choice's title from the schema (`markerName()` in
+`section-picker.ts`). Found by reid-design-site. A site that copied before this runs `copy.mjs` again.
+
 **Applied (card 241):** starter. fbc-auburn is the origin and keeps its own copy for now.

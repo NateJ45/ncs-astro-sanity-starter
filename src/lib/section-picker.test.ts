@@ -14,6 +14,7 @@ import {
   problemMessage,
   rowPosition,
   searchSections,
+  markerName,
   sectionHeadline,
   slotLabel,
   splitTitle,
@@ -176,6 +177,20 @@ describe('sectionHeadline', () => {
   it('is empty for a section with no words yet', () => {
     assert.equal(sectionHeadline({ _type: 'spacerSection' }), '');
     assert.equal(sectionHeadline(null), '');
+  });
+});
+
+describe('markerName', () => {
+  const list = [{ value: 'hero', title: 'Hero' }];
+  const marker = { fields: [{ name: 'section', type: { options: { list } } }] };
+  it('names a built-in section from its choice in the schema', () => {
+    assert.equal(markerName({ _type: 'homeSectionMarker', section: 'hero' }, marker), 'Hero');
+  });
+  it('is empty for an unknown choice and for ordinary sections', () => {
+    assert.equal(markerName({ section: 'gone' }, marker), '');
+    assert.equal(markerName({ section: 'hero' }, { fields: [] }), '');
+    assert.equal(markerName({ heading: '' }, marker), '');
+    assert.equal(markerName(null, undefined), '');
   });
 });
 

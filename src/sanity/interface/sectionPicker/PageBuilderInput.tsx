@@ -56,6 +56,7 @@ import {
   fieldTitleForPath,
   insertTarget,
   problemMessage,
+  markerName,
   sectionHeadline,
   slotLabel,
   suggestSections,
@@ -187,8 +188,17 @@ export function PageBuilderInput(props: ArrayOfObjectsInputProps) {
 
   // Where the dialog will put it, in words: "between Welcome and Visit".
   const names = useMemo(
-    () => sections.map((s) => sectionHeadline(s, 40) || describeSection(s._type ?? '').name),
-    [sections],
+    () =>
+      sections.map(
+        (s) =>
+          sectionHeadline(s, 40) ||
+          markerName(
+            s,
+            memberTypes.find((t) => t.name === s._type),
+          ) ||
+          describeSection(s._type ?? '').name,
+      ),
+    [sections, memberTypes],
   );
 
   const put = useCallback(

@@ -40,6 +40,7 @@ import {
   moveEvent,
   moveState,
   rowPosition,
+  markerName,
   sectionHeadline,
   sectionThumbnailPath,
 } from '../../../lib/section-picker';
@@ -233,7 +234,7 @@ export function SectionListItem(props: ItemProps) {
       <SectionRowCard
         type={type}
         name={describeSection(type, previewProps.schemaType.title).name}
-        headline={sectionHeadline(value)}
+        headline={sectionHeadline(value) || markerName(value, item.schemaType)}
         index={index}
         count={count}
         problems={problems}
