@@ -20,6 +20,7 @@
 
 ## Why teams of one use it
 
+- **A Studio that feels like the client's own.** A side menu, a Home page, content tables and a calm editor, arranged per site from one settings file (`docs/agent/studio-interface.md`).
 - **Edit on the page.** The Sanity Studio is embedded at `/studio` with a live draft preview: click the words you want to change, and add, duplicate, reorder or remove whole sections in place.
 - **Reskin in one command.** Palette, fonts, radius and a layout block (header, hero, density, card style) come from one brand config, so the next site does not look like the last one.
 - **Improvements travel.** `PORTS.md` is the registry of port cards that carry fixes to every site built from this starter (85 cards so far), and `scripts/sync-check.mjs` reports when a site's shared files have drifted.

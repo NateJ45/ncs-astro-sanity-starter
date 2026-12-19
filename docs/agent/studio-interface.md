@@ -1,0 +1,297 @@
+<!-- PORTABLE: canonical copy - ncs-astro-sanity-starter is the library of record for this file -->
+
+# The Studio interface
+
+Added 2026-12-19 (PORTS.md card 241). The frame around the Studio: a menu down the side with every list in it, a top
+bar with search, New, notices and the account, Home, content tables, a wide editor with cards and a "Ready to publish"
+list, the section windows, and an outline of the page beside the Live preview. First built for one client's site, then
+made general here: nothing in it names a site, a trade or a color.
+
+It sits on top of the Studio kit (`docs/agent/studio-kit.md`); it does not replace it. The kit still owns the tools, the
+staff view, Checkup, the guide, the tours, Trash and the weekly jobs.
+
+## The two halves
+
+| Half       | Where                                               | Who edits it                                          |
+| ---------- | --------------------------------------------------- | ----------------------------------------------------- |
+| Shared     | `src/sanity/interface/`, the `src/lib/` files below | The starter only. Every file is PORTABLE              |
+| Site's own | `src/sanity/studioInterface.config.ts`              | The site. One file, every key optional, `{}` is valid |
+
+With an empty config the menu comes from the tools and the desk (`structure.ts`), the tables, the editor cards and
+"Ready to publish" from the schema, and the colors, type and corners from `brand/brand.config.json`.
+
+Two sites should not look alike, so the config changes structure as well as color: three menu treatments
+with their own markers and density, and five Homes, below.
+
+## Put it in a site
+
+1. **Copy the shared files.** From an up-to-date starter checkout:
+
+   ```
+   node tools/studio-interface/copy.mjs <site folder>            # says what it would do
+   node tools/studio-interface/copy.mjs <site folder> --apply
+   ```
+
+   It copies `src/sanity/interface/**`, 22 libraries in `src/lib/` with their tests (`editor-layout`,
+   `preview-outline`, `section-editor`, `section-hidden`, `section-picker`, `studio-bulk`, `studio-collections`,
+   `studio-desk-nav`, `studio-editor-polish`, `studio-interface`, `studio-interface-palette`, `studio-launch`,
+   `studio-needs`, `studio-notifications`, `studio-palette`, `studio-phone-preview`, `studio-places`, `studio-ready`,
+   `studio-shortcuts`, `studio-stale`, `studio-status`, `studio-time-groups`), two tests with no library
+   (`studio-css-nested-has`, `studio-tour-anchors`), `tools/studio-bench/{server,shoot,docs}.mjs` and this guide. Then it
+   names any file or package the site lacks. No existing PORTABLE file changes.
+
+2. **If it says `src/sanity/pageBuilderConfig.ts` is missing** (a site with no page builder), write one with
+   `export const SECTION_HOST_TYPES: Readonly<Record<string, string>> = {};`.
+
+3. **Write `src/sanity/studioInterface.config.ts`.** Start from `{ timeZone: site.timeZone }`, look at it, then choose.
+
+4. **Wire `sanity.config.ts`** (the starter's is the worked example). `SINGLETON_TYPES` has to be declared above the
+   call:
+
+   ```ts
+   import { studioInterface } from './src/sanity/interface';
+   import { studioInterfaceConfig } from './src/sanity/studioInterface.config';
+   import { kitConfig as siteKit } from './src/sanity/kit.config';
+
+   const studio = studioInterface(studioInterfaceConfig, {
+     kit: siteKit,
+     desk: deskStructure,
+     theme: buildStudioTheme(STUDIO_FONTS), // whatever the site passed to `theme` before
+     singletons: SINGLETON_TYPES,
+     navbar: StudioWordmarkNavbar, // the bar to go back to when the interface is off
+     navigator: PreviewNavigator, // likewise, the Live preview's page list
+     // Only where the site has src/sanity/components/pageActions.tsx:
+     archive: { from: archivePageAction, to: archivePageActionWithPublish },
+   });
+   const kitConfig = studio.kit;
+   ```
+
+   | In `defineConfig`                            | Becomes                                                                            |
+   | -------------------------------------------- | ---------------------------------------------------------------------------------- |
+   | `theme`                                      | `studio.theme`                                                                     |
+   | `i18n.bundles`                               | the site's, then `...studio.bundles`                                               |
+   | `studio.components.navbar`                   | `studio.navbar`                                                                    |
+   | `structureTool({ structure })`               | `studio.structure`                                                                 |
+   | plugins, right after `structureTool`         | `...studio.editorPlugins` (before `presentationTool`)                              |
+   | `presentationTool({ components })`           | `studio.preview`                                                                   |
+   | plugins, right before `ncsStudioKit`         | `...studio.beforeKit`                                                              |
+   | plugins, the very last                       | `...studio.last`                                                                   |
+   | `schema.types`                               | wrap the site's list: `withBrandPreviews(studio.types(withEditorTypography(...)))` |
+   | `document.inspectors`                        | `(prev) => studio.inspectors(prev)`                                                |
+   | `document.actions`, its final `return [...]` | `return studio.actions([...])`                                                     |
+   | `releases`, `scheduledDrafts`, `tasks`       | `{ enabled: false }`                                                               |
+   | `document.comments`                          | `{ enabled: false }`                                                               |
+
+   Keep `ncsStudioKit(kitConfig)` written literally: a unit test looks for it. The kit still comes after every plugin
+   that adds a tool; only `brandIcons()` and `studio.last` (and `ncsPeopleTool`, as before) follow it.
+
+5. **Fix the tours.** The tabs across the top are gone, so `tool:structure` in `src/sanity/studio-tours.ts` becomes
+   `tool-structure`, and so on. `studio-tour-anchors.test.ts` lists every one to change. Words that say "in the top bar"
+   become "in the side menu".
+
+6. **Add `.studio-shots/` to `.gitignore`,** write `tools/studio-bench/screens.json` with a table and a document of the
+   site's own, and look (next section).
+
+7. Run `npm run check`, `npm run format:check`, `npm run test:unit`, the build and `npm run sync-check`.
+
+### What sites differ in
+
+- **No `pageActions.tsx`:** leave `archive` out. The Archived tab appears only for types with an `archived` field.
+- **The site's own editor actions, theme or navbar:** pass them in as the parts; they keep working, and they are what
+  comes back when the interface is off.
+- **The site's own tools:** they appear under "More" until `menu.groups` names them.
+- **A desk list that is already a table of its own** (the bulk-edit "as a table" list, card 117) stays in the menu beside
+  the new table. Both work; a site may drop the old one from its `structure.ts`.
+
+## Look at it
+
+`tools/studio-bench/shoot.mjs` runs the real `sanity.config.ts` signed in as a pretend administrator, answers every
+Sanity request from this computer (the site's `ci/sanity-snapshot.ndjson.gz`, or sample documents) and writes nothing
+anywhere.
+
+```
+node tools/studio-bench/shoot.mjs                                        # all screens, 320 375 1280 1440, light and dark
+node tools/studio-bench/shoot.mjs --only home,table --widths 1280 --schemes light
+node tools/studio-bench/shoot.mjs --looks quiet,ledger,poster --only home
+node tools/studio-bench/shoot.mjs --serve                                # leave it open to click around
+```
+
+Pictures land in `.studio-shots/`. It exits 1 when a screen scrolls sideways, throws, or never draws. It uses port 4587
+and refuses to start if something else has it (`--port` picks another).
+
+Two things it cannot show: the Live preview's page (it needs a real sign-in token) and Vision (it fails on the pretend
+client, with the interface off too). Check those signed in on the live Studio.
+
+On localhost only, `?studio-look=` tries a look without an edit: `quiet`, `ledger`, `poster`, `off` (the interface
+switched off) or `stock-editor` (only the editor switched off).
+
+## The config
+
+The types, with a comment on every key, are in `src/lib/studio-interface.ts`. The ones that matter most:
+
+### Switches
+
+| Key                            | Does                                                                              |
+| ------------------------------ | --------------------------------------------------------------------------------- |
+| `enabled: false`               | Sanity's own frame and the kit's own Home come back. Nothing else needs to change |
+| `editor.enabled: false`        | Sanity's plain editor comes back; the menu, Home and the tables stay              |
+| `editor.sections: false`       | Only the section windows go                                                       |
+| `editor.plain: ['type']`       | One type keeps Sanity's plain form                                                |
+| `content.plainLists: ['type']` | One type keeps Sanity's plain list                                                |
+
+### The menu
+
+| Key                       | Values                                                                                                           |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `treatment`               | `dark` (the brand's deep color), `light` (paper), `accent` (the brand color)                                     |
+| `marker`                  | `bar`, `fill` or `outline`: how the open screen is marked                                                        |
+| `headings`, `density`     | `caps`, `plain` or `none`; `roomy` or `compact`                                                                  |
+| `width`, `startCollapsed` | 200 to 320 pixels; start as icons only                                                                           |
+| `groups`, `foot`          | `[{ title: 'Work', tools: ['structure', 'presentation'] }]`, then the tool names pinned at the bottom            |
+| `showIcons`, `brand`      | `false` for words only; a component of the site's own in place of the mark and name. It may paint its own ground |
+| `hidden`                  | Tools the menu and search never list. They still open from a link                                                |
+| `lists`, `listItems`      | `open`, `always` or `group`; which lists, by desk id, in order, with the site's own names                        |
+| `icons`, `hints`          | Per tool name                                                                                                    |
+| `lead`, `name`, `mark`    | The words and mark at the top; `markShape` is `round`, `square` or `plain`                                       |
+| `recent`                  | How many recently edited documents to list; 0 for none                                                           |
+| `card`                    | A component of the site's own at the bottom: opening hours, a next event                                         |
+
+A tool in no group is never lost: it shows under "More". A tool someone's role does not have is skipped.
+
+**Rows that are not tools.** A group can mix tool names with links to a list, a document, one field of a document or
+something new, in any order:
+
+```ts
+groups: [
+  { title: '', tools: ['home'] },
+  {
+    title: 'The work',
+    tools: [
+      { title: 'Stories', to: { pane: 'journal' } }, // a folder opens on its main list
+      { title: 'Reviews', to: { pane: 'content;testimonial' } },
+      { title: 'Front page photos', to: { doc: 'homePage', field: 'gallery' } },
+      'media',
+    ],
+  },
+],
+hidden: ['structure', 'vision', 'schedules', 'releases'], // Content itself, once every list has a row
+```
+
+`fold: 'closed'` (or `'open'`) on a group lets its heading open and close it; a dot shows when something inside is
+waiting, and the group with the open screen stays open. `menu.texture` is a faint CSS background behind the menu.
+
+A list keeps its counts and is not repeated under Content. The desk ids are the ones in the Studio's address bar. Give
+`hidden` in full: it replaces the default (`schedules`, `releases`).
+
+### Home
+
+`home.arrangement` is the biggest choice: `columns` (a greeting band, then three columns), `focus` (one calm narrow
+column), `board` (greeting beside the actions, then an even grid), `split` (a wide column and a slim one) or `kit` (the
+Studio kit's own Home, unchanged).
+
+`home.cards` is an array of columns, each an array of card names or components of the site's own: `website`, `needs`, `coming`, `recent`, `visitors`,
+`checklist`, and the kit's `week`, `newsletter`, `pages`, `videos`, `rail` (the site's `homeRail` cards). Leave it out for
+the arrangement's own order. A card with nothing to say does not draw. Also `actions` (default: the kit's
+`quickActions`), `line` (a sentence under the greeting), `art`, `greeting` (`band`, `plain`, `filled`), `checklist` (a
+setup list with steps that tick themselves from a query), `thumbnail: false` (no live picture of the website) and `extra` (the site's own
+components, after the last card).
+
+### Colors and type
+
+`colors.light` and `colors.dark` take any of `ground`, `card`, `ink`, `muted`, `rule`, `soft`, `tint`, `accent`,
+`accentDark`, `onAccent`, `link`, `ring`, `rail`, `railInk`, `railMark`, `railEdge`. Each is checked for contrast and
+nudged if it cannot be read. `colors.tones` sets the status pills (`ok`, `warn`, `alert`, `info`, `quiet`, `draft`, each `{ fg, bg, bd }`). `type` takes `display`, `body`, `headingWeight`, `corners` (pixels), `buttonCorners` (999 for round buttons) and `scale` (1.1 makes every
+field, list and menu row a tenth larger).
+
+### Content and the editor
+
+- `content.newItems`: what the New menu makes, in order: `{ type: 'page' }`, or `{ title: 'A quick change', to: { tool:
+'quick-update' } }` for a row that opens something else. Default: the types with a table.
+- `content.hiddenTypes`: types kept out of the overview, counts, search, New, Recently edited and Needs you. (Checkup has
+  its own list, `checkup.ignoreTypes` in `kit.config.ts`.)
+- `content.names`: where a type keeps its name when it is not a usual field, in GROQ: `{ photo: 'image.alt' }`. Give the
+  table the same one in `collections.photo.groq.title`.
+- `content.collections.<type>`: a table's `title`, `newLabel`, `noun`, `one`, `explain`, `emptyLead`, date and extra
+  columns, sort, `tabs`, and the GROQ pieces behind them.
+- A table's `tabs` can hold the site's own: `['all', { key: 'sold', label: 'Sold', filter: 'sold == true' }]`. `filter` on
+  the table itself leaves documents out of it altogether.
+- `view: { label: 'Photos', component: PhotoGrid, first: true }`: a second way to see the list, drawn by the site. It is
+  handed the rows on screen (`rows`, with `thumb`, `title`, `state`) and `renderLink(row, children, className)`, which
+  opens one. Type it with `CollectionViewProps`. Ticks and bulk actions stay in the list.
+- `readOnly: true`: a list an import writes. No New, no ticks, nothing to publish or bin from the list.
+- **Order.** A type with an `orderRank` field starts in that order; `groq.rank` names any other. A table cannot be dragged:
+  a drag list (`orderableDocumentListDeskItem`) stays a drag list, in the menu and in the row of links over its folder.
+- **Very long lists** (thousands of rows): a table reads every row, so put the type in `content.plainLists` and Sanity's own
+  list, which loads as you scroll, stays.
+- `content.homes`, `content.overview`, `content.icons`.
+- `editor.layouts.<type>.cards`: which fields sit in the `status`, `web`, `image` and `organize` cards. A field in none of
+  them stays in the main column, so a new field is never lost.
+- `ready.rules.<type>`: `[{ field: 'excerpt', kind: 'google', what: 'the summary', fallback: 'body' }]`; `ready.skip`.
+  These advise. They never block Publish. `ready.placeholder` is a pattern for a site's own
+  leftover words. `editor.takeOff: false` drops the "Take off the website" action.
+- `sections.words`, `sections.suggested`, `sections.tabs`, `sections.picture`, `sections.drawings`: the "Add a section"
+  window and the section editor.
+- `stale`: what "Needs you" calls out of date. `bell.sources`: the site's own notices. `emptyArt`: drawings for empty
+  lists. `preview.pages`: the fixed pages in the Live preview's list. `timeZone`.
+
+### Starting points
+
+`src/sanity/interface/looks.ts` has four: `classic` (the default), `quiet`, `ledger`, `poster`. They carry no colors.
+
+```ts
+export const studioInterfaceConfig = mergeInterface(LOOKS.ledger, {
+  timeZone: site.timeZone,
+  menu: { width: 240, groups: [{ title: 'Work', tools: ['home', 'structure', 'presentation'] }] },
+});
+```
+
+## Where everything went
+
+Nothing the kit or Sanity offered was taken away.
+
+| Before                                                                            | Now                                                                                             |
+| --------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Tool tabs across the top                                                          | The side menu; on a phone, the menu button                                                      |
+| Sanity's search                                                                   | Search in the top bar, or Ctrl K (Command K): pages, lists, tools and actions together          |
+| Sanity's "+" menu                                                                 | New, in the top bar                                                                             |
+| Sanity's account menu                                                             | The account button: sign out, appearance (device, light, dark), Manage project (administrators) |
+| The kit's status line, "your change is live"                                      | Beside the account button, and as a notice after Publish                                        |
+| The kit's Home cards                                                              | Home, as cards the site can order. `arrangement: 'kit'` keeps the old page                      |
+| Publish and Discard on Home's draft rows                                          | The row opens the document; both are in its bar. (Still on the row with `'kit'`)                |
+| The desk's lists                                                                  | Under Content in the menu, and Content's overview; lists open as tables                         |
+| Site Guide, Checkup, Quick update, Media, People, Messages, RSVPs, Report, Vision | The menu, unchanged inside; the staff view still hides what it hid                              |
+| Help for this page, Earlier versions                                              | The same panels, from the editor's bar                                                          |
+| Document actions and badges                                                       | All of them: Publish in the bar, the rest in its menu; the status is a pill in the bar          |
+| Edit as a list, undo and redo, Check this page, QR code                           | The bar's menu                                                                                  |
+| Live preview's page list                                                          | The same list, with an outline of the open page's sections under it                             |
+| The first-run tour and What's new                                                 | Unchanged; anchors renamed (above)                                                              |
+
+New with it: bulk actions on tables, "Take off the website", Move to trash from the editor, keyboard shortcuts (press
+`?`), the bell, and "Ready to publish".
+
+**Tour anchors.** `tool-<name>`; `shell-rail`, `shell-search`, `shell-new`, `shell-bell`, `shell-account`,
+`shell-collapse`; `table-tabs`, `table-search`, `table-new`, `table-rows`, `table-tick`, `table-nav`; `editor-bar`,
+`editor-back`, `editor-header`, `editor-status`, `editor-publish`, `editor-history`; `page-sections`,
+`page-add-section`, `section-row`, `section-move`, `section-tabs`; `preview-page`, `preview-outline`, `preview-size`,
+`preview-tabs`, `preview-add`, `preview-edit`, `preview-open`, `preview-more`; and the kit's `home-*`.
+
+## When a Sanity update breaks it
+
+Every name taken from Sanity's private entries is imported in one file, `src/sanity/interface/internals.ts`, and a unit
+test keeps it that way. After an upgrade:
+
+1. `npm run check`. A name that moved is an error in that file.
+2. Run the bench: a name that still exists but behaves differently shows up as an error or an empty screen.
+3. Cannot mend it now? Set `editor: { enabled: false }`, which removes the part that leans on them hardest. If the frame is
+   broken too, `enabled: false`. If the import itself has gone, delete that line and everything that then fails to compile
+   is in `src/sanity/interface/`.
+4. Mend it in the starter and sync it out.
+
+## Left out on purpose
+
+Features of the first site that belong to its trade, or that need a service behind them, are not here: staff accounts,
+a shared calendar, contacts and an inbox, requests, rotas. A site adds such a thing as an ordinary Studio plugin; the menu
+places it, `bell.sources` lets it speak up, and `home.extra` and `menu.card` give it a place on Home and in the menu.
+
+Hiding one section of a page from the Studio is supported by the code (`section-hidden.ts`) but waits for a `hidden`
+field on the section types; until a site adds one, the control does not show.

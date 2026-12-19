@@ -13,7 +13,10 @@
 //     'home-pick-up', 'home-ask', 'home-visitors', 'home-pages', 'home-videos',
 //     'home-help', 'quick-list', 'guide-index', 'guide-videos', 'navbar-status';
 //   - a Quick update tile: 'quick:<form id>' ('quick:post-photo');
-//   - Sanity's own UI: 'tool:<tool name>', 'tools', 'search', 'publish',
+//   - the side menu and top bar: 'tool-<tool name>' ('tool-structure'), 'shell-rail',
+//     'shell-search', 'shell-new', 'shell-bell', 'shell-account'; the tables, the editor and the
+//     live preview have their own, listed in docs/agent/studio-interface.md;
+//   - Sanity's own UI: 'search', 'publish',
 //     'document-actions', 'document-menu', 'document-form', 'pane:list',
 //     'pane:document', 'new-document' (src/lib/studio-tour.ts SANITY_ANCHORS);
 //   - anything else: 'css:<selector>'.
@@ -45,11 +48,11 @@ export const TOURS: TourDef[] = [
         body: 'These tiles go straight to the everyday jobs. Quick update has the short ones, made for a phone.',
       },
       {
-        anchor: 'tool:structure',
+        anchor: 'tool-structure',
         title: 'Content is where you edit',
         short: 'Content',
         meaning: 'content',
-        body: 'Content in the top bar holds every page and list. Open one, change the words or pictures, and nothing is public yet.',
+        body: 'Content in the side menu holds every page and list. Open one, change the words or pictures, and nothing is public yet.',
       },
       {
         title: 'Nothing is public until you press Publish',
@@ -117,6 +120,16 @@ export const WELCOME: WelcomeConfig = {
 };
 
 export const WHATS_NEW: WhatsNewEntry[] = [
+  {
+    date: '2026-12-18',
+    title: 'A new look for the editor',
+    items: [
+      'Everything is in one menu down the side, with your lists under Content.',
+      'Press Ctrl K (Command K on a Mac) to find any page, list or tool.',
+      'A page opens wide, with its settings in cards and a Ready to publish list.',
+    ],
+    tour: 'first-run',
+  },
   {
     date: '2026-10-19',
     title: 'Tours and videos',
