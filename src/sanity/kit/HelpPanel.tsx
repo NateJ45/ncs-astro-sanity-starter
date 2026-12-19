@@ -166,6 +166,9 @@ function CheckupFindings({ config, documentId }: { config: KitConfig; documentId
   );
 }
 
+const HELP_PICK_CSS =
+  '.ncs-help-pick{max-width:100%}.ncs-help-pick *{white-space:normal;overflow-wrap:anywhere;text-align:start}';
+
 function Guides({ config, documentType }: { config: KitConfig; documentType: string }) {
   const map = config.guide.forType ?? {};
   const slugs = (map[documentType] ?? map['*'] ?? []).filter((s) =>
@@ -191,6 +194,8 @@ function Guides({ config, documentType }: { config: KitConfig; documentType: str
     <Stack gap={3}>
       {slugs.length > 1 && (
         <Flex gap={2} wrap="wrap">
+          {/* A long guide name goes onto a second line instead of widening the panel. */}
+          <style>{HELP_PICK_CSS}</style>
           {slugs.map((s) => (
             <Button
               key={s}
@@ -199,6 +204,7 @@ function Guides({ config, documentType }: { config: KitConfig; documentType: str
               tone={s === open ? 'primary' : 'default'}
               fontSize={1}
               padding={2}
+              className="ncs-help-pick"
               onClick={() => setAt({ slug: s })}
             />
           ))}

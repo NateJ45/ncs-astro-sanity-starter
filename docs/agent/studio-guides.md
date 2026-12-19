@@ -116,8 +116,8 @@ export const GLOSSARY: GlossaryEntry[] = [
 export const GLOSSARY_LEAVE_OUT: string[] = []; // shared words this Studio has no use for
 ```
 
-An entry with the same `word` as a shared one replaces only what it gives, so `{ word: 'Hero', means: '...' }` keeps the
-shared word's guide. A shared word whose guide this site does not have simply has no link.
+An entry with the same `word` as a shared one replaces only what it gives: `{ word: 'Hero', means: '...' }` keeps the
+shared word's guide, and `{ word: 'Hero', guide: 'home-page' }` keeps its meaning. A shared word whose guide this site does not have simply has no link.
 
 Writing a good entry:
 

@@ -63,7 +63,13 @@ export interface ReadyRule {
 export const GOOGLE_SUMMARY_MAX = 160;
 
 /** Image fields that never need words (the Checkup's list, kit.config.ts). */
-const ALT_EXEMPT = new Set(['logo', 'favicon', 'icon', 'logoImage']);
+/** Fields whose picture needs no description. A site's own list is set below. */
+export const ALT_EXEMPT_FIELDS: readonly string[] = ['logo', 'favicon', 'icon', 'logoImage'];
+let altExempt = new Set(ALT_EXEMPT_FIELDS);
+/** The Checkup's `altExemptFields`, handed on by genericRules() so a site lists them once. */
+export function setAltExempt(fields: readonly string[] = ALT_EXEMPT_FIELDS): void {
+  altExempt = new Set(fields);
+}
 
 /** Leftover template text: "[Placeholder: ...]", "[To confirm: ...]", "[Your name: ...]". */
 export const PLACEHOLDER_PATTERN =
@@ -141,7 +147,7 @@ function pictures(doc: Doc): ReadyItem {
     const asset = obj.asset as { _ref?: unknown } | undefined;
     if (typeof asset?._ref !== 'string' || !asset._ref.startsWith('image-')) return;
     const fieldName = [...path].reverse().find((s) => typeof s === 'string') as string | undefined;
-    if (fieldName && ALT_EXEMPT.has(fieldName)) return;
+    if (fieldName && altExempt.has(fieldName)) return;
     if (text(obj.alt)) return;
     missing.push([...path, 'alt']);
   });

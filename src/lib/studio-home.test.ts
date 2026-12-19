@@ -30,7 +30,7 @@ describe('Coming up', () => {
     assert.equal(whenWords(at(19, 9), NOW), 'Tomorrow at 9:00 AM');
     assert.equal(whenWords(at(23, 9, 30), NOW), 'Friday at 9:30 AM');
     assert.equal(whenWords(at(30, 9), NOW), 'Friday, October 30 at 9:00 AM');
-    assert.equal(whenWords(at(18, 9), NOW), 'Any minute now');
+    assert.equal(whenWords(at(18, 9), NOW), 'Soon');
     assert.equal(
       whenWords(new Date(2027, 0, 3, 9).toISOString(), NOW),
       'Sunday, January 3, 2027 at 9:00 AM',

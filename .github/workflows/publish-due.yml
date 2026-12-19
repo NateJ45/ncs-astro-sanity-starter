@@ -40,9 +40,10 @@ name: Publish scheduled drafts
 # well, deploy.yml's concurrency group queues the second build.
 #
 # ── HONEST TIMING ────────────────────────────────────────────────────────────
-# */30 means "within about half an hour of the time the editor picked", and the
-# field description in the Studio says exactly that. GitHub's scheduler is also
-# best-effort and can be delayed under load, so treat this as a soft promise.
+# */30 ASKS for every half hour, but GitHub skips most runs of a frequent schedule.
+# Measured 2026-12-19 over the last 100 runs on each of five sites: the usual gap
+# is about 8 hours, the longest 26. The Studio's wording says so. A reliable clock
+# needs something outside GitHub to start this workflow.
 on:
   # schedule:
   #   - cron: '*/30 * * * *' # every half hour

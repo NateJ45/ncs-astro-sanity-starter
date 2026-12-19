@@ -24,6 +24,7 @@
 // =============================================================================
 
 import type { StudioTarget } from './studio-kit.ts';
+import { ALT_EXEMPT_FIELDS, setAltExempt } from './studio-ready.ts';
 import { onPageCodePaths, siteCodeFieldsInUse } from './custom-code.ts';
 
 export type Severity = 'Needs doing' | 'Worth a look' | 'For information';
@@ -217,7 +218,8 @@ export interface GenericRuleOptions {
 }
 
 export function genericRules(opts: GenericRuleOptions = {}): CheckupRule[] {
-  const altExempt = new Set(opts.altExemptFields ?? ['logo', 'favicon', 'icon', 'logoImage']);
+  const altExempt = new Set(opts.altExemptFields ?? ALT_EXEMPT_FIELDS);
+  setAltExempt(opts.altExemptFields); // "Ready to publish" leaves out the same ones
   const seoTypes = new Set(opts.seoTypes ?? []);
   const staleDays = opts.staleDraftDays ?? 14;
   const trashType = opts.trashType ?? 'trashedItem';

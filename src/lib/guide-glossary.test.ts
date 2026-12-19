@@ -83,6 +83,12 @@ describe('two lists, one glossary', () => {
     assert.ok(!t.some((x) => x.word === 'Look'));
     assert.deepEqual(t.find((x) => x.id === 'section')?.also, []);
   });
+  it('keeps the shared meaning when an entry only gives something else', () => {
+    const t = resolveGlossary(SHARED, [{ word: 'draft', mark: false }], [], GUIDES);
+    const draft = t.find((x) => x.id === 'draft');
+    assert.equal(draft?.means, SHARED.find((s) => s.word === 'Draft')?.means);
+    assert.equal(draft?.mark, false);
+  });
 });
 
 describe('finding the words', () => {

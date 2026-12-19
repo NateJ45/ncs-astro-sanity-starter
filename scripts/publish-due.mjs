@@ -4,7 +4,7 @@
 // =============================================================================
 // Sanity's Scheduled Drafts is a Growth-plan feature. This is the free version:
 // an editor sets `publishAt` on a DRAFT (see src/sanity/schemaTypes/_publishAt.ts)
-// and this script, run every half hour by .github/workflows/publish-due.yml,
+// and this script, run a few times a day by .github/workflows/publish-due.yml,
 // publishes anything whose time has come.
 //
 // WHY THIS SCRIPT HAS NO IMPORTS FROM node_modules

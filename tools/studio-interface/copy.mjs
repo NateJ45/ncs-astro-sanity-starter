@@ -111,6 +111,13 @@ const IF_PRESENT = [
   'src/lib/short-links.test.ts',
   'src/sanity/components/slugRedirect.tsx',
   'scripts/build-csp.mjs',
+  // Card 246: the honest words about "Publish automatically at", and one list of exempt pictures.
+  'src/lib/studio-checkup.ts',
+  'src/sanity/kit/HomeCards.tsx',
+  'src/sanity/kit/harness/Surfaces.tsx',
+  'src/sanity/schemaTypes/_publishAt.ts',
+  'scripts/publish-due.mjs',
+  'docs/agent/studio-kit.md',
 ];
 
 const walk = (dir) =>

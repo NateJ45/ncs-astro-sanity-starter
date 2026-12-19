@@ -373,6 +373,7 @@ has no column" or "fbcm is not a column" describe the matrix as it was when they
 | 241  | The Studio interface: side menu, Home, tables, editor, one config per site                | no          | yes      | no               | no            | n/a                 | no             | no         | origin  |
 | 243  | A glossary in the Site Guide, with meanings on hover                                      | no          | yes      | no               | no            | n/a                 | no             | no         | no      |
 | 245  | One bad address or redirect can never stop a site updating                                | no          | yes      | no               | no            | n/a                 | no             | no         | no      |
+| 246  | Small Studio faults: menu links, honest timing, help panel, checks that agree             | no          | yes      | no               | no            | n/a                 | no             | no         | no      |
 | 242  | The Site Guide as a wiki; guide videos removed; a test on button names in guides          | no          | yes      | no               | no            | n/a                 | no             | no         | no      |
 
 Rows 106 to 135 (2026-10-19) are recorded from the five-site rollout report. fbcm is not a column, so its rollout is on the card status lines only. A cell becomes `yes` only where the report names that card for that site. A broad round or a sync alone leaves the cell as it was, and the card says "synced, not individually verified". Rows 132 and 133 were missing from the matrix and are added here. PRs: fbcm #74 to #81, presacademy #107 to #116, reid-design-site #157 to #165, mas-monograms #117 to #126, stonesteps-50k #131 to #140 (#136 is its design-language PR).
@@ -1461,7 +1462,8 @@ change.
 LOCAL time and stores UTC; the script compares against `now()` evaluated by
 Sanity, so it is UTC on both sides and the runner's own clock is irrelevant. The
 description says "your own local time" so nobody has to reason about it, and
-"within the half hour" so nobody expects 9:00:00.
+"within the half hour" so nobody expects 9:00:00. (Card 246 measured it: GitHub runs it every 8 hours or so, and the
+wording now says a few hours.)
 
 **Publishing is two mutations in one request.** Sanity's own publish action is
 `createOrReplace` at the id without the `drafts.` prefix, then `delete` the draft.
@@ -13873,6 +13875,35 @@ parts, so a check that reads `path[0]` misses it.
 
 **Applied (card 241):** starter. fbc-auburn is the origin and keeps its own copy for now.
 
+## Card 246: Small Studio faults found while the sites wrote their guides (2026-12-19)
+
+**What it is.** Nine small things the site sessions found in the shared Studio. Install: copy the files
+(`node tools/studio-interface/copy.mjs <site> --apply`), then the two steps below.
+
+1. **"Publish automatically at" promised half an hour.** GitHub skips most runs of a frequent schedule. Over the last 100
+   runs on each of five sites the usual gap was about 8 hours, 1 in 10 was over 15, and the longest was 26. The field, its
+   guide, Home's "Coming up" and the status line now say "within a few hours, now and then up to a day". A reliable clock
+   needs something outside GitHub; that is a decision for later (`docs/PENDING.md` 37).
+2. **"Add to menu" did not know a link somebody typed.** `/about/` in the menu now counts as the About page, and "Remove
+   from menu" takes it out.
+3. **The "Ready to publish" list ignored `altExemptFields`,** so it asked for a description the Checkup did not want. Both
+   read the one list in `kit.config.ts`.
+4. **The "Web address" card** told a type with no page of its own that an address was coming. It says nothing there now.
+5. **"Help for this page":** no stray dot at the start of a wrapped line, and a long guide name goes onto a second line.
+6. **`guide-wording.test.ts`** did not know the parts of the old Home that the new one still draws, such as "Your pages".
+7. **A glossary entry** that rewords a shared word may leave out `means`, as the guide to writing one always said.
+8. **The Helper's description** was right to say Helpers publish: on the shared Studio they do. A site whose Helpers ask
+   somebody else says so in `people.roles.helper.description` (fbc-auburn does).
+9. Card 245's note named one site for removing `redirect-spaces.ts`; every site that has it removes it.
+
+**Install in a site, after the copy**
+
+- If the site has its own copy of the half-hour promise (a guide, `schemaTypes/_publishAt.ts`, the comment in
+  `publish-due.yml`), take the new wording: `grep -rn "half hour\|half an hour" src .github`.
+- Take `'Your pages'` out of `src/sanity/guides/outside.ts` if it was put there to get past the test.
+
+**Applied (card 246):** starter.
+
 ## Card 245: One bad entry can never stop a site updating (2026-12-19)
 
 **What it is.** An address rule on every slug field, the same rules on the redirect a rename files by itself, and a last
@@ -13907,7 +13938,8 @@ did a page address with a slash in it or 300 letters long, and a list that linke
 7. In every `getStaticPaths` that reads an address from Sanity, filter with `buildableAddress`. In `sanityFetch`, return
    `withoutGaps(...)`.
 8. Run `npm run test:awkward` and fix what it finds in the site's own pages. `-- --only <type>` narrows it down.
-9. fbcm: delete `src/lib/redirect-spaces.ts` and its use; this replaces it.
+9. Delete `src/lib/redirect-spaces.ts` and its use where the site has it (six did on 2026-12-19); this replaces it. Any
+   address rule or `_redirects` test the site wrote for itself goes too.
 
 **Choices**
 

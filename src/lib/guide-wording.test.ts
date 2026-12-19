@@ -86,6 +86,7 @@ describe('what the guides call things', () => {
       'Add a section',
       'Site Guide',
       'Discard changes',
+      'Your pages', // drawn by a part of the old Home that the new one still uses
     ])
       assert.ok(studioHas(name), `"${name}" is in the Studio`);
     for (const name of ['Presentation', '+ Add item', 'Watch how it is done', 'A made-up button'])

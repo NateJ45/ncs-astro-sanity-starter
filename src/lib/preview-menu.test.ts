@@ -3,7 +3,13 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { setPageInMenu, type PageOpsClient } from '../sanity/pageOps.ts';
-import { menuControl, readTopMenu, type RawMenuSettings } from './preview-menu.ts';
+import {
+  bareAddress,
+  menuControl,
+  menuPaths,
+  readTopMenu,
+  type RawMenuSettings,
+} from './preview-menu.ts';
 
 const published: RawMenuSettings = {
   _id: 'siteSettings',
@@ -25,6 +31,34 @@ describe('the top menu, read for the page list', () => {
     const draft = { _id: 'drafts.siteSettings', navItems: [] };
     assert.equal(readTopMenu([published, draft]).count, 0);
     assert.equal(readTopMenu([]).count, 0);
+  });
+});
+
+describe('a link somebody typed', () => {
+  const typed: RawMenuSettings = {
+    _id: 'siteSettings',
+    navItems: [
+      { _key: 'a', href: '/about/' },
+      { _key: 'g', links: [{ _key: 'h', href: '/history#start' }] },
+      { _key: 'x', href: 'https://example.org/about' },
+      { _key: 'p', href: '/about', internalPage: { _ref: 'other' } },
+    ],
+  };
+  it('counts as in the menu, and can be taken out', () => {
+    const m = readTopMenu([typed]);
+    const about = { id: 'p1', switchedOn: false, address: '/about' };
+    assert.deepEqual(menuControl('list', m, about, 9), { inMenu: true });
+    assert.deepEqual(menuPaths(m, about), ['navItems[_key=="a"]']);
+    assert.deepEqual(menuPaths(m, { id: 'p2', address: '/history/' }), [
+      'navItems[_key=="g"].links[_key=="h"]',
+    ]);
+    assert.deepEqual(menuPaths(m, { id: 'p3' }), []);
+  });
+  it('reads one page the same way however it is written', () => {
+    assert.equal(bareAddress(' /about/?a=1#b '), '/about');
+    assert.equal(bareAddress('/'), '/');
+    for (const no of ['//cdn.x/y', 'about', 'https://a.b/c', '', null])
+      assert.equal(bareAddress(no), null);
   });
 });
 

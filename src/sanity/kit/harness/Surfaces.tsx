@@ -387,7 +387,7 @@ function HomeCards132() {
         </KitBox>
         <KitBox title="Coming up" meaning="event">
           <p className="ui-muted" style={{ margin: 0 }}>
-            These publish by themselves, within half an hour of the time shown.
+            These publish by themselves, within a few hours after the time shown.
           </p>
           <ComingUpRows rows={COMING} typeTitle={typeTitle} linkTo={noLink} />
           <RsvpRows events={RSVPS} link={noLink()} />

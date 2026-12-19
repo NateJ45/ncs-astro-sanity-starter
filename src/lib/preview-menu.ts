@@ -26,7 +26,9 @@ export interface RawMenuSettings {
     | {
         _key?: string;
         internalPage?: { _ref?: string };
-        links?: { _key?: string; internalPage?: { _ref?: string } }[] | null;
+        /** A typed address, "/about". */
+        href?: string;
+        links?: { _key?: string; internalPage?: { _ref?: string }; href?: string }[] | null;
       }[]
     | null;
 }
@@ -34,8 +36,23 @@ export interface RawMenuSettings {
 export interface TopMenu {
   /** How many items the menu holds. */
   count: number;
-  /** Page id to the paths of the entries that point at it, ready for `unset`. */
+  /**
+   * The entries that point at a page, ready for `unset`, by its id (a picked page) or by its
+   * address (a typed one, as bareAddress() writes it).
+   */
   paths: Map<string, string[]>;
+}
+
+/** "/about/#team" as "/about", or null for another website or no address at all. */
+export function bareAddress(href: unknown): string | null {
+  if (typeof href !== 'string' || !/^\/(?!\/)/.test(href.trim())) return null;
+  return href.trim().split(/[?#]/)[0].replace(/\/+$/, '') || '/';
+}
+
+/** Every menu entry that leads to this page, picked or typed. */
+export function menuPaths(menu: TopMenu, page: { id: string; address?: string }): string[] {
+  const address = bareAddress(page.address);
+  return [...(menu.paths.get(page.id) ?? []), ...((address && menu.paths.get(address)) || [])];
 }
 
 /** The top menu as the editor last left it: the draft when there is one. */
@@ -46,12 +63,15 @@ export function readTopMenu(settings: RawMenuSettings[]): TopMenu {
   const add = (ref: string | undefined, path: string) => {
     if (ref) paths.set(ref, [...(paths.get(ref) ?? []), path]);
   };
+  // A picked page wins over an address left behind in the other box.
+  const target = (l: { internalPage?: { _ref?: string }; href?: string }) =>
+    l.internalPage?._ref ?? bareAddress(l.href) ?? undefined;
   for (const item of items) {
     if (!item?._key) continue;
     const at = `navItems[_key=="${item._key}"]`;
-    add(item.internalPage?._ref, at);
+    add(target(item), at);
     for (const l of item.links ?? []) {
-      if (l?._key) add(l.internalPage?._ref, `${at}.links[_key=="${l._key}"]`);
+      if (l?._key) add(target(l), `${at}.links[_key=="${l._key}"]`);
     }
   }
   return { count: items.length, paths };
@@ -66,10 +86,10 @@ export interface MenuControl {
 export function menuControl(
   mode: PreviewMenuMode,
   menu: TopMenu,
-  page: { id: string; switchedOn: boolean },
+  page: { id: string; switchedOn: boolean; address?: string },
   max: number,
 ): MenuControl {
-  const listed = menu.paths.has(page.id);
+  const listed = menuPaths(menu, page).length > 0;
   if (mode === 'switch') return { inMenu: listed || page.switchedOn };
   if (listed) return { inMenu: true };
   if (menu.count === 0)

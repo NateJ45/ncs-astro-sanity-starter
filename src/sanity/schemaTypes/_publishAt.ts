@@ -8,13 +8,13 @@
 //
 //   1. This field. An editor sets a date and time and LEAVES THE PAGE AS A
 //      DRAFT. Nothing else about the document changes.
-//   2. scripts/publish-due.mjs, run every half hour by
+//   2. scripts/publish-due.mjs, run a few times a day by
 //      .github/workflows/publish-due.yml. It finds drafts whose publishAt has
 //      passed, publishes them, and clears the field so they never republish.
 //
-// The half-hour cron is the honest granularity, and the field description says
-// so. "Publishes itself within the half hour" is a promise the schedule can
-// keep; "publishes at 9:00 exactly" is not.
+// The cron asks for every half hour, but GitHub skips most runs of a frequent
+// schedule. Over the last 100 runs on each of five sites (2026-12-19) the usual gap
+// was about 8 hours and the longest 26, so the description promises only that.
 //
 // TIMEZONE. Sanity's datetime input shows and accepts LOCAL time (the editor's
 // browser) and stores UTC. So an editor picking 9:00 AM gets 9:00 AM their own
@@ -48,7 +48,7 @@ export function publishAtField(group: string = PUBLISH_AT_GROUP.name) {
     type: 'datetime',
     group,
     description:
-      'Set a date and time, keep the page as a draft, and it publishes itself within the half hour. Times are your own local time. Leave empty to publish by hand as usual. Clearing this before the time arrives cancels it.',
+      'Set a date and time and keep the page as a draft. It publishes itself within a few hours after that, now and then up to a day, so if the time matters, publish it yourself. Times are your own local time. Leave empty to publish by hand as usual. Clearing this before the time arrives cancels it.',
     options: {
       // Quarter-hour steps: a volunteer scheduling a newsletter page does not
       // need minute precision, and the cron cannot honour it anyway.

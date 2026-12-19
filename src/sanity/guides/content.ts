@@ -638,7 +638,7 @@ export const guides: Guide[] = [
       },
       {
         kind: 'p',
-        text: 'It publishes within half an hour of the time you picked. To call it off, empty the box before then.',
+        text: 'It publishes within a few hours after the time you picked, now and then up to a day. If the time matters, publish it yourself. To call it off, empty the box before then.',
       },
       {
         kind: 'callout',

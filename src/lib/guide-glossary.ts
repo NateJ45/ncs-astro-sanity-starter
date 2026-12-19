@@ -31,8 +31,11 @@ import {
 export interface GlossaryEntry {
   /** The word as it reads in a sentence, with a capital: "Alt text". */
   word: string;
-  /** What it means, in a sentence or two of plain words. Shown on the card. */
-  means: string;
+  /**
+   * What it means, in a sentence or two of plain words. Shown on the card. Only an entry that
+   * rewords a shared word may leave it out, and then the shared meaning stays.
+   */
+  means?: string;
   /** More detail, on the glossary page only. */
   more?: string;
   /** Other ways people write it. Plurals are found without being listed. */
@@ -43,7 +46,8 @@ export interface GlossaryEntry {
   mark?: boolean;
 }
 
-export interface GlossaryTerm extends Omit<GlossaryEntry, 'guide'> {
+export interface GlossaryTerm extends Omit<GlossaryEntry, 'guide' | 'means'> {
+  means: string;
   /** Its address: /studio/site-guide/glossary/<id>. */
   id: string;
   also: string[];
@@ -79,6 +83,7 @@ export function resolveGlossary(
       const about = slug ? findGuide([...guides], slug) : undefined;
       return {
         ...e,
+        means: e.means ?? '',
         id: headingSlug(e.word),
         also: e.also ?? [],
         ...(about
@@ -258,10 +263,11 @@ export function glossaryProblems(
   for (const e of entries) {
     const say = (what: string) => wrong.push(`"${e.word}": ${what}`);
     if (!e.word.trim()) say('has no word');
-    if (!e.means.trim()) say('has no meaning');
-    if (e.means.length > MEANS_MAX)
-      say(`its meaning is ${e.means.length} characters; keep it under ${MEANS_MAX}`);
-    for (const text of [e.means, e.more ?? '']) {
+    const means = e.means ?? '';
+    if (!means.trim()) say('has no meaning');
+    if (means.length > MEANS_MAX)
+      say(`its meaning is ${means.length} characters; keep it under ${MEANS_MAX}`);
+    for (const text of [means, e.more ?? '']) {
       if (/[`*[\]]/.test(text)) say('write it in plain words, with no marks or links');
       if (text.includes('\u2014')) say('has an em-dash');
     }
