@@ -309,10 +309,12 @@ export function collectionListItem(
         .canHandleIntent((intent, params) =>
           Boolean(o.shared && intent === 'edit' && params?.type === o.type),
         )
-        // No views set, so the site's defaultDocumentNode (the per-type tabs) still applies.
-        .child((childId: string) =>
-          S.document().schemaType(o.type).documentId(storedId(o.type, childId)),
-        ),
+        // S.defaultDocument(), not S.document(): only this one runs the site's defaultDocumentNode, which
+        // is where the per-type tabs ("Used on", a Google preview) come from.
+        .child((childId: string) => {
+          const documentId = storedId(o.type, childId);
+          return S.defaultDocument({ schemaType: o.type, documentId }).documentId(documentId);
+        }),
     );
   return o.icon ? item.icon(o.icon) : item;
 }
