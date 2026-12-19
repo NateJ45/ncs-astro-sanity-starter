@@ -64,7 +64,7 @@ updates:
       # matched set.
       # Moved by hand as one set, starter first (phase 2 on 2026-10-17: sanity
       # 6.19.0, @sanity/ui 4.4.9, @sanity/icons 5.2.3; PORTS.md card 103; refreshed
-      # 2026-10-30 to sanity 6.21.0 and @sanity/ui 4.4.10, card 204). A lone
+      # 2026-10-30, card 204; Sanity 7.1.0 on 2026-12-18, card 240). A lone
       # @sanity/* bump from here would split the set again.
       - dependency-name: sanity
       - dependency-name: '@sanity/*'

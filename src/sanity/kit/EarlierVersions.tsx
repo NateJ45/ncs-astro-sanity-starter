@@ -27,13 +27,8 @@
 // =============================================================================
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import {
-  defineDocumentInspector,
-  useClient,
-  useEditState,
-  useSchema,
-  type DocumentInspectorProps,
-} from 'sanity';
+import { defineDocumentInspector, useClient, useSchema, type DocumentInspectorProps } from 'sanity';
+import { useEditState } from 'sanity/_dangerously_use_private_internals_that_do_not_follow_semver/lazy';
 import { CloseIcon } from '@sanity/icons/Close';
 import { CopyIcon } from '@sanity/icons/Copy';
 import { Box, Button, Card, Flex, Stack, Text } from '@sanity/ui';

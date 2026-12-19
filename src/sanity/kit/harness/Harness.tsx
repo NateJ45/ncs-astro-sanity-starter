@@ -20,7 +20,8 @@
 
 import { useMemo, useState } from 'react';
 import { createClient } from '@sanity/client';
-import { createMockAuthStore, Studio, type Config } from 'sanity';
+import { Studio, type Config } from 'sanity';
+import { createMockAuthStore } from 'sanity/_dangerously_use_private_internals_that_do_not_follow_semver/lazy';
 import { Card, ThemeProvider } from '@sanity/ui';
 import config from '../../../../sanity.config';
 import brand from '../../../../brand/brand.config.json';

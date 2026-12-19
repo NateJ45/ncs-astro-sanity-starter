@@ -21,7 +21,7 @@
 // =============================================================================
 
 import type { ComponentType, ReactElement } from 'react';
-import { defineLocaleResourceBundle } from 'sanity';
+import { defineLocaleResourceBundle } from 'sanity/i18n';
 import type { ListItemBuilder, StructureBuilder, StructureResolverContext } from 'sanity/structure';
 import { useRouter } from 'sanity/router';
 import { Box } from '@sanity/ui';

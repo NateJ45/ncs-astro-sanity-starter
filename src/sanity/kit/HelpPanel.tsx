@@ -17,12 +17,8 @@
 // =============================================================================
 
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import {
-  defineDocumentInspector,
-  useClient,
-  useEditState,
-  type DocumentInspectorProps,
-} from 'sanity';
+import { defineDocumentInspector, useClient, type DocumentInspectorProps } from 'sanity';
+import { useEditState } from 'sanity/_dangerously_use_private_internals_that_do_not_follow_semver/lazy';
 import { CloseIcon } from '@sanity/icons/Close';
 import { HelpCircleIcon } from '@sanity/icons/HelpCircle';
 import { Box, Button, Card, Flex, Stack, Text } from '@sanity/ui';

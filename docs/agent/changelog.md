@@ -1,5 +1,7 @@
 # Change history
 
+_2026-12-18: Sanity 7 (PORTS card 240)._ The Sanity set moves to 7.1.0, with astro 7.5.2, `@astrojs/cloudflare` 14.4.11 and wrangler 4.176. Nine Studio files import moved names from `sanity/i18n` or Sanity's internals path; nothing an editor sees changes. Checked with a real deploy to a throwaway Worker and the dev Studio on Windows. TypeScript stays on 6 and the adapter on 14.
+
 _2026-12-05: write secrets locked to `main`, collaborator defaults (PORTS card 233)._ The jobs in `deploy.yml`, `publish-due.yml` and `sanity-backup.yml` that read write secrets now run in the `production` environment, like `restore-doc.yml`. A new site gives that environment a `main`-only branch policy and keeps its write secrets there, so a workflow on another branch cannot read them. `.github/CODEOWNERS` keeps workflows, scripts, package files and deploy config with the owner, `CLAUDE.md` gains a "Working as a collaborator" section, and `docs/bootstrap/` gains the environment, ruleset and optional per-site Cloudflare account steps. With no environment configured nothing changes.
 
 _2026-11-07: video byte ranges (PORTS card 222)._ `src/worker.ts` wraps Astro's handler and `src/lib/video-ranges.ts` answers `*.mp4` and `*.webm` range requests with a 206, because the asset store sends the whole file with a 200 and Safari on an iPhone expects a partial answer. Every other request behaves as before. Detail: `docs/agent/deployment.md`.

@@ -46,13 +46,11 @@
 // =============================================================================
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useClient, useCurrentUser, useWorkspace } from 'sanity';
 import {
-  useClient,
-  useCurrentUser,
   useDocumentOperation,
   useValidationStatus,
-  useWorkspace,
-} from 'sanity';
+} from 'sanity/_dangerously_use_private_internals_that_do_not_follow_semver/lazy';
 import { Box, Button, Dialog, Flex, Stack, Text } from '@sanity/ui';
 import { useToast } from '@sanity/ui/toast';
 import {
