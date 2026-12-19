@@ -34,6 +34,7 @@ import { canTrashType, countNoun, doneText, heldBackText } from '../../../lib/st
 import { publishMany, trashMany, untrashMany, validateMany } from './bulkActions';
 import { UndoBody } from '../editor/actionWrappers';
 import { UNDO_MS } from '../../../lib/studio-editor-polish';
+import { useStartNew } from '../shell/StartFrom';
 import { CollectionTableView, type CollectionNav } from './CollectionTableView';
 import { collectionFor } from './defs';
 import type { SectionRow } from '../../../lib/studio-places';
@@ -62,6 +63,7 @@ function paneFor(type: string, sections: SectionRow[]): () => ReactNode {
     const def = collectionFor(schema, type) as CollectionDef;
     const client = useClient({ apiVersion: API_VERSION });
     const router = useRouter();
+    const startNew = useStartNew();
     const { ChildLink, routerPanesState, groupIndex } = usePaneRouter();
     const [rows, setRows] = useState<CollectionRow[] | null>(null);
     const [error, setError] = useState(false);
@@ -252,7 +254,7 @@ function paneFor(type: string, sections: SectionRow[]): () => ReactNode {
         siteUrl={SITE_URL_FOR_PREVIEW}
         bulk={{ canTrash, onPublish, onTrash }}
         onNew={() => {
-          if (!def.privateIds) return router.navigateIntent('create', { type });
+          if (!def.privateIds) return startNew(type);
           // A private page is made from this list, not the global Create: the new id goes in the
           // address and the child resolver files it under privatePage. (privatePage-id-path).
           const groups = deskGroups(studioPathname()) ?? [];

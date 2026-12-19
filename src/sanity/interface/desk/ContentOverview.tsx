@@ -12,7 +12,6 @@
 // =============================================================================
 import type { ComponentType, MouseEvent } from 'react';
 import { useSchema } from 'sanity';
-import { useRouter } from 'sanity/router';
 import { AddIcon } from '@sanity/icons/Add';
 import { ArrowRightIcon } from '@sanity/icons/ArrowRight';
 import { KitScope } from '../../kit/ui';
@@ -24,6 +23,7 @@ import { flatItems, getDeskModel, shortTitle, type DeskModel } from '../../../li
 import { contentPlaces, type Place } from '../../../lib/studio-places';
 import { collectionFor } from '../collections/defs';
 import { atScale } from '../ui/vars';
+import { useStartNew } from '../shell/StartFrom';
 
 /** More single documents than this in a folder read better behind one link. */
 const MANY = 10;
@@ -117,7 +117,7 @@ function countLine(c: { total: number; drafts: number } | undefined) {
 
 export function ContentOverview() {
   const linkTo = useStudioLink();
-  const router = useRouter();
+  const startNew = useStartNew();
   const schema = useSchema();
   const { cards, more } = arrange(getDeskModel());
   const counts = useContentCounts(Object.fromEntries(cards.map((c) => [c.open, c.type as string])));
@@ -157,11 +157,7 @@ export function ContentOverview() {
                     Open <ArrowRightIcon />
                   </span>
                   {def?.readOnly ? null : (
-                    <button
-                      type="button"
-                      className="co-new"
-                      onClick={() => router.navigateIntent('create', { type })}
-                    >
+                    <button type="button" className="co-new" onClick={() => startNew(type)}>
                       <AddIcon aria-hidden />
                       {def?.newLabel}
                     </button>

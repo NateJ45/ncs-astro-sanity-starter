@@ -397,6 +397,8 @@ export function groupTools<T extends { name: string }>(
       return [tool];
     }),
   }));
+  // A tool the site linked under a name of its own has its row already.
+  for (const { to } of menuLinks(menu.groups)) if ('tool' in to) placed.add(to.tool);
   const rest = tools.filter((t) => !placed.has(t.name) && !menu.hidden.includes(t.name));
   if (rest.length) groups.push({ title: 'More', tools: rest });
   return groups.filter((g) => g.tools.length > 0);

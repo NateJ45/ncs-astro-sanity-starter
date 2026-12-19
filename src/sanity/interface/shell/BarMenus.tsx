@@ -45,6 +45,7 @@ import { getDeskModel } from '../../../lib/studio-desk-nav';
 import { newTypes } from '../../../lib/studio-places';
 import { collectionFor } from '../collections/defs';
 import { deskTypeIcon } from './deskIcons';
+import { useStartLink } from './StartFrom';
 import { openShortcuts } from './ShortcutsSheet';
 
 // The bell sits beside New and the avatar (NotificationBell.tsx has the rules and the reads).
@@ -92,7 +93,7 @@ export function useNewItems(): NewItem[] {
 const POPOVER = { portal: true, placement: 'bottom-end' } as const;
 
 export function NewMenu({ compact }: { compact?: boolean }) {
-  const linkTo = useStudioLink();
+  const linkTo = useStartLink();
   const id = useId();
   const items = useNewItems();
   if (items.length === 0) return null;

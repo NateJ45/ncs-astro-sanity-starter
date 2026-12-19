@@ -100,6 +100,7 @@ import { EmptyState, Skeleton } from '../ui/EmptyState';
 import { studioApi, WORKFLOW_API_VERSION } from '../../workflow/studioApi';
 import { useRsvpOverview } from '../../mail/rsvpData';
 import { useRecentDocsState, contentDocs, nameOf } from '../shell/shellData';
+import { useStartLink } from '../shell/StartFrom';
 import { deskTypeIcon } from '../shell/deskIcons';
 import { useQueue, type QueueState } from './useQueue';
 import { HOME_CSS } from './home.css';
@@ -620,7 +621,7 @@ function Action({
   /** The one solid button in the row (the week's main job). */
   main?: boolean;
 }) {
-  const linkTo = useStudioLink();
+  const linkTo = useStartLink();
   const link = linkTo(target);
   return (
     <a

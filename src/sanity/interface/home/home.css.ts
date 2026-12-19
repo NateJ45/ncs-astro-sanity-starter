@@ -53,7 +53,7 @@ export const HOME_CSS = `${SURFACE_CSS}
 /* ---------- Columns ---------- */
 .ahm-cols{display:grid;grid-template-columns:minmax(0,1fr);gap:${space(2)};align-items:start}
 .ahm-col{display:contents}
-.ahm-needs{order:1}.ahm-site{order:2}.ahm-coming{order:3}.ahm-recent{order:4}.ahm-stats{order:5}.ahm-cols .ahm-col > :not(.asu-card):not(.ahm-col){order:6}.ahm-extra{order:2}
+.ahm-needs{order:1}.ahm-site{order:2}.ahm-coming{order:3}.ahm-recent{order:4}.ahm-stats{order:5}.ahm-cols .ahm-col > :where(:not(.asu-card):not(.ahm-col)){order:6}.ahm-extra{order:2}
 
 /* ---------- Card heads (the frame itself is .asu-card) ---------- */
 .ahm-card__head{display:flex;align-items:center;flex-wrap:wrap;gap:${space(0.75)} ${space(1.5)};min-width:0}

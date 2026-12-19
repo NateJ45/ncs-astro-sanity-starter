@@ -59,6 +59,12 @@ describe('the menu', () => {
     const some = groupTools([tool('media')], menu);
     assert.deepEqual(some[0].tools, [tool('media')]);
   });
+  it('a tool under a name of its own is not repeated under More', () => {
+    const photos = { title: 'Photos', to: { tool: 'media' } };
+    const menu = menuSettings({ menu: { groups: [{ title: 'Work', tools: [photos] }] } });
+    const groups = groupTools([tool('media')], menu);
+    assert.deepEqual(groups, [{ title: 'Work', tools: [photos] }]);
+  });
   it('a group can fold, but only when it has a heading to press', () => {
     const groups = groupTools([tool('a'), tool('b')], {
       ...menuSettings({}),
