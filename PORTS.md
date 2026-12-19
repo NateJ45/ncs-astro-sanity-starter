@@ -13877,7 +13877,7 @@ parts, so a check that reads `path[0]` misses it.
 
 ## Card 246: Small Studio faults found while the sites wrote their guides (2026-12-19)
 
-**What it is.** Nine small things the site sessions found in the shared Studio. Install: copy the files
+**What it is.** Small things the site sessions found in the shared Studio. Install: copy the files
 (`node tools/studio-interface/copy.mjs <site> --apply`), then the two steps below.
 
 1. **"Publish automatically at" promised half an hour.** GitHub skips most runs of a frequent schedule. Over the last 100
@@ -13894,7 +13894,9 @@ parts, so a check that reads `path[0]` misses it.
 7. **A glossary entry** that rewords a shared word may leave out `means`, as the guide to writing one always said.
 8. **The Helper's description** was right to say Helpers publish: on the shared Studio they do. A site whose Helpers ask
    somebody else says so in `people.roles.helper.description` (fbc-auburn does).
-9. Card 245's note named one site for removing `redirect-spaces.ts`; every site that has it removes it.
+9. **The guide to sharing a draft** sent people to the first icon at the top. `Share a preview` is behind the three dots
+   beside the lower `Publish`. `guide-wording.test.ts` now fails when a guide looks for a menu item in the row of icons.
+10. Card 245's note named one site for removing `redirect-spaces.ts`; every site that has it removes it.
 
 **Install in a site, after the copy**
 

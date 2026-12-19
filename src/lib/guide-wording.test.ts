@@ -15,7 +15,7 @@
 
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { guides } from '../sanity/guides/content.ts';
 import { blocksOf, blockTexts, guideTexts, type KitGuideBlock } from './guide-wiki.ts';
 import { inlineParts } from './studio-look.ts';
@@ -61,6 +61,32 @@ describe('what the guides call things', () => {
       wrong,
       [],
       'These names are not in the Studio. Fix the guide to say what the Studio says; a name from a phone or another website goes in src/sanity/guides/outside.ts.',
+    );
+  });
+
+  // Sanity draws a document's actions in the menu beside Publish, never in the row of icons at
+  // the top. "Share a preview" was once said to be the first icon there (card 246).
+  it('looks for nothing in the row of icons that is in the menu beside Publish', () => {
+    const folder = new URL('../sanity/', import.meta.url);
+    const actions = new Set<string>();
+    for (const name of readdirSync(folder, { recursive: true, encoding: 'utf8' })) {
+      if (!/\.tsx?$/.test(name)) continue;
+      const code = readFileSync(new URL(name.replace(/\\/g, '/'), folder), 'utf8');
+      if (!code.includes('DocumentActionComponent')) continue;
+      for (const m of code.matchAll(/\blabel: '([^']+)'/g)) actions.add(plainName(m[1]));
+    }
+    assert.ok(actions.size > 0, 'found no document actions to check against');
+    const wrong = guides.flatMap((g) =>
+      blocksOf(g)
+        .flatMap(blockTexts)
+        .filter((text) => /\bicons\b/.test(text))
+        .flatMap((text) => buttons(text).filter((n) => actions.has(plainName(n))))
+        .map((n) => `${g.slug}: "${n}"`),
+    );
+    assert.deepEqual(
+      wrong,
+      [],
+      'These are behind the three dots beside Publish, not in the icons.',
     );
   });
 
