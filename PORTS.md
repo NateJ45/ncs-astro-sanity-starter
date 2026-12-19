@@ -13843,4 +13843,13 @@ drag-to-order list is beside it, so Back and the menu name the table; the phone'
 names a screen reader can use; the guides say "in the menu", not "in the top bar". The bench
 can open the live preview now (add it to `screens.json`); it could not, which is how the squeezed rows got through.
 
+Found by mas-monograms: field labels, group labels and help text were 13px grey Inter on every site, because Sanity draws
+them with a second copy of its UI package that ignores the theme. They take the site's font, `type.scale` and inks now
+(`studio-field-text.ts`, drawn only while the interface is on). Its test fails if a Sanity upgrade renames what it sets.
+
+Found by erin-schmerr-photography: the shared sections list took the place of the site's own page-builder input, so
+sections that site hides were on offer again, and a page whose blocks are not named `...Section` was skipped. New:
+`sections.allow` and `sections.lists`, and a list with the same field name on another page is found by itself. A site's
+own wrapper still works; it goes on last ("Limits on a page's sections" in `docs/agent/studio-interface.md`).
+
 **Applied (card 241):** starter. fbc-auburn is the origin and keeps its own copy for now.

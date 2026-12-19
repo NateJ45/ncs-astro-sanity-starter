@@ -4,22 +4,22 @@
 // section window, and turns off Sanity's second way of adding one. Done to the built schema, so
 // no schema file has to change and `editor.sections: false` puts everything back. Nothing about
 // the stored content moves: options and inputs only, so `npm run typegen` gives the same types.
-import { sectionEditorOn } from '../../../lib/studio-interface';
+//
+// THIS REPLACES THE FIELD'S OWN INPUT. A site whose input also hid some sections says so in
+// `sections.allow` (studioInterface.config.ts), or wraps the result of `studio.types(...)`; see
+// "Limits on a page's sections" in docs/agent/studio-interface.md.
+import { sectionListTest, type ListField } from '../../../lib/section-lists';
+import { sectionEditorOn, ui } from '../../../lib/studio-interface';
 import { PageBuilderInput } from './PageBuilderInput';
 
-interface FieldLike {
-  type?: string;
-  of?: { type?: string; name?: string }[];
+interface FieldLike extends ListField {
   options?: Record<string, unknown>;
   components?: Record<string, unknown>;
 }
 
-/** A list is a sections list when anything it takes is a `...Section` type. */
-const isSectionList = (f: FieldLike) =>
-  f.type === 'array' && (f.of ?? []).some((m) => /[a-z]Section$/.test(m.name ?? m.type ?? ''));
-
 export function withSectionLists<T>(types: T[]): T[] {
   if (!sectionEditorOn()) return types;
+  const isSectionList = sectionListTest(types as { fields?: ListField[] }[], ui().sections?.lists);
   return types.map((raw) => {
     const t = raw as { fields?: FieldLike[] };
     if (!Array.isArray(t.fields) || !t.fields.some(isSectionList)) return raw;

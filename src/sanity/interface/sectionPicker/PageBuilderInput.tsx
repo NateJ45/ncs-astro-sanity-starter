@@ -30,6 +30,10 @@
 // editing. A saved section goes in as a COPY (fresh keys, its own from then on)
 // or SYNCED (one section pointing at it); both skip the starting content,
 // because they arrive filled in.
+//
+// WHAT IS ON OFFER. The schema's types, cut down by the site's own `sections.allow`
+// (src/lib/section-lists.ts). An input of the site's own may also render this one with
+// a narrowed `schemaType`; both are kept working on purpose.
 // =============================================================================
 
 import { useCallback, useMemo, useState, type ComponentType, type ReactNode } from 'react';
@@ -62,6 +66,8 @@ import {
   suggestSections,
   type FieldTypeLike,
 } from '../../../lib/section-picker';
+import { offeredSections } from '../../../lib/section-lists';
+import { ui } from '../../../lib/studio-interface';
 import { AddSectionDialog, type PickerGroup, type PickerType } from './AddSectionDialog';
 import { SectionListContext, type SectionListContextValue } from './context';
 import { useSectionPickerStyles } from './picker.css';
@@ -109,21 +115,31 @@ export function PageBuilderInput(props: ArrayOfObjectsInputProps) {
   const title = useFormValue(['title']) as string | undefined;
 
   const memberTypes = useMemo(() => (schemaType.of ?? []) as ObjectSchemaType[], [schemaType.of]);
-  const allowed = useMemo(() => memberTypes.map((t) => t.name), [memberTypes]);
-  const acceptsSynced = allowed.includes('syncedSection');
+  const present = useMemo(() => sections.map((s) => s._type ?? ''), [sections]);
+  const list = String(path[path.length - 1] ?? '');
+  const allowed = useMemo(
+    () =>
+      offeredSections(
+        memberTypes.map((t) => t.name),
+        { type: docType ?? '', id: (docId ?? '').replace(/^drafts\./, ''), slug, list, present },
+        ui().sections?.allow,
+      ),
+    [memberTypes, docType, docId, slug, list, present],
+  );
+  const acceptsSynced = memberTypes.some((t) => t.name === 'syncedSection');
 
   // What the dialog offers: every type but the synced section (that one is
   // added from a saved section, under Saved sections), with its icon.
   const types = useMemo<PickerType[]>(
     () =>
       memberTypes
-        .filter((t) => t.name !== 'syncedSection')
+        .filter((t) => t.name !== 'syncedSection' && allowed.includes(t.name))
         .map((t) => {
           const Icon = t.icon as ComponentType | undefined;
           const icon: ReactNode = typeof Icon === 'function' ? <Icon /> : undefined;
           return { name: t.name, title: t.title, icon };
         }),
-    [memberTypes],
+    [memberTypes, allowed],
   );
   const groups = useMemo<PickerGroup[]>(
     () =>
@@ -135,7 +151,6 @@ export function PageBuilderInput(props: ArrayOfObjectsInputProps) {
     [schemaType.options],
   );
 
-  const present = useMemo(() => sections.map((s) => s._type ?? ''), [sections]);
   const suggestions = useMemo(
     () => suggestSections({ docType, slug, title, present, allowed }),
     [docType, slug, title, present, allowed],

@@ -13,7 +13,8 @@
 import brand from '../../../../brand/brand.config.json';
 import { HEADING_WEIGHT, STUDIO_COLORS } from '../../studioTheme';
 import { menuSettings, ui } from '../../../lib/studio-interface';
-import { paletteCss } from '../../../lib/studio-interface-palette';
+import { fieldTextCss } from '../../../lib/studio-field-text';
+import { interfaceColors, paletteCss } from '../../../lib/studio-interface-palette';
 
 type Palette = Record<string, string | undefined>;
 interface BrandParts {
@@ -47,15 +48,18 @@ export function interfaceVars(): string {
   const weight = type.headingWeight ?? HEADING_WEIGHT ?? 600;
   const body = type.body ?? b.studio?.fonts?.body ?? 'system-ui, sans-serif';
   const display = type.display ?? b.studio?.fonts?.display ?? body;
-  const palette = paletteCss(
-    {
-      // The Studio theme's own page colors, so Home, the tables and Sanity's forms share one ground.
-      light: { ...b.palette?.light, '--background': STUDIO_COLORS.white },
-      dark: { ...b.palette?.dark, '--background': STUDIO_COLORS.black },
-      chrome: STUDIO_COLORS.chrome.bg,
-    },
-    menu.treatment,
-    colors,
+  const input = {
+    // The Studio theme's own page colors, so Home, the tables and Sanity's forms share one ground.
+    light: { ...b.palette?.light, '--background': STUDIO_COLORS.white },
+    dark: { ...b.palette?.dark, '--background': STUDIO_COLORS.black },
+    chrome: STUDIO_COLORS.chrome.bg,
+  };
+  const palette = paletteCss(input, menu.treatment, colors);
+  // Field labels and help text, which Sanity draws outside the theme (studio-field-text.ts).
+  const fieldText = fieldTextCss(
+    interfaceColors(input, 'light', menu.treatment, colors?.light),
+    interfaceColors(input, 'dark', menu.treatment, colors?.dark),
+    type.scale,
   );
   // The kit's pieces inside the interface (KitScope sets its own look inline) take these colors too,
   // so a table and Home stand on one ground.
@@ -65,6 +69,6 @@ export function interfaceVars(): string {
     `--ui-radius:var(--si-r-md)!important;--ui-display-weight:var(--si-heading-weight)!important}\n`;
   return (
     `${palette}\n:root{--si-body:${body};--si-display:${display};--si-heading-weight:${weight};` +
-    `--si-r-md:${corners}px;--si-r-sm:${type.buttonCorners ?? Math.round((corners * 2) / 3)}px;--si-menu-width:${menu.width}px;--si-scale:${type.scale ?? 1};--si-menu-texture:${ui().menu?.texture ?? 'none'}}\n${kit}`
+    `--si-r-md:${corners}px;--si-r-sm:${type.buttonCorners ?? Math.round((corners * 2) / 3)}px;--si-menu-width:${menu.width}px;--si-scale:${type.scale ?? 1};--si-menu-texture:${ui().menu?.texture ?? 'none'}}\n${kit}${fieldText}`
   );
 }

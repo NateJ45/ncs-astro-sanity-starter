@@ -432,22 +432,6 @@ schema, every icon at 16, 20 and 24px, light and dark). Not yet seen signed in: 
 their tiles, a row with its own photo next to rows without, field-group tabs with icons, the create menu and page
 templates, a reference field's preview, and the tools' icons in the phone sidebar at 375px.
 
-### 36. The editor's field labels ignore the Studio's font and text size (opened 2026-12-19)
-
-Found by mas-monograms on its Studio, at 1440, 1024 and 375px wide. Every site has it, with the Studio interface on or off.
-
-- **What:** field labels ("Photo", "Describe the photo in a few words") are 13px Inter whatever the site's fonts and
-  `type.scale` say. On mas-monograms they sit beside 18px boxes in the brand font. The help text under them is the
-  same 13px Inter.
-- **Why:** `@sanity/sdk-react` 3.22.0 (inside Sanity 7.1) brings its own `@sanity/ui` 5.0.0-alpha.34 beside our 4.4.16. Its
-  stylesheet fixes the sizes and fonts in variables (`--sui-body-0` to `-4`, `--sui-heading-0` to `-5`,
-  `--sui-code-0` to `-4`) on `:root`. Nothing in `src/sanity` sets a `--sui-` variable, so our theme never reaches them.
-- **Likely fix, not tried:** set those variables from the theme's fonts and `type.scale`, in shared Studio code. Each size
-  has a fixed `--sui-trim` offset, so larger text needs those changed too. It is an alpha package: check the names again at each Sanity upgrade.
-- **Contrast passes,** so this is looks, not access. Measured by mas-monograms, light then dark: field label 12.68 and
-  13.94 to 1, group label 13.77 and 12.67, help text 6.64 and 5.69. The group label and help text are drawn in that
-  stylesheet's own cool greys (`--sui-gray-*`), not the site's inks, so the fix should set those too.
-
 ### 34. Scaffold leftovers (opened 2026-12-19)
 
 - `npm run scaffold -- --remove` leaves half an entry in `src/sanity/structure.ts` (testimonials, FAQ), and one test in
