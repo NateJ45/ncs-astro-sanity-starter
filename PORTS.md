@@ -13857,4 +13857,10 @@ page to another. Both are back, and "Add a section" is still the only way to add
 options drops `'add'` and `'copy'` from its `disableActions`. Found by presacademy: a block with no heading field read "No
 heading yet"; it takes its name from its schema preview now.
 
+A paste follows the site's limits too (`usePasteLimits.ts`): Sanity makes the paste, and the list looks at the finished
+change before it lands. A type the page is not offered is refused with a message. Found by reid-design-site: a list's schema
+maximum was ignored, so a full list still offered "Add a section"; now it does not, in the form, the saved sections and the
+outline beside the live preview. Sanity writes the place of an added item as one string (`pageBuilder[-1]`), not as two path
+parts, so a check that reads `path[0]` misses it.
+
 **Applied (card 241):** starter. fbc-auburn is the origin and keeps its own copy for now.

@@ -134,6 +134,7 @@ const CSS = `
 .slc-add button:focus-visible{outline:3px solid ${ACCENT};outline-offset:2px}
 .slc-add svg{width:15px;height:15px}
 .slc-end{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;padding:10px 16px;border:1.5px dashed ${ACCENT};border-radius:12px;background:${CARD};color:${ACCENT};font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.slc-full{margin:0;padding:10px 16px;color:${MUTED};font-size:14px;line-height:1.5;text-align:center}
 .slc-end:hover{background:${TINT};color:${ACCENT_DARK}}
 .slc-end:focus-visible{outline:3px solid ${ACCENT};outline-offset:2px}
 .slc-end svg{width:20px;height:20px}

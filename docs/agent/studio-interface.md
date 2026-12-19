@@ -268,8 +268,14 @@ replaced. The site's input renders the shared `PageBuilderInput`
 on the page in that `of`, or their rows cannot be drawn. Copy the list options from `withSectionLists.ts` too:
 `disableActions` must not hold `'add'` or `'copy'`, or editors lose Copy and Paste.
 
-Copy on a section's "..." menu and Paste on the list's own "..." menu carry a section from one page to another. Paste goes by
-the schema, not by `allow`.
+Copy on a section's "..." menu and Paste on the list's own "..." menu carry a section from one page to another. The paste is
+Sanity's own (new keys, references checked). It follows `allow` and the list's maximum: a section the page is not offered is
+refused with a message and nothing changes (`usePasteLimits.ts`). With the keyboard, Tab to either menu and press Enter;
+Ctrl+V straight onto a list does nothing, because Sanity keeps that for files.
+
+A list with a maximum in its schema (`rule.max(12)`) stops offering "Add a section" when it is full and says why. A saved
+section with more sections than there is room for cannot go in as a copy. The outline beside the live preview keeps the same
+limits.
 
 A row is called by its heading. A block with no `heading`, `title` or `headline` field is called what its schema `preview`
 calls it.

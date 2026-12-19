@@ -77,6 +77,8 @@ export interface AddSectionDialogProps {
   allowed: string[];
   /** The list can hold a synced section. */
   acceptsSynced: boolean;
+  /** How many more sections the list can take. Default: any number. */
+  room?: number;
   /** A saved section being edited is not offered inside itself. */
   excludePresetId?: string;
   /** Reads the saved sections (PageBuilderInput passes the Studio's client). */
@@ -110,6 +112,7 @@ function useNarrow(): boolean {
 export function AddSectionDialog(props: AddSectionDialogProps) {
   const { types, groups, suggestions, where, allowed, acceptsSynced, excludePresetId, loadSaved } =
     props;
+  const { room = Infinity } = props;
   useSectionPickerStyles();
   const narrow = useNarrow();
   const searchRef = useRef<HTMLInputElement>(null);
@@ -242,7 +245,8 @@ export function AddSectionDialog(props: AddSectionDialogProps) {
       return true;
     }
     const p = savedResults.find(
-      (s) => s.sections.length > 0 && !typesNotAllowed(s, allowed).length,
+      (s) =>
+        s.sections.length > 0 && s.sections.length <= room && !typesNotAllowed(s, allowed).length,
     );
     if (p) {
       props.onAddCopy(p);
@@ -269,7 +273,9 @@ export function AddSectionDialog(props: AddSectionDialogProps) {
   const savedCard = (p: Pattern) => {
     const missing = typesNotAllowed(p, allowed);
     const empty = p.sections.length === 0;
-    const blocked = missing.length > 0 || empty;
+    // Synced, it is one section, however many it holds.
+    const tooMany = p.sections.length > room;
+    const blocked = missing.length > 0 || empty || (tooMany && !acceptsSynced);
     const names = p.types.map((t) => describeSection(t).name);
     return (
       <div key={p.id} className="asp__saved" data-blocked={blocked}>
@@ -298,9 +304,20 @@ export function AddSectionDialog(props: AddSectionDialogProps) {
             one cannot go here.
           </p>
         )}
+        {tooMany && missing.length === 0 && (
+          <p className="asp__note">
+            There is room for {room} more here, so a copy of these {p.sections.length} will not fit.
+          </p>
+        )}
         {!blocked && (
           <div className="asp__actions">
-            <button type="button" className="asp__btn" data-pick onClick={() => props.onAddCopy(p)}>
+            <button
+              type="button"
+              className="asp__btn"
+              data-pick
+              disabled={tooMany}
+              onClick={() => props.onAddCopy(p)}
+            >
               Add a copy
             </button>
             {acceptsSynced && (

@@ -3,7 +3,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
+  listMax,
   offeredSections,
+  pasteRefusal,
   sectionListTest,
   sectionTypeNames,
   type ListField,
@@ -68,4 +70,43 @@ test("the site's limit cuts the offer and never adds to it", () => {
     offeredSections(all, at, () => []),
     [],
   );
+});
+
+test("a list's maximum comes from its schema", () => {
+  const rule = (flag: string, constraint: unknown) => ({ _rules: [{ flag, constraint }] });
+  assert.equal(listMax({ validation: [rule('min', 1), rule('max', 12)] }), 12);
+  assert.equal(listMax({ validation: rule('max', 3) }), 3);
+  for (const none of [undefined, {}, { validation: () => null }, { validation: [rule('min', 1)] }])
+    assert.equal(listMax(none), undefined);
+});
+
+test('a paste follows the limit', () => {
+  const to = { list: 'pageBuilder', allowed: ['quoteSection'], present: ['mapSection'], max: 2 };
+  const add = (...types: string[]) => [
+    { type: 'setIfMissing', path: ['pageBuilder'], value: [] },
+    {
+      type: 'insert',
+      path: ['pageBuilder[-1]'],
+      position: 'after',
+      items: types.map((_type) => ({ _type })),
+    },
+  ];
+  assert.equal(pasteRefusal(add('quoteSection'), to), null);
+  assert.deepEqual(pasteRefusal(add('mapSection'), to), { types: ['mapSection'] });
+  assert.deepEqual(pasteRefusal(add('quoteSection', 'quoteSection'), to), { full: 2 });
+  assert.equal(pasteRefusal(add('mapSection'), { ...to, list: 'other' }), null);
+});
+
+test('pasting a whole list or page may keep what is already there', () => {
+  const to = { list: 'pageBuilder', allowed: ['quoteSection'], present: ['mapSection'] };
+  const value = [{ _type: 'mapSection' }, { _type: 'quoteSection' }];
+  assert.equal(pasteRefusal([{ type: 'set', path: ['pageBuilder'], value }], to), null);
+  assert.equal(pasteRefusal([{ type: 'set', path: [], value: { pageBuilder: value } }], to), null);
+  const hero = [{ _type: 'heroSection' }];
+  assert.deepEqual(pasteRefusal([{ type: 'set', path: [], value: { pageBuilder: hero } }], to), {
+    types: ['heroSection'],
+  });
+  // A paste inside one section is not ours to judge.
+  const inside = { type: 'set', path: ['pageBuilder', { _key: 'a' }, 'title'], value: 'x' };
+  assert.equal(pasteRefusal([inside], to), null);
 });

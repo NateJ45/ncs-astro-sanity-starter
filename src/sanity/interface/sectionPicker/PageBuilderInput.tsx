@@ -67,11 +67,12 @@ import {
   suggestSections,
   type FieldTypeLike,
 } from '../../../lib/section-picker';
-import { offeredSections } from '../../../lib/section-lists';
+import { fullNote, listMax, offeredSections } from '../../../lib/section-lists';
 import { ui } from '../../../lib/studio-interface';
 import { AddSectionDialog, type PickerGroup, type PickerType } from './AddSectionDialog';
 import { SectionListContext, type SectionListContextValue } from './context';
 import { useSectionPickerStyles } from './picker.css';
+import { usePasteLimits } from './usePasteLimits';
 
 type Section = { _key: string; _type?: string } & Record<string, unknown>;
 
@@ -130,6 +131,9 @@ export function PageBuilderInput(props: ArrayOfObjectsInputProps) {
       ),
     [memberTypes, docType, docId, slug, list, present],
   );
+  const max = useMemo(() => listMax(schemaType), [schemaType]);
+  const room = max === undefined ? Infinity : Math.max(0, max - sections.length);
+  usePasteLimits({ list, allowed, present, max }, path.length !== 1);
   const acceptsSynced = memberTypes.some((t) => t.name === 'syncedSection');
 
   // What the dialog offers: every type but the synced section (that one is
@@ -198,11 +202,12 @@ export function PageBuilderInput(props: ArrayOfObjectsInputProps) {
       openAt: setSlot,
       problemsFor,
       canAdd,
+      full: room === 0,
       keys,
       moveItem: onItemMove,
       setHidden,
     }),
-    [path, sections.length, problemsFor, canAdd, keys, onItemMove, setHidden],
+    [path, sections.length, problemsFor, canAdd, room, keys, onItemMove, setHidden],
   );
 
   // Where the dialog will put it, in words: "between Welcome and Visit".
@@ -245,7 +250,8 @@ export function PageBuilderInput(props: ArrayOfObjectsInputProps) {
     <SectionListContext.Provider value={context}>
       <div style={{ display: 'grid', gap: 12 }} data-tour="page-sections">
         {props.renderDefault({ ...props, arrayFunctions: NoAddButton })}
-        {canAdd && (
+        {canAdd && room === 0 && max !== undefined && <p className="slc-full">{fullNote(max)}</p>}
+        {canAdd && room > 0 && (
           <button
             type="button"
             className="slc-end"
@@ -265,6 +271,7 @@ export function PageBuilderInput(props: ArrayOfObjectsInputProps) {
           where={slotLabel(names, slot)}
           allowed={allowed}
           acceptsSynced={acceptsSynced}
+          room={room}
           excludePresetId={docType === 'sectionPreset' ? docId : undefined}
           loadSaved={loadSaved}
           onAddType={(type) => put([{ _type: type, _key: randomKey() }], { fresh: true })}

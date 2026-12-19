@@ -89,3 +89,73 @@ export function offeredSections(
   const limit = allow?.(page);
   return limit ? schema.filter((t) => limit.includes(t)) : schema;
 }
+
+/** The most sections a list may hold, from its schema (`rule.max(12)`), or undefined. */
+export function listMax(listType: unknown): number | undefined {
+  const rules = (listType as { validation?: unknown } | null | undefined)?.validation;
+  for (const rule of Array.isArray(rules) ? rules : [rules]) {
+    const specs = (rule as { _rules?: { flag?: string; constraint?: unknown }[] } | null)?._rules;
+    for (const s of Array.isArray(specs) ? specs : [])
+      if (s.flag === 'max' && typeof s.constraint === 'number') return s.constraint;
+  }
+  return undefined;
+}
+
+export const fullNote = (max: number): string =>
+  `There is room for ${max} sections here, and all ${max} are used. Remove one to add another.`;
+
+/** One sections list on the open document, as a paste is checked against it. */
+export interface PasteTarget {
+  /** The name of the list field on the document. */
+  list: string;
+  /** What the list offers (offeredSections). */
+  allowed: string[];
+  /** The types on the page now. */
+  present: string[];
+  max?: number;
+}
+
+interface PastePatch {
+  type?: string;
+  path?: readonly unknown[];
+  items?: readonly unknown[];
+  value?: unknown;
+}
+
+/**
+ * Why a paste may not go in: section types the page is not offered, or no room. Null when it may.
+ * Sanity makes the paste; this only reads the change it is about to make. Adding a section follows
+ * the limit. Replacing the whole list, or the whole page, may keep types the page already holds.
+ */
+export function pasteRefusal(
+  patches: readonly PastePatch[],
+  target: PasteTarget,
+): { types: string[] } | { full: number } | null {
+  const { list, allowed, present, max } = target;
+  const typesIn = (items: unknown) =>
+    (Array.isArray(items) ? items : []).map((i) => String((i as { _type?: unknown })?._type ?? ''));
+  let count = present.length;
+  const refused = new Set<string>();
+  for (const p of patches) {
+    // Sanity writes the place of an added item as one string, `pageBuilder[-1]`.
+    const path = (p.path ?? []).flatMap((s) => {
+      const at = typeof s === 'string' ? /^([^[]+)(\[.*\])$/.exec(s) : null;
+      return at ? [at[1], at[2]] : [s];
+    });
+    let incoming: string[] | null = null;
+    let fine = allowed;
+    if (p.type === 'insert' && path.length === 2 && path[0] === list) {
+      incoming = typesIn(p.items);
+      count += incoming.length;
+    } else if (p.type === 'set' && path.length < 2 && (path.length === 0 || path[0] === list)) {
+      const value = path.length ? p.value : (p.value as Record<string, unknown> | null)?.[list];
+      if (!Array.isArray(value)) continue;
+      incoming = typesIn(value);
+      count = incoming.length;
+      fine = [...allowed, ...present];
+    }
+    for (const t of incoming ?? []) if (!fine.includes(t)) refused.add(t);
+  }
+  if (refused.size) return { types: [...refused] };
+  return max !== undefined && count > max && count > present.length ? { full: max } : null;
+}

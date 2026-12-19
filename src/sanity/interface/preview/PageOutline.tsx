@@ -62,6 +62,8 @@ import {
   type Pattern,
   type PatternDoc,
 } from '../../../lib/authoring';
+import { fullNote, listMax, offeredSections } from '../../../lib/section-lists';
+import { ui } from '../../../lib/studio-interface';
 import { HIDDEN_TAG, hasHiddenField, hideActionLabel } from '../../../lib/section-hidden';
 import {
   describeSection,
@@ -501,8 +503,14 @@ export function PageOutline({ docId, docType, field, pageLabel }: PageOutlinePro
     },
     [write, field, sections, failed],
   );
+  const max = useMemo(() => listMax(arrayType), [arrayType]);
+  const room = max === undefined ? Infinity : Math.max(0, max - sections.length);
   const duplicate = useCallback(
     (key: string) => {
+      if (room === 0 && max !== undefined) {
+        toast.push({ status: 'info', title: fullNote(max) });
+        return;
+      }
       try {
         const result = duplicateSection(field, sections, key);
         if (result && write(result.patches)) {
@@ -517,7 +525,7 @@ export function PageOutline({ docId, docType, field, pageLabel }: PageOutlinePro
         failed(err);
       }
     },
-    [write, field, sections, toast, failed],
+    [write, field, sections, room, max, toast, failed],
   );
   const remove = useCallback(
     (key: string) => {
@@ -542,10 +550,26 @@ export function PageOutline({ docId, docType, field, pageLabel }: PageOutlinePro
   );
 
   // ---- the Add a section dialog (the page form's, fed from the schema here) ----
+  const present = useMemo(() => sections.map((s) => s._type ?? ''), [sections]);
+  const slug = (doc?.slug as { current?: string } | undefined)?.current;
+  // The same limits as the page form's list.
+  const allowed = useMemo(
+    () =>
+      offeredSections(
+        memberTypes.map((t) => t.name),
+        { type: docType, id: docId, slug, list: field, present },
+        ui().sections?.allow,
+      ),
+    [memberTypes, docType, docId, slug, field, present],
+  );
+  const addAt = (at: number) => {
+    if (room > 0) setSlot(at);
+    else if (max !== undefined) toast.push({ status: 'info', title: fullNote(max) });
+  };
   const types = useMemo<PickerType[]>(
     () =>
       memberTypes
-        .filter((t) => t.name !== 'syncedSection')
+        .filter((t) => t.name !== 'syncedSection' && allowed.includes(t.name))
         .map((t) => {
           const Icon = t.icon as React.ComponentType | undefined;
           return {
@@ -554,7 +578,7 @@ export function PageOutline({ docId, docType, field, pageLabel }: PageOutlinePro
             icon: typeof Icon === 'function' ? <Icon /> : undefined,
           };
         }),
-    [memberTypes],
+    [memberTypes, allowed],
   );
   const groups = useMemo<PickerGroup[]>(
     () =>
@@ -565,9 +589,6 @@ export function PageOutline({ docId, docType, field, pageLabel }: PageOutlinePro
       })),
     [arrayType],
   );
-  const allowed = useMemo(() => memberTypes.map((t) => t.name), [memberTypes]);
-  const present = useMemo(() => sections.map((s) => s._type ?? ''), [sections]);
-  const slug = (doc?.slug as { current?: string } | undefined)?.current;
   const title = typeof doc?.title === 'string' ? doc.title : undefined;
   const suggestions = useMemo(
     () => suggestSections({ docType, slug, title, present, allowed }),
@@ -621,7 +642,7 @@ export function PageOutline({ docId, docType, field, pageLabel }: PageOutlinePro
         onDuplicate={duplicate}
         onRemove={remove}
         onSetHidden={memberTypes.some(hasHiddenField) ? setHidden : undefined}
-        onAddAt={setSlot}
+        onAddAt={addAt}
       />
       {slot !== null && (
         <AddSectionDialog
@@ -630,7 +651,8 @@ export function PageOutline({ docId, docType, field, pageLabel }: PageOutlinePro
           suggestions={suggestions}
           where={slotLabel(names, slot)}
           allowed={allowed}
-          acceptsSynced={allowed.includes('syncedSection')}
+          acceptsSynced={memberTypes.some((t) => t.name === 'syncedSection')}
+          room={room}
           loadSaved={loadSaved}
           onAddType={(type) => void addType(type)}
           onAddCopy={(p: Pattern) => put(patternCopies(p) as OutlineSection[])}
