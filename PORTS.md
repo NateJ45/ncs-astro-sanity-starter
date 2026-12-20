@@ -377,7 +377,7 @@ has no column" or "fbcm is not a column" describe the matrix as it was when they
 | 246  | Small Studio faults: menu links, honest timing, help panel, checks that agree             | yes         | yes      | yes              | yes           | n/a                 | yes            | yes        | yes     |
 | 247  | Scheduled publishing ("Publish automatically at") removed                                 | yes         | yes      | yes              | yes           | n/a                 | yes            | yes        | yes     |
 | 248  | Skipped types still exist for the Checkup, and it knows every page; two checks fit sites  | yes         | yes      | yes              | yes           | n/a                 | yes            | yes        | yes     |
-| 249  | An optional slot for a site's large drawings on Home, empty, first and finished screens   | no          | yes      | no               | no            | n/a                 | no             | no         | no      |
+| 249  | An optional slot for a site's large drawings on Home, empty, first and finished screens   | yes         | yes      | yes              | yes           | n/a                 | yes            | yes        | yes     |
 | 242  | The Site Guide as a wiki; guide videos removed; a test on button names in guides          | no          | yes      | no               | no            | n/a                 | no             | no         | no      |
 
 Rows 106 to 135 (2026-10-19) are recorded from the five-site rollout report. fbcm is not a column, so its rollout is on the card status lines only. A cell becomes `yes` only where the report names that card for that site. A broad round or a sync alone leaves the cell as it was, and the card says "synced, not individually verified". Rows 132 and 133 were missing from the matrix and are added here. PRs: fbcm #74 to #81, presacademy #107 to #116, reid-design-site #157 to #165, mas-monograms #117 to #126, stonesteps-50k #131 to #140 (#136 is its design-language PR).
@@ -13911,8 +13911,14 @@ files, call `setLargeArt()` in `sanity.config.ts`, and place `<LargeArt>` on its
 - fbcm and mas-monograms already have a band picture (`home.art`), which wins. Take it out to show the drawing instead.
 - The files are addresses in `public/`, not imports, so the config still loads in scripts and node tests.
 - The kit does not import `studio-interface.ts`, because fbc-auburn has the kit without it. Keep the store in its own file.
+- The shared test (`src/lib/studio-large-art.test.ts`) does import `studio-interface.ts`, so it does not compile on
+  fbc-auburn, which keeps its own copy of the test.
+- The greeting moves right on Home, so a Site Guide picture that shows the greeting goes out of date. Retake it in the same PR
+  and check its numbered markers (presacademy and fbc-auburn both retook theirs).
 
-**Applied (card 249):** starter.
+**Applied (card 249):** starter; live on 2026-12-20 on presacademy (#230), stonesteps-50k (#256), reid-design-site (#274),
+erin-schmerr-photography (#107), fbc-auburn (#489), fbcm (#208) and mas-monograms (#217). `home.art` is out on fbcm and
+mas-monograms. reid-design-site and fbcm have no `edit` drawing on show, because neither has a list for it to stand for.
 
 ## Card 248: Skipped types still exist, and the Checkup knows every page (2026-12-19)
 
