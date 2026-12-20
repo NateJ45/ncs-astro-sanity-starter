@@ -8,24 +8,30 @@
 //
 //   EmptyState  an icon (the site's own picture for that meaning when its config
 //               has one, emptyArt, otherwise its Studio icon), a short title, one
-//               plain line and at most one action.
+//               plain line and at most one action. With a `moment`, the site's large
+//               drawing for it comes first (its 48px cut: these sit in cards, card 249).
 //   Skeleton    grey bars at the height the content will take; `rows` draws
 //               pill-plus-line rows for lists that carry a status pill.
 // =============================================================================
 
 import type { ComponentType, ReactNode } from 'react';
 import { brandIcon } from '../../brandIcons';
+import { LargeArt, hasLargeArt } from '../../LargeArt';
 import { ui } from '../../../lib/studio-interface';
 import type { BrandIconKey } from '../../../lib/studio-icons';
+import type { ArtMoment } from '../../../lib/studio-large-art';
 
 export function EmptyState({
   icon,
+  moment,
   title,
   children,
   action,
 }: {
   /** A meaning (checkup, event, page...): src/lib/studio-icons.ts. */
   icon: BrandIconKey;
+  /** What kind of moment this is, for a site with large drawings. */
+  moment?: ArtMoment;
   title: string;
   children?: ReactNode;
   /** One link or button, already styled by the caller. */
@@ -35,7 +41,7 @@ export function EmptyState({
   return (
     <div className="asu-empty asu-fade">
       <span className="asu-empty__art" aria-hidden>
-        <Art />
+        {moment && hasLargeArt(moment) ? <LargeArt moment={moment} small /> : <Art />}
       </span>
       <p className="asu-empty__title">{title}</p>
       {children ? <p className="asu-empty__text">{children}</p> : null}

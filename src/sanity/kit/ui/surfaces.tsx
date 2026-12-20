@@ -16,6 +16,8 @@
 //   ResultCard    a finding: a white card with its severity along the left edge
 //   SeverityGroup "Needs doing / Worth a look / Good to know" over a group
 //   AllClear      "Nothing in the way": three laid stones and the motif sill
+//                 (AllClear, DoneCard and EmptyState show the site's large
+//                 drawing when it has one, card 249)
 //   CheckPath     a checklist as a path: each stone is the checkbox and fills
 //                 when done; the connector is laid between finished stones
 //   LiveSteps     Saved, Building, On the website as three stones (and a
@@ -41,6 +43,7 @@ import {
 } from 'react';
 import { LIVE_STEP_WORDS, stepsLabel, type StepState } from '../../../lib/studio-look';
 import type { BrandIconKey } from '../../../lib/studio-icons';
+import { LargeArt, hasLargeArt } from '../../LargeArt';
 import {
   ArtTile,
   ColourEdge,
@@ -345,11 +348,15 @@ export function AllClear({
   return (
     <div className={['ui-clear', compact ? 'ui-clear--compact' : ''].join(' ').trim()}>
       <div className="ui-clear__in">
-        <span className="ui-clear__stones" aria-hidden>
-          {[0, 1, 2].map((i) => (
-            <StateStone key={i} state="done" index={i} calm size={compact ? 22 : 30} />
-          ))}
-        </span>
+        {!compact && hasLargeArt('rest') ? (
+          <LargeArt moment="rest" />
+        ) : (
+          <span className="ui-clear__stones" aria-hidden>
+            {[0, 1, 2].map((i) => (
+              <StateStone key={i} state="done" index={i} calm size={compact ? 22 : 30} />
+            ))}
+          </span>
+        )}
         <p className="ui-clear__title">{title}</p>
         {lead && <p className="ui-clear__lead">{lead}</p>}
       </div>
@@ -586,6 +593,7 @@ export function DoneCard({
   return (
     <div className="ui-clear ui-done" role="status">
       <div className="ui-clear__in">
+        <LargeArt moment="done" />
         <LiveSteps states={states} words={['Saved', 'Building', 'On the website']} />
         <p className="ui-clear__title" style={{ marginTop: 10 }}>
           {title}
@@ -608,19 +616,24 @@ export function EmptyState({
   lead,
   meaning,
   icon,
+  type,
   action,
 }: {
   title: ReactNode;
   lead?: ReactNode;
   meaning?: BrandIconKey;
   icon?: ComponentType;
+  /** The list's document type, for a site with a large drawing of its own for it. */
+  type?: string;
   action?: ReactNode;
 }) {
   const t = useLookTokens();
+  const drawn = hasLargeArt('empty', type);
   return (
     <section className="ui-clear ui-empty">
       <div className="ui-clear__in">
-        {(meaning || icon) && (
+        {drawn && <LargeArt moment="empty" type={type} />}
+        {!drawn && (meaning || icon) && (
           <ArtTile
             meaning={meaning}
             icon={meaning ? undefined : icon}

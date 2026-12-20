@@ -67,6 +67,7 @@ function emptyPane(o: EmptyAwareOptions): () => ReactElement {
         <KitScope style={{ maxWidth: 720 }}>
           <EmptyState
             icon={o.icon}
+            type={o.type}
             title={`Nothing in ${o.title} yet`}
             lead={o.explain}
             action={
