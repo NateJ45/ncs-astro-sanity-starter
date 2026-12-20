@@ -243,10 +243,49 @@ stylesheet and fails if a Sanity upgrade renames one.
 - `sections.words`, `sections.suggested`, `sections.tabs`, `sections.picture`, `sections.drawings`: the "Add a section"
   window and the section editor.
 - `stale`: what "Needs you" calls out of date. `bell.sources`: the site's own notices. `emptyArt`: drawings for empty
-  lists. `preview.pages`: the fixed pages in the Live preview's list. `preview.menu`: how
+  lists, by icon meaning. `largeArt`: the site's large drawings ("Large drawings", below). `preview.pages`: the fixed pages in the Live preview's list. `preview.menu`: how
   "Add to menu" in that list works, `'list'` (an entry in Site settings' `navItems`, the default), `'switch'` (the page's own
   `addToMainNav`, only where the Header reads it) or `false`; `preview.menuMax`: how many items fit, 6 unless said. Both write
   drafts (`src/lib/preview-menu.ts`). `timeZone`.
+
+### Large drawings
+
+A site can have a small set of large drawings, one object each (card 249). Without one, every screen is as it was.
+
+| Moment  | Where it shows                                                         | Cut                                  |
+| ------- | ---------------------------------------------------------------------- | ------------------------------------ |
+| `home`  | beside Home's greeting                                                 | large; the 48px cut on a narrow pane |
+| `rest`  | the Checkup with nothing to fix                                        | large                                |
+|         | "Nothing needs you right now" on Home, the bell when you are caught up | 48px                                 |
+| `empty` | a list or table with nothing in it, the empty Trash                    | large                                |
+|         | "Nothing edited yet" on Home                                           | 48px                                 |
+| `first` | the welcome window                                                     | large                                |
+|         | the setup checklist, until every step is done                          | 48px                                 |
+| `done`  | Quick update's and Post a photo's finished screen                      | large                                |
+
+To add a set:
+
+1. Put four files for each object in `public/studio-art/large/`: `<object>-light.svg`, `<object>-dark.svg`,
+   `<object>-light-small.svg`, `<object>-dark-small.svg`. The small cut is drawn for 48px. Keep each under 16 KB.
+   `src/lib/studio-large-art.test.ts` checks the four are there, their size, and that they are plain pictures.
+2. In `studioInterface.config.ts`:
+
+```ts
+import { largeArtFrom } from '../lib/studio-large-art';
+
+// Every moment, and the type whose empty list has a drawing of its own (events-light.svg ...).
+largeArt: largeArtFrom('/studio-art/large', undefined, { event: 'events' }),
+// Only some: largeArtFrom('/studio-art/large', ['home', 'rest'])
+```
+
+- An object that is not one of the five moments shows only if `lists` names it: a set with an `edit` drawing (the thing
+  the staff edit most) needs `{ <that document type>: 'edit' }`, or it never appears.
+- `home.art` (a site's own band picture) wins over `largeArt.home`. Take it out to show the drawing.
+- A `filled` greeting is dark in light mode too, so it takes the dark file.
+- `largeArt` wins over `emptyArt` where both have something to show.
+- A site without this interface calls `setLargeArt(largeArtFrom(...))` in `sanity.config.ts`. It gets every row above that
+  the kit draws; its own Home places `<LargeArt moment="home" />` (`src/sanity/LargeArt.tsx`) itself.
+- One large drawing to a screen. Never in a menu, a row or a button, or beside an error, and always with its title in words.
 
 ### Limits on a page's sections
 

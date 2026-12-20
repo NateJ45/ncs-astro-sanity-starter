@@ -25,6 +25,7 @@ import type { ReadyRule } from './studio-ready.ts';
 import type { EditorLayoutOverride } from './editor-layout.ts';
 import type { StaleRule } from './studio-stale.ts';
 import type { SectionPage } from './section-lists.ts';
+import { setLargeArt, type LargeArtSet } from './studio-large-art.ts';
 
 /** A button on Home (the kit's QuickAction fits as it is). */
 export interface HomeAction {
@@ -296,6 +297,12 @@ export interface StudioInterfaceConfig {
   /** Pictures for empty lists and calm moments, by meaning ("checkup", "event"). */
   emptyArt?: Record<string, ComponentType>;
 
+  /**
+   * The site's large drawings (card 249) for Home, empty lists, first steps and finished
+   * moments: largeArtFrom('/studio-art/large'). Missing: every screen stays as it was.
+   */
+  largeArt?: LargeArtSet;
+
   /** The site's clock, for every date the Studio shows. Default: the browser's. */
   timeZone?: string;
 }
@@ -309,6 +316,7 @@ let config: StudioInterfaceConfig = {};
 /** Set once, by studioInterface() in sanity.config.ts (and by the tests). */
 export function setInterface(next: StudioInterfaceConfig): void {
   config = next ?? {};
+  setLargeArt(config.largeArt);
 }
 /** The site's settings. Read it inside a function, never while a module loads. */
 export const ui = (): StudioInterfaceConfig => config;

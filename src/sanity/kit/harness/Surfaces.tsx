@@ -41,7 +41,7 @@ import { NewsletterBody, RsvpRows } from '../../mail/MailHome';
 import type { RsvpOverview } from '../../mail/rsvpData';
 // Card 132: Post a photo's three-stone path and the tour (parts photo, tour).
 import { PHOTO_STEPS, PhotoStep } from '../PostPhoto';
-import { TourCard } from '../StudioTour';
+import { TourCard, WelcomeCard } from '../StudioTour';
 import { EmptyTrashPane } from '../trash';
 import { SuggestionCard } from '../../ai/WritingHelp';
 import {
@@ -594,6 +594,17 @@ export function SurfacesBench({ part }: { part: string }) {
         </KitScope>
       )}
       {show('tour') && <TourBench />}
+      {show('welcome') && (
+        <div style={{ maxWidth: 560 }}>
+          <WelcomeCard
+            welcome={{
+              title: 'Welcome in',
+              body: 'This is where the website is looked after. Nothing goes live until you press Publish.',
+              points: ['Change a page', 'Put up a notice'],
+            }}
+          />
+        </div>
+      )}
     </div>
   );
 }

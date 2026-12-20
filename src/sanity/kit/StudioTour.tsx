@@ -39,6 +39,7 @@ import { useCurrentUser } from 'sanity';
 import { Box, Button, Dialog, Flex } from '@sanity/ui';
 import { TOUR_OPEN_EVENT, useStaffView, useStudioLink } from './shared';
 import { ArtTile, KitAction, KitNotice, KitScope, LOOK, Lettering, StepTrail } from './ui';
+import { LargeArt, hasLargeArt } from '../LargeArt';
 import type { BrandIconKey } from '../../lib/studio-icons';
 import {
   LEGACY_SEEN_PREFIX,
@@ -252,6 +253,7 @@ export function TourPopoverCard({
 
 /** The welcome modal's body. */
 export function WelcomeCard({ welcome }: { welcome: WelcomeConfig }) {
+  const drawn = hasLargeArt('first');
   return (
     <KitScope>
       <div style={{ display: 'grid', gap: 18 }}>
@@ -265,12 +267,20 @@ export function WelcomeCard({ welcome }: { welcome: WelcomeConfig }) {
                 <Lettering text={welcome.title} />
               </h2>
             </div>
-            <span className="ui-banner__disc">
-              <ArtTile meaning="home" size={64} ground={LOOK.light.paper} seed={11} />
-            </span>
+            {!drawn && (
+              <span className="ui-banner__disc">
+                <ArtTile meaning="home" size={64} ground={LOOK.light.paper} seed={11} />
+              </span>
+            )}
           </div>
         </section>
-        <p style={{ margin: 0, fontSize: 18, lineHeight: 1.6 }}>{welcome.body}</p>
+        {/* Card 249: the site's "first step" drawing, beside the words (above them on a phone). */}
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 18 }}>
+          <LargeArt moment="first" />
+          <p style={{ margin: 0, flex: '1 1 260px', fontSize: 18, lineHeight: 1.6 }}>
+            {welcome.body}
+          </p>
+        </div>
         {welcome.points?.length ? (
           <ul
             style={{

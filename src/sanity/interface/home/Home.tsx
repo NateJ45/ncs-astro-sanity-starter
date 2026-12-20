@@ -44,7 +44,13 @@ import { LaunchIcon } from '@sanity/icons/Launch';
 import { EditIcon } from '@sanity/icons/Edit';
 import { WarningOutlineIcon } from '@sanity/icons/WarningOutline';
 import type { KitConfig } from '../../kit/types';
-import { homeSettings, ui, type HomeAction, type HomeCard } from '../../../lib/studio-interface';
+import {
+  homeSettings,
+  menuSettings,
+  ui,
+  type HomeAction,
+  type HomeCard,
+} from '../../../lib/studio-interface';
 import { getDeskModel } from '../../../lib/studio-desk-nav';
 import { contentPlaces } from '../../../lib/studio-places';
 import { NewsCard, PagesCard, RailCards, WeekCard } from './KitCards';
@@ -94,6 +100,7 @@ import {
 import type { VisitorsReport } from '../../../lib/studio-analytics';
 import type { SearchReport } from '../../../lib/studio-google';
 import { NeedPill, StatusPill, TonePill, type PillTone } from '../ui/status';
+import { LargeArt, hasLargeArt } from '../../LargeArt';
 import { EmptyState, Skeleton } from '../ui/EmptyState';
 import { studioApi, WORKFLOW_API_VERSION } from '../../workflow/studioApi';
 import { useRsvpOverview } from '../../mail/rsvpData';
@@ -201,8 +208,23 @@ function Greeting({ config }: { config: KitConfig }) {
   }, [reveal]);
   const { line, art } = ui().home ?? {};
   const hello = `${greeting(now)}, ${firstName(user?.name)}`;
+  const band = homeSettings().greeting;
+  // The site's own band picture (home.art) wins over its large drawing: one picture here.
+  const drawing = !art && hasLargeArt('home');
+  // A filled band is the menu's color, dark in both schemes unless the menu is the light one.
+  const on = band === 'filled' && menuSettings().treatment !== 'light' ? 'dark' : undefined;
   return (
-    <section className="ahm-band" aria-label="Welcome" data-greeting={homeSettings().greeting}>
+    <section
+      className={cx('ahm-band', drawing && 'ahm-band--drawn')}
+      aria-label="Welcome"
+      data-greeting={band}
+    >
+      {drawing ? (
+        <>
+          <LargeArt moment="home" on={on} className="ahm-band__large" />
+          <LargeArt moment="home" on={on} small className="ahm-band__small" />
+        </>
+      ) : null}
       {art ? (
         <img className="ahm-band__art" src={art.src} width={art.width} height={art.height} alt="" />
       ) : null}
@@ -511,7 +533,16 @@ function Checklist({ config, steps }: { config: KitConfig; steps: LaunchStep[] }
         </span>
       }
     >
-      {intro ? <p className="ahm-calm">{intro}</p> : null}
+      {hasLargeArt('first') && !progress.complete ? (
+        <div className="ahm-first">
+          <LargeArt moment="first" small />
+          <p className="ahm-calm">
+            {intro ?? 'One step at a time. Start with the one that is open.'}
+          </p>
+        </div>
+      ) : intro ? (
+        <p className="ahm-calm">{intro}</p>
+      ) : null}
       <div
         className="ahm-bar"
         role="progressbar"
@@ -873,6 +904,7 @@ function NeedsCard({
       ) : items.length === 0 ? (
         <EmptyState
           icon="checkup"
+          moment="rest"
           title="Nothing needs you right now"
           action={
             has(tools, 'structure') ? (
@@ -937,6 +969,7 @@ function RecentCard() {
       ) : recent.length === 0 ? (
         <EmptyState
           icon="page"
+          moment="empty"
           title="Nothing edited yet"
           action={
             <Go

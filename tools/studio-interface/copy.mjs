@@ -45,6 +45,7 @@ const LIBS = [
   'studio-interface',
   'studio-interface-palette',
   'studio-kit',
+  'studio-large-art', // card 249
   'studio-launch',
   'studio-look',
   'studio-motion',
@@ -131,6 +132,8 @@ const IF_PRESENT = [
   'src/sanity/kit/HomeCards.tsx',
   'src/sanity/kit/harness/Surfaces.tsx',
   'src/sanity/kit/QuickUpdateTool.tsx',
+  'src/sanity/kit/StudioTour.tsx',
+  'src/sanity/kit/emptyList.tsx',
   'src/sanity/kit/ui/surfaces.tsx',
   'src/lib/studio-quick-jobs.ts',
   'src/lib/studio-quick-jobs.test.ts',
@@ -155,6 +158,7 @@ const files = [
   ...walk('src/sanity/kit/guide'),
   ...GUIDE_FILES,
   ...ADDRESS_FILES,
+  'src/sanity/LargeArt.tsx', // card 249
   // The page the bench opens, so the two cannot drift apart.
   'src/sanity/kit/harness/Harness.tsx',
   'tools/studio-bench/server.mjs',

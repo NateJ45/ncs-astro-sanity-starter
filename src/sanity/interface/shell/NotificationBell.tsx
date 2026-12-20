@@ -463,11 +463,11 @@ export function NotificationBell() {
                 </div>
                 <div className="asb-body">
                   {notes.length === 0 ? (
-                    <EmptyState icon="overview" title="You are all caught up">
+                    <EmptyState icon="overview" moment="rest" title="You are all caught up">
                       News about your website and messages will show up here.
                     </EmptyState>
                   ) : shown.length === 0 ? (
-                    <EmptyState icon="overview" title="All clear">
+                    <EmptyState icon="overview" moment="rest" title="All clear">
                       Nothing unread. Everything you have seen is under All.
                     </EmptyState>
                   ) : (

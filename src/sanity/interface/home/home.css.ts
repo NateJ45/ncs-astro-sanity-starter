@@ -34,6 +34,11 @@ export const HOME_CSS = `${SURFACE_CSS}
 .ahm-band[data-greeting="plain"]{background:transparent;border-color:transparent;padding:${space(1)} 0 0}
 .ahm-band[data-greeting="filled"]{background:var(--si-rail);border-color:var(--si-rail);color:var(--si-rail-ink)}
 .ahm-band[data-greeting="filled"] :is(.ahm-greet__hello,.ahm-greet__date,.ahm-greet__line,.ahm-greet__sep){color:var(--si-rail-ink)}
+/* The site's large drawing (card 249): its large cut beside the hello, its 48px cut on a narrow pane. */
+.ahm-band--drawn{grid-template-columns:auto minmax(0,1fr);column-gap:${space(3)};align-items:center}
+.ahm-band--drawn .ahm-band__large{grid-row:1 / span 2}
+.ahm-band--drawn .ahm-band__small{display:none}
+.ahm-first{display:flex;align-items:center;gap:${space(1.5)}}
 .ahm-greet{position:relative;display:grid;gap:${space(0.5)}}
 .ahm-greet__hello{margin:0;font-family:var(--si-display);font-weight:var(--si-heading-weight);font-size:clamp(24px,1vw + 16px,30px);line-height:1.15;color:${INKC}}
 .ahm-greet__date{margin:0;font-size:14px;color:${MUTED};display:flex;flex-wrap:wrap;gap:${space(0.5)} ${space(1)}}
@@ -164,6 +169,10 @@ a.ahm-row__hit:focus-visible{outline:2px solid ${ACCENT};outline-offset:2px;bord
   .ahm__in{padding:${space(2)} ${space(2)} ${space(3)};gap:${space(2)}}
   .ahm-band{padding:${space(2)} ${space(2)} ${space(2.5)};gap:${space(2)}}
   .ahm-band__art{display:none}
+  .ahm-band--drawn{column-gap:${space(1.5)}}
+  .ahm-band--drawn .ahm-band__large{display:none}
+  .ahm-band--drawn .ahm-band__small{display:block}
+  .ahm-band--drawn .ahm-actions{grid-column:1 / -1}
   /* Phone: the quick actions as a two-up grid of thumb-sized buttons. */
   .ahm-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:none}
   .ahm-act{min-height:44px;white-space:normal;line-height:1.2;padding:${space(0.75)} ${space(1.25)}}
@@ -194,6 +203,9 @@ a.ahm-row__hit:focus-visible{outline:2px solid ${ACCENT};outline-offset:2px;bord
   .ahm-cols[data-arrangement="board"] .ahm-col{grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));align-items:stretch}
   .ahm-cols[data-arrangement="board"] .ahm-stats{grid-column:1 / -1}
   .ahm__in[data-arrangement="board"] .ahm-band{grid-template-columns:minmax(0,1fr) auto;align-items:center}
+  .ahm__in[data-arrangement="board"] .ahm-band--drawn{grid-template-columns:auto minmax(0,1fr) auto}
+  .ahm__in[data-arrangement="board"] .ahm-band--drawn .ahm-band__large{grid-row:auto}
+  .ahm__in[data-arrangement="board"] .ahm-band--drawn .ahm-actions{max-width:430px}
   .ahm__in[data-arrangement="board"] .ahm-actions{justify-content:flex-end;max-width:520px}
 }
 /* A medium pane leaves the picture too little room beside the hello. */

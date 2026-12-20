@@ -898,6 +898,9 @@ family site gets its own devices and the starter's neutral defaults stay tidy.
 | `EmptyState`    | the type's art large, a display-font title, one strong button, the sill            | the desk's empty lists (`emptyList.tsx`)        |
 | `DoneCard`      | the path laid so far, a display-font line, the next buttons, the sill              | Quick update's done screen, Post a photo's      |
 
+`AllClear` (not `compact`), `EmptyState`, `DoneCard` and the welcome show the site's large drawing when it has one
+(card 249, `docs/agent/studio-interface.md`, "Large drawings").
+
 **Rules.**
 
 - Wrap every piece in a `KitScope`. The stylesheet now goes into `<head>` once (id `ncs-ui-css`), however many scopes
