@@ -14362,7 +14362,7 @@ Answers stay on the client's own phone. The site sends and stores nothing. It is
 `CLIENT_NOTES_ACTIVE` is true, so it is a normal 404 after launch, and the notes pill reads the same question list.
 
 **Files.** Shared as they stand: `src/lib/review.ts` (rules, saved answers, the email; no site words in it),
-`src/components/review/{ReviewPage.astro,ReviewBar.astro,review-page.ts,review-store.ts}`, `src/styles/review.css`,
+`src/components/review/{ReviewPage.astro,ReviewBar.astro,review-page.ts,review-bar.ts,review-store.ts}`, `src/styles/review.css`,
 `src/styles/review-bar.css`, `src/pages/review/[...review].astro`, `src/lib/review.test.ts`, `tests/review.spec.ts`.
 Each site writes its own: `src/data/review.ts` (pages, questions, photos, who the email goes to) and
 `src/components/review/ReviewProgress.astro` (the picture of progress: whatever carries `data-rv-brick` is laid in order,
@@ -14372,14 +14372,22 @@ and the last one only when everything is done).
 
 1. Turn on card 195's layer, then copy the files above and write the two that are the site's own.
 2. Swap Auburn's names for the site's: the `btn-auburn` classes, `--auburn-red` and `--auburn-deep`, the `--fs-*` sizes.
-3. Build the notes from the question list (`src/data/client-notes.ts`), and add the link and `<ReviewBar />` to
-   `ClientNotes.astro`. That file is `PORTABLE:`, so a site that takes this keeps a fork of it until the starter does.
+3. Build the notes from the question list (`src/data/client-notes.ts`), and add the link, `<ReviewBar />` and the check
+   that fetches `review-bar.ts` (the last lines of its script) to `ClientNotes.astro`. That file is `PORTABLE:`, so a
+   site that takes this keeps a fork of it until the starter does.
 4. Add `review` to the reserved slugs, `/review` to `hiddenPagePaths` in `astro.config.mjs`, and both `/review/` and
    `/review/*` to `NOT_FOR_LINKS` in `src/sanity/page-addresses.ts` (its test fails until they are there).
 5. Keep it to 15 questions or fewer. Answered: put it on the site and delete the question. Nice to have: off the list.
 
 **Traps**
 
+- The bar belongs to one person, so nobody else may pay for it. As an ordinary `<script>` it sent its code, the questions
+  and the answers (15 KB) to every visitor on every page, and `tests/page-weight.spec.ts` stopped the merge. Keep only a
+  check in the page (has this tab a trip from `/review/`?), on load and on `astro:page-load`, and `import()` the rest.
+  Auburn moved the yellow highlighter out of `ClientNotes.astro` the same way (`src/scripts/note-marks.ts`), another 2 KB
+  that no visitor needs. That half is worth taking alone.
+- A strip over a list leaves a sliver of a line to tap at some phone heights (axe `target-size`, and only on the CI's
+  fonts). On the first screen the Start button follows the words and the list follows the button, with no strip.
 - The steps must have no `id`. The browser's own jump to `#pages` runs after the script and pulls the client back to the
   top, away from the row they were on.
 - The page's file is a rest route only so that `getStaticPaths` can return nothing after launch.
