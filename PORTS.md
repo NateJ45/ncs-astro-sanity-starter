@@ -378,6 +378,7 @@ has no column" or "fbcm is not a column" describe the matrix as it was when they
 | 247  | Scheduled publishing ("Publish automatically at") removed                                 | yes         | yes      | yes              | yes           | n/a                 | yes            | yes        | yes     |
 | 248  | Skipped types still exist for the Checkup, and it knows every page; two checks fit sites  | yes         | yes      | yes              | yes           | n/a                 | yes            | yes        | yes     |
 | 249  | An optional slot for a site's large drawings on Home, empty, first and finished screens   | yes         | yes      | yes              | yes           | n/a                 | yes            | yes        | yes     |
+| 250  | The share card renderer takes the basic latin font file, not latin-ext                    | n/a         | yes      | n/a              | n/a           | n/a                 | n/a            | yes        | no      |
 | 242  | The Site Guide as a wiki; guide videos removed; a test on button names in guides          | no          | yes      | no               | no            | n/a                 | no             | no         | no      |
 
 Rows 106 to 135 (2026-10-19) are recorded from the five-site rollout report. fbcm is not a column, so its rollout is on the card status lines only. A cell becomes `yes` only where the report names that card for that site. A broad round or a sync alone leaves the cell as it was, and the card says "synced, not individually verified". Rows 132 and 133 were missing from the matrix and are added here. PRs: fbcm #74 to #81, presacademy #107 to #116, reid-design-site #157 to #165, mas-monograms #117 to #126, stonesteps-50k #131 to #140 (#136 is its design-language PR).
@@ -14286,3 +14287,19 @@ at `__resolve__<id>` until it has found the list. `unknownPaneRedirect` took tha
 have and sent people to the overview, so on a slow connection a click on "Recently edited" was lost
 (`src/lib/studio-desk-nav.ts`, tested). Long guide titles wrap in "Help for this page" (`kit/HelpPanel.tsx`). From 900
 to 1200px the search box no longer slides under Sanity's own Drafts menu.
+
+## Card 250: the share card renderer takes the basic latin font file, not latin-ext (2027-01-01)
+
+**Origin:** erin-schmerr-photography, 2026-11-20: every share card came out in Georgia. **Canonical:**
+`scripts/lib/render-og.mjs` (`pickFontFile()`) and `scripts/lib/render-og.test.mjs`.
+
+The picker gave points for `-latin-` anywhere in the file name, and `-latin-ext-` contains it. In a variable
+package the two files then tie, `latin-ext-wght` (or `latin-ext-opsz`) sorts first, and that file has no a-z,
+so the card is drawn in the fallback serif. A static package was safe by luck of sorting.
+
+**Take it:** copy both files. A site that swapped the font in by hand to get round this drops the swap.
+**Rules:** after changing a brand's display face, look at a built card, not only at the build log.
+
+**Applied:** starter, erin-schmerr-photography and fbc-auburn (the two sites with the PORTABLE copy).
+fbcm keeps its own copy with the same line but a static face, so it draws correctly today. The other sites
+draw their cards with their own code.
