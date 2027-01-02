@@ -379,7 +379,7 @@ has no column" or "fbcm is not a column" describe the matrix as it was when they
 | 248  | Skipped types still exist for the Checkup, and it knows every page; two checks fit sites  | yes         | yes      | yes              | yes           | n/a                 | yes            | yes        | yes     |
 | 249  | An optional slot for a site's large drawings on Home, empty, first and finished screens   | yes         | yes      | yes              | yes           | n/a                 | yes            | yes        | yes     |
 | 250  | The share card renderer takes the basic latin font file, not latin-ext                    | n/a         | yes      | n/a              | n/a           | n/a                 | n/a            | yes        | no      |
-| 251  | Security overrides: ws, glob, minimatch, js-yaml, and the svgo chain (audit at 0)         | open        | yes      | open             | open          | open                | open           | open       | open    |
+| 251  | Security overrides: ws, glob, minimatch, js-yaml, and the svgo chain (audit at 0)         | yes         | yes      | yes              | yes           | yes                 | yes            | yes        | yes     |
 | 242  | The Site Guide as a wiki; guide videos removed; a test on button names in guides          | no          | yes      | no               | no            | n/a                 | no             | no         | no      |
 
 Rows 106 to 135 (2026-10-19) are recorded from the five-site rollout report. fbcm is not a column, so its rollout is on the card status lines only. A cell becomes `yes` only where the report names that card for that site. A broad round or a sync alone leaves the cell as it was, and the card says "synced, not individually verified". Rows 132 and 133 were missing from the matrix and are added here. PRs: fbcm #74 to #81, presacademy #107 to #116, reid-design-site #157 to #165, mas-monograms #117 to #126, stonesteps-50k #131 to #140 (#136 is its design-language PR).
@@ -14339,4 +14339,10 @@ site, and svgo still inlines and simplifies a styled SVG. Delete each override o
 
 **Adapt per site:** add the same keys, keep the site's other overrides, and skip a key whose package the site does not have.
 
-**Applied (card 251):** starter.
+**Applied (card 251):** starter #374, fbc-auburn #505, erin-schmerr-photography #116, fbcm #218, stonesteps-50k #264,
+reid-design-site #285, mas-monograms #225, presacademy #239, nixoncreativestudio #459. fbcm also moved `tar`,
+`postcss-selector-parser` and the `node-html-parser` in `scripts/`. The Media hub (not in this table) took the `ws` override
+in #1048. mas-monograms kept old nested copies of `ws` and `glob` after the first install: take those entries out too.
+
+**Installing on a busy PC:** `npm install --package-lock-only` writes the same lockfile in about a minute. Use
+`npm ls --all --package-lock-only` and `npm audit --package-lock-only` to check it, and let the PR's CI do the clean install.
