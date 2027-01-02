@@ -6,6 +6,9 @@ Before launch the client has to give you things: wording, facts, photos. This la
 them, on the site itself, page by page, and marks every unfinished spot so nothing placeholder can pass for real.
 It has three parts and one switch.
 
+Ready to show the client the whole site? One page can take them through it, ask the last few questions and write the
+email back to you. It lives on fbc-auburn so far: PORTS.md card 252 says how to bring it over.
+
 | Part       | What the client sees                                                                                                                        | Where                                                                                                                                                                |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Notes pill | A small yellow "For <name>" pill, bottom right, that opens what is needed for the page being viewed                                         | `src/components/ClientNotes.astro`, notes in `src/data/client-notes.ts`                                                                                              |
