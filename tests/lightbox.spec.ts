@@ -62,6 +62,9 @@ test('opens on the clicked photo, with caption and position', async ({ page }) =
 test('arrow keys and buttons step through ONE gallery and wrap', async ({ page }) => {
   await load(page);
   await firstGallery(page).locator('a[data-lightbox]').first().click();
+  // Wait for the viewer itself: its label is written up to 100 ms before it opens,
+  // and a key pressed in that gap is lost.
+  await expect(page.getByRole('dialog', { name: 'Photo viewer' })).toBeVisible();
   const count = page.locator('.lightbox__count');
   await expect(count).toHaveText('1 of 3');
   await page.keyboard.press('ArrowRight');
