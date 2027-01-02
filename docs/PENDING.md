@@ -439,8 +439,9 @@ templates, a reference field's preview, and the tools' icons in the phone sideba
 
 ### 34. Scaffold leftovers (opened 2026-12-19)
 
-- `npm run scaffold -- --remove` leaves half an entry in `src/sanity/structure.ts` (testimonials, FAQ), and one test in
-  `src/lib/popup.test.ts` fails with all seven capabilities removed. Older than card 241.
+- One test in `src/lib/popup.test.ts` fails with all seven capabilities removed. The file is PORTABLE, so the
+  marker that fixes it needs a port card and goes with the next one that touches popups.
+  (The half-removed desk entries for testimonials and FAQ were fixed on 2027-01-01.)
 
 ### 23. Card 120 (the Studio's edges): the signed-in checks (opened 2026-10-18)
 
