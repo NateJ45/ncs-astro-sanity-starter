@@ -379,6 +379,7 @@ has no column" or "fbcm is not a column" describe the matrix as it was when they
 | 248  | Skipped types still exist for the Checkup, and it knows every page; two checks fit sites  | yes         | yes      | yes              | yes           | n/a                 | yes            | yes        | yes     |
 | 249  | An optional slot for a site's large drawings on Home, empty, first and finished screens   | yes         | yes      | yes              | yes           | n/a                 | yes            | yes        | yes     |
 | 250  | The share card renderer takes the basic latin font file, not latin-ext                    | n/a         | yes      | n/a              | n/a           | n/a                 | n/a            | yes        | no      |
+| 251  | Security overrides: ws, glob, minimatch, js-yaml, and the svgo chain (audit at 0)         | open        | yes      | open             | open          | open                | open           | open       | open    |
 | 242  | The Site Guide as a wiki; guide videos removed; a test on button names in guides          | no          | yes      | no               | no            | n/a                 | no             | no         | no      |
 
 Rows 106 to 135 (2026-10-19) are recorded from the five-site rollout report. fbcm is not a column, so its rollout is on the card status lines only. A cell becomes `yes` only where the report names that card for that site. A broad round or a sync alone leaves the cell as it was, and the card says "synced, not individually verified". Rows 132 and 133 were missing from the matrix and are added here. PRs: fbcm #74 to #81, presacademy #107 to #116, reid-design-site #157 to #165, mas-monograms #117 to #126, stonesteps-50k #131 to #140 (#136 is its design-language PR).
@@ -14307,3 +14308,35 @@ so the card is drawn in the fallback serif. A static package was safe by luck of
 **Applied:** starter, erin-schmerr-photography and fbc-auburn (the two sites with the PORTABLE copy).
 fbcm keeps its own copy with the same line but a static face, so it draws correctly today. The other sites
 draw their cards with their own code.
+
+## Card 251: Clear the next batch of Dependabot alerts, down to zero (2027-01-01)
+
+**Origin:** nine repos held the same 9 to 31 alerts on 2027-01-01 and Dependabot could open no PR for them, because a
+parent asks for the old version. Same method as cards 214 and 220. **Canonical:** the `overrides` block in the starter's
+`package.json`; no `PORTABLE:` file changes.
+
+| Alert                                         | Who asks for the old copy           | Override                                                                                      |
+| --------------------------------------------- | ----------------------------------- | --------------------------------------------------------------------------------------------- |
+| `ws` < 8.23.4 (high)                          | miniflare, Cloudflare vite plugin   | `"ws@>=8 <8.23.4": "8.23.4"`                                                                  |
+| `js-yaml` 3 < 3.15.3 (high)                   | `@vercel/frameworks` (Sanity CLI)   | its scoped pin goes to 3.15.3                                                                 |
+| `minimatch` 11 < 11.0.25 (medium)             | our own pin from card 220           | `"minimatch@>=7 <11.0.25": "11.0.33"`                                                         |
+| `glob` < 15.0.14 (medium)                     | `linkinator`                        | `"linkinator": { "glob": "15.0.21" }`                                                         |
+| `domutils` < 4.1.0 (high), `css-what` < 8.1.0 | `svgo` (under astro), `htmlparser2` | `"svgo": { "css-select": "7.0.0", "css-what": "8.1.0" }` and `"domutils@>=4 <4.1.0": "4.2.0"` |
+
+**Majors past what the parent asks for:** `glob` 15 and `css-select` 7. Both were run: the link check scans the built
+site, and svgo still inlines and simplifies a styled SVG. Delete each override once its parent catches up.
+
+**Traps**
+
+- npm does not look again at a copy the lockfile already holds, so a new override under `svgo` changed nothing. Take
+  the entries for `svgo` and its own packages out of `package-lock.json` (only those, never the whole file), then install.
+- A plain `npm ls` checks the top level only and passed while the tree was wrong. Use `npm ls --all`.
+- Write the lockfile with CI's npm: `npx -y npm@10 install`, then test `npx -y npm@10 ci --dry-run` (card 220).
+- npm 10 also rewrites entries it did not change. Put those back from `main`, so the diff shows only what moved.
+
+**Proved in the starter:** lint, `astro check`, 2,599 script and library tests, the full build and `check:links` pass.
+`npm audit` went from 41 to 0.
+
+**Adapt per site:** add the same keys, keep the site's other overrides, and skip a key whose package the site does not have.
+
+**Applied (card 251):** starter.
