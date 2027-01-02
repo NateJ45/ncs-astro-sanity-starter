@@ -9639,6 +9639,10 @@ sites `no`.
 
 **Rolled out, 2026-10-19.** Applied on stonesteps-50k. On the other sites it is synced to starter a837dc3 only (synced, not individually verified).
 
+**Test fix, 2027-01-01.** The arrow-key test in `tests/lightbox.spec.ts` now waits for the viewer to open. Its label is
+written up to 100 ms earlier, so a key pressed in that gap was lost and the test failed now and then. Copy the file to
+every site with the viewer.
+
 ## Card 125: the Studio on a phone, "Post a photo", and earlier versions from the nightly backups (2026-10-18)
 
 **Origin:** two editor needs: quick edits from a phone, photos included, and going back further than Sanity's three
