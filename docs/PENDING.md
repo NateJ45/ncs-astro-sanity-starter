@@ -195,6 +195,9 @@ Worker (or watch the first production deploy after merge) before porting it to t
 
 ### 4a. Thirty npm advisories, accepted rather than fixed
 
+**Rechecked 2027-01-01 (PORTS.md card 251): 0.** Overrides cleared the last of them. The history below is kept for the
+next time alerts appear; the `--force` warning still stands.
+
 **Rechecked 2026-12-18 on the Sanity 7 set (card 240): 7, all moderate,** from `glob` (under the Sanity
 CLI) and `css-what` (under svgo, under astro). Both fixes are majors their parents do not accept yet.
 
