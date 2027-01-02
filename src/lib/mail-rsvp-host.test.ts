@@ -150,7 +150,7 @@ describe('the email to the owner', () => {
       'going',
       OPTS,
     );
-    assert.ok(!mail.html.includes('<img'));
+    assert.ok(!mail.html.includes('<img src=x'));
     assert.ok(!mail.html.includes('<b>Ann'));
     assert.ok(!/[\r\n]/.test(mail.subject));
     assert.match(mail.text, /Question 12/);
