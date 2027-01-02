@@ -355,13 +355,19 @@ const fullDesk = (S: StructureBuilder, context: StructureResolverContext) =>
                 context,
               }),
               // scaffold:end
+              // A trailing marker removes one line only, so an entry over several lines
+              // is a block (scripts/scaffold.mjs).
+              // scaffold: testimonials
               S.documentTypeListItem('testimonial')
                 .title('Testimonials')
-                .icon(typeIcon('testimonial')), // scaffold: testimonials
+                .icon(typeIcon('testimonial')),
+              // scaffold:end
+              // scaffold: faq
               S.documentTypeListItem('faqCategory')
                 .title('FAQ Categories')
-                .icon(typeIcon('faqCategory')), // scaffold: faq
-              S.documentTypeListItem('faqItem').title('FAQ Items').icon(typeIcon('faqItem')), // scaffold: faq
+                .icon(typeIcon('faqCategory')),
+              S.documentTypeListItem('faqItem').title('FAQ Items').icon(typeIcon('faqItem')),
+              // scaffold:end
               // scaffold: documents
               S.documentTypeListItem('libraryDocument')
                 .title('Documents')
