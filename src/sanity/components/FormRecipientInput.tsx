@@ -29,6 +29,8 @@ export function FormRecipientInput(props: StringInputProps) {
 
   const options = list ?? FALLBACK;
   const known = !value || options.some((o) => o.key === value);
+  // A field where empty is a choice of its own (an RSVP's "Who hears about replies") says so.
+  const emptyLabel = (props.schemaType.options as { emptyLabel?: string } | undefined)?.emptyLabel;
 
   return (
     <Stack gap={2}>
@@ -40,7 +42,7 @@ export function FormRecipientInput(props: StringInputProps) {
           onChange(next ? set(next) : unset());
         }}
       >
-        <option value="">Pick who receives it</option>
+        <option value="">{emptyLabel ?? 'Pick who receives it'}</option>
         {options.map((o) => (
           <option key={o.key} value={o.key}>
             {o.name || o.key}

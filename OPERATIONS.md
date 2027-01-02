@@ -381,6 +381,21 @@ with `--local -c dist/server/wrangler.json`, `npm run preview`. The local bindin
 event's replies with `npx wrangler d1 execute <db> --remote --command "DELETE FROM rsvps WHERE event_key = '<key>'"`
 once the organiser has downloaded them (the key is in the RSVPs tool's download name and the `rsvps` table).
 
+### Who is told about an RSVP (PORTS.md card 253)
+
+Every stored reply is also emailed to the site's owner, with Reply-To set to the visitor. The subject reads like
+"Coming Sunday, January 10: Smith, 4 people". It goes to the person picked in the RSVP section's
+**Who hears about replies**; left empty, to wherever the Contact page's messages go (the confirmed Studio address, else
+`CONTACT_TO`). The addresses are the forms' own list (below), so an unconfirmed address is never used. It is sent after
+the visitor has their answer. If it does not go, the reply is still in the RSVPs tool and the reason is on its row:
+
+```powershell
+npx wrangler d1 execute <db> --remote --command "SELECT id, event_name, notify_error FROM rsvps WHERE notify_error IS NOT NULL ORDER BY id DESC LIMIT 20"
+```
+
+The words are in `src/lib/mail-rsvp-host.ts`; a site's own last line and layout go in `src/lib/mail-skin.ts`
+(`rsvpHostLine`, `rsvpHost`). No database change.
+
 ### Where form messages go, set in the Studio (PORTS.md card 174)
 
 An administrator can set the Contact form's address from **Site settings > Forms** instead of asking for

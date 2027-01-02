@@ -381,6 +381,7 @@ has no column" or "fbcm is not a column" describe the matrix as it was when they
 | 250  | The share card renderer takes the basic latin font file, not latin-ext                    | n/a         | yes      | n/a              | n/a           | n/a                 | n/a            | yes        | no      |
 | 251  | Security overrides: ws, glob, minimatch, js-yaml, and the svgo chain (audit at 0)         | yes         | yes      | yes              | yes           | yes                 | yes            | yes        | yes     |
 | 252  | The client review page: look at each page, answer, approve, one email (with card 195)     | no          | no       | no               | no            | n/a                 | no             | yes        | no      |
+| 253  | The owner is emailed when somebody says they are coming (RSVP), with Reply-To             | no          | yes      | no               | no            | n/a                 | no             | yes        | no      |
 | 242  | The Site Guide as a wiki; guide videos removed; a test on button names in guides          | no          | yes      | no               | no            | n/a                 | no             | no         | no      |
 
 Rows 106 to 135 (2026-10-19) are recorded from the five-site rollout report. fbcm is not a column, so its rollout is on the card status lines only. A cell becomes `yes` only where the report names that card for that site. A broad round or a sync alone leaves the cell as it was, and the card says "synced, not individually verified". Rows 132 and 133 were missing from the matrix and are added here. PRs: fbcm #74 to #81, presacademy #107 to #116, reid-design-site #157 to #165, mas-monograms #117 to #126, stonesteps-50k #131 to #140 (#136 is its design-language PR).
@@ -14402,3 +14403,23 @@ and the last one only when everything is done).
 typing a change, and a big button that led past fourteen unseen pages without saying so.
 
 **Applied:** fbc-auburn. **Next:** erin-schmerr-photography, which already has card 195's files.
+
+## Card 253: The owner hears when somebody says they are coming (2027-01-02)
+
+**Problem.** An RSVP emailed the visitor and was kept in the Studio, and nobody on the other side was told. A church
+asking families to say they are coming would have found out on Monday.
+
+**Fix.** A second email after the reply is stored, to the person the section names ("Who hears about replies", the
+forms' own list) or, left empty, to wherever the Contact page's messages go. Only a confirmed Studio address or a Worker
+secret. Reply-To is the visitor. The subject is written for a phone's inbox list. "This Sunday" and "Next Sunday" answers
+become a date on the site's clock; on the day itself after noon no date is guessed. It runs in `waitUntil`, never throws,
+and a failure is added to the row's `notify_error`. No new column. Bot replies return before any of it.
+
+**Files.** Shared: `src/lib/mail-rsvp-host.ts` (+ test), `src/pages/api/rsvp.ts`, `src/lib/mail-rsvp.ts`,
+`src/sanity/schemaTypes/rsvpSection.ts`, `src/lib/mail-env.ts`. Each site's own: `mail-skin.ts` gains `rsvpHost` and
+`rsvpHostLine`; `FormRecipientInput.tsx` reads `emptyLabel`; the RSVP guide gains one line.
+
+**Take it.** Copy the shared files, add the two skin keys and the input's `emptyLabel`, run typegen. Nothing to migrate
+and no new secret. A church writes its own `rsvpHostLine`.
+
+**Applied:** the starter, fbc-auburn, erin-schmerr-photography (not a matrix column).

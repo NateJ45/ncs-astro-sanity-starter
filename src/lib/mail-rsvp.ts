@@ -50,6 +50,8 @@ export interface RsvpEvent {
   questions: CustomFormField[];
   /** Words added to the confirmation email ("Bring a towel"). */
   confirmationNote: string;
+  /** Who hears about replies: a recipient key, or '' for the Contact page's address (card 253). */
+  recipient?: string;
 }
 
 const str = (v: unknown, max = 300) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
@@ -99,6 +101,7 @@ export function normalizeRsvpBlock(raw: unknown, pageId: string): RsvpEvent | nu
     maxParty,
     questions: normalizeCustomFields(b.questions),
     confirmationNote: str(b.confirmationNote, 1000),
+    recipient: str(b.recipient, 40),
   };
 }
 

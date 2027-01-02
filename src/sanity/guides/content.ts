@@ -1120,6 +1120,7 @@ export const guides: Guide[] = [
           'Fill in `Event name` and `When it starts`.',
           'If there is a limit, fill in `How many places`, and turn on `Keep a waiting list when it is full?` if you want one.',
           'Under `Your questions`, add only what you will use, like allergies.',
+          'Each reply is emailed to you. To send it to someone else, pick them under `Who hears about replies`; their address is set in Site settings, under `Forms`.',
           'Press `Publish`.',
         ],
       },
