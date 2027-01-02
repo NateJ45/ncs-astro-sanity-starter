@@ -9,6 +9,9 @@
 // how many places, a waiting list, when replies close, and the editor's own
 // questions (formQuestion, the same rows the forms use).
 //
+// "Who hears about replies" is a key from Site settings > Forms, like a form's
+// "Who receives it" (card 253). Only the key is saved here, never an address.
+//
 // The replies go to the site's own database, never to Sanity (the dataset is
 // public and replies are people's details). The Studio's "RSVPs" tool shows the
 // counts and the list, and downloads a spreadsheet.
@@ -21,6 +24,7 @@
 // =============================================================================
 import { defineField, defineType } from 'sanity';
 import { CalendarIcon } from '@sanity/icons/Calendar';
+import { FormRecipientInput } from '../components/FormRecipientInput';
 
 export const rsvpSection = defineType({
   name: 'rsvpSection',
@@ -107,6 +111,15 @@ export const rsvpSection = defineType({
       description:
         'Asked after name, email and how many. Like "Any allergies?" or "Which age group?". Up to 12. Do not ask for anything private you do not need.',
       validation: (R) => R.max(12),
+    }),
+    defineField({
+      name: 'recipient',
+      title: 'Who hears about replies',
+      type: 'string',
+      description:
+        'Each reply is emailed to this person, so they can press Reply and answer it. Leave it empty and replies go where the Contact page messages go. The addresses are set in Site settings > Forms.',
+      components: { input: FormRecipientInput },
+      options: { emptyLabel: 'Where the Contact page messages go' } as Record<string, unknown>,
     }),
     defineField({
       name: 'confirmationNote',

@@ -41,6 +41,8 @@ export interface MailWorkerEnv {
   MAIL_SECRET?: string;
   CONTACT_FROM?: string;
   CONTACT_TO?: string;
+  /** JSON of recipient key to address, the same secret the forms read. */
+  FORM_RECIPIENTS?: string;
   /** "1" lets the made-up fixture-* issue and event through: npm run preview ONLY. */
   MAIL_TEST_FIXTURES?: string;
 }

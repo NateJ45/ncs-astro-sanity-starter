@@ -14,6 +14,8 @@
 // after the closing time; store in D1 deciding the seat in the same statement
 // (src/lib/mail-rsvp.ts); THEN email the confirmation. A reply that is stored
 // but whose email failed is still a reply: the organiser sees it in the Studio.
+// LAST, and without making the visitor wait, tell the site's owner
+// (src/lib/mail-rsvp-host.ts, card 253).
 //
 // Only CONTACT_DB is needed to take replies. With no email provider the reply
 // is kept and the visitor is told it is booked, without a confirmation email.
@@ -32,8 +34,10 @@ import {
   type RawRsvp,
   type RsvpEvent,
 } from '@/lib/mail-rsvp';
+import { tellHost } from '@/lib/mail-rsvp-host';
 import { MAIL_BRAND, TIME_ZONE, mailAddress } from '@/lib/newsletter-content';
 import { sanityFetch } from '@/lib/sanity';
+import { site } from '@/data/site';
 import { reportToInbox, type InboxEnv } from '@/lib/site-inbox';
 import { FIXTURE_PAGE_ID, FIXTURE_RSVP_BLOCK, fixturesOn } from '@/lib/mail-fixtures';
 
@@ -150,6 +154,26 @@ export const POST: APIRoute = async ({ request, locals }) => {
     .run()
     .catch((err: unknown) => console.error('[rsvp] could not record the email state:', err));
   if (failure) console.error('[rsvp] confirmation not sent:', failure);
+
+  // The owner's email (card 253). It runs after the answer has gone, and never throws.
+  const told = tellHost(
+    {
+      db: e.CONTACT_DB,
+      settings: e,
+      mailer,
+      reason,
+      siteName: site.name,
+      timeZone: TIME_ZONE,
+      now,
+    },
+    ev,
+    value,
+    placed.status,
+    placed.id,
+  );
+  const ctx = (locals as { cfContext?: { waitUntil?: (p: Promise<unknown>) => void } }).cfContext;
+  if (ctx?.waitUntil) ctx.waitUntil(told);
+  else await told;
 
   // The dashboard Inbox (card 210): who, which event, and how many. No address.
   reportToInbox(e as unknown as InboxEnv, locals, {
