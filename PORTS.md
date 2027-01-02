@@ -380,6 +380,7 @@ has no column" or "fbcm is not a column" describe the matrix as it was when they
 | 249  | An optional slot for a site's large drawings on Home, empty, first and finished screens   | yes         | yes      | yes              | yes           | n/a                 | yes            | yes        | yes     |
 | 250  | The share card renderer takes the basic latin font file, not latin-ext                    | n/a         | yes      | n/a              | n/a           | n/a                 | n/a            | yes        | no      |
 | 251  | Security overrides: ws, glob, minimatch, js-yaml, and the svgo chain (audit at 0)         | yes         | yes      | yes              | yes           | yes                 | yes            | yes        | yes     |
+| 252  | The client review page: look at each page, answer, approve, one email (with card 195)     | no          | no       | no               | no            | n/a                 | no             | yes        | no      |
 | 242  | The Site Guide as a wiki; guide videos removed; a test on button names in guides          | no          | yes      | no               | no            | n/a                 | no             | no         | no      |
 
 Rows 106 to 135 (2026-10-19) are recorded from the five-site rollout report. fbcm is not a column, so its rollout is on the card status lines only. A cell becomes `yes` only where the report names that card for that site. A broad round or a sync alone leaves the cell as it was, and the card says "synced, not individually verified". Rows 132 and 133 were missing from the matrix and are added here. PRs: fbcm #74 to #81, presacademy #107 to #116, reid-design-site #157 to #165, mas-monograms #117 to #126, stonesteps-50k #131 to #140 (#136 is its design-language PR).
@@ -14346,3 +14347,58 @@ in #1048. mas-monograms kept old nested copies of `ws` and `glob` after the firs
 
 **Installing on a busy PC:** `npm install --package-lock-only` writes the same lockfile in about a minute. Use
 `npm ls --all --package-lock-only` and `npm audit --package-lock-only` to check it, and let the PR's CI do the clean install.
+
+## Card 252: The client review page, one page to look the site over and send every answer (2027-01-02)
+
+**Origin:** fbc-auburn #508, `/review/`, built on card 195's review layer. **Canonical:** fbc-auburn, until a second site
+takes it. Nothing is in the starter yet, and no file is `PORTABLE:`.
+
+**Problem.** Card 195's notes ask page by page. By the time Auburn was ready they held about 45 asks over sixteen pages,
+many of them already answered, and nowhere for the client to answer, approve or finish.
+
+**What it is.** One page for a phone, about ten minutes: look at each page (Looks good, or Change something), a few
+questions one to a screen, the photos that matter most, a yes to the design, and one email with every answer written out.
+Answers stay on the client's own phone. The site sends and stores nothing. It is built only while
+`CLIENT_NOTES_ACTIVE` is true, so it is a normal 404 after launch, and the notes pill reads the same question list.
+
+**Files.** Shared as they stand: `src/lib/review.ts` (rules, saved answers, the email; no site words in it),
+`src/components/review/{ReviewPage.astro,ReviewBar.astro,review-page.ts,review-bar.ts,review-store.ts}`, `src/styles/review.css`,
+`src/styles/review-bar.css`, `src/pages/review/[...review].astro`, `src/lib/review.test.ts`, `tests/review.spec.ts`.
+Each site writes its own: `src/data/review.ts` (pages, questions, photos, who the email goes to) and
+`src/components/review/ReviewProgress.astro` (the picture of progress: whatever carries `data-rv-brick` is laid in order,
+and the last one only when everything is done).
+
+**Take it**
+
+1. Turn on card 195's layer, then copy the files above and write the two that are the site's own.
+2. Swap Auburn's names for the site's: the `btn-auburn` classes, `--auburn-red` and `--auburn-deep`, the `--fs-*` sizes.
+3. Build the notes from the question list (`src/data/client-notes.ts`), and add the link, `<ReviewBar />` and the check
+   that fetches `review-bar.ts` (the last lines of its script) to `ClientNotes.astro`. That file is `PORTABLE:`, so a
+   site that takes this keeps a fork of it until the starter does.
+4. Add `review` to the reserved slugs, `/review` to `hiddenPagePaths` in `astro.config.mjs`, and both `/review/` and
+   `/review/*` to `NOT_FOR_LINKS` in `src/sanity/page-addresses.ts` (its test fails until they are there).
+5. Keep it to 15 questions or fewer. Answered: put it on the site and delete the question. Nice to have: off the list.
+
+**Traps**
+
+- The bar belongs to one person, so nobody else may pay for it. As an ordinary `<script>` it sent its code, the questions
+  and the answers (15 KB) to every visitor on every page, and `tests/page-weight.spec.ts` stopped the merge. Keep only a
+  check in the page (has this tab a trip from `/review/`?), on load and on `astro:page-load`, and `import()` the rest.
+  Auburn moved the yellow highlighter out of `ClientNotes.astro` the same way (`src/scripts/note-marks.ts`), another 2 KB
+  that no visitor needs. That half is worth taking alone.
+- A strip over a list leaves a sliver of a line to tap at some phone heights (axe `target-size`, and only on the CI's
+  fonts). On the first screen the Start button follows the words and the list follows the button, with no strip.
+- The steps must have no `id`. The browser's own jump to `#pages` runs after the script and pulls the client back to the
+  top, away from the row they were on.
+- The page's file is a rest route only so that `getStaticPaths` can return nothing after launch.
+- An email link is cut at about 2,000 characters in some apps, and a line break costs six. Past 1,900 the answers are
+  copied and the email says where to paste them.
+- Set `scroll-padding-block` for the strips at the top and foot, or the Tab key lands on something underneath them.
+- Draw the full-width strips with negative margins. A `100vmax` shadow made the phone's page 2,161px tall.
+- Answers are saved by question id. Never reuse an id for a different question.
+- The build's CSS purge keeps a class only if it appears in the page or its scripts, so never build a class name from parts.
+
+**Walk it as the client before sending it.** On Auburn that found what the tests could not: no obvious next step after
+typing a change, and a big button that led past fourteen unseen pages without saying so.
+
+**Applied:** fbc-auburn. **Next:** erin-schmerr-photography, which already has card 195's files.
