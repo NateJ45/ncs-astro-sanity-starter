@@ -84,16 +84,24 @@ function findFontFile(importSpecifier) {
   if (files.length === 0) return null;
 
   const weight = /(\d{3})/.exec(rest ?? '')?.[1];
+  return resolve(dir, pickFontFile(files, weight));
+}
+
+/**
+ * The best woff2 of a package for a card. "latin" means the basic Latin file:
+ * "-latin-ext-" also contains "-latin-", and that file has no a-z, so a tie
+ * between the two drew every card in the fallback serif (PORTS.md card 250).
+ */
+export function pickFontFile(files, weight) {
   const score = (f) => {
     let s = 0;
-    if (f.includes('-latin-')) s += 8; // latin before latin-ext and the rest
+    if (/-latin-(?!ext-)/.test(f)) s += 8; // latin before latin-ext and the rest
     if (f.includes('-normal')) s += 4; // upright before italic
     if (weight && f.includes(`-${weight}-`)) s += 2;
     if (f.includes('-wght-')) s += 1; // a variable file covers every weight
     return s;
   };
-  const best = files.slice().sort((a, b) => score(b) - score(a))[0];
-  return resolve(dir, best);
+  return files.slice().sort((a, b) => score(b) - score(a))[0];
 }
 
 /** The display face, as a data: URI, or null if it cannot be found. */
